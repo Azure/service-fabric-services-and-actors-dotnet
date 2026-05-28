@@ -127,7 +127,7 @@ public abstract class ActorRemotingProviderAttributeTest
         }
 
         [Fact]
-        public void ReturnsDefaultFabricTransportActorRemotingProviderWhenTypeHasNoAssemblyProviderAttribute()
+        public void ReturnsDefaultFabricTransportActorRemotingProviderWhenTypeAssemblyHasNoAttributeAndEntryAssemblyIsNull()
         {
             types = [MockType(assemblyWithoutAttribute)];
 
