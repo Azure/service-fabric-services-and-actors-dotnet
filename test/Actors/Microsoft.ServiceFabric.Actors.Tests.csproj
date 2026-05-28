@@ -31,5 +31,6 @@
     <Compile Include="Remoting\ActorDataContractSurrogateTest.cs" />
     <Compile Include="Remoting\ActorLogicalCallContextTest.cs" />
     <Compile Include="Remoting\ActorRemotingProviderAttributeTest.cs" />
+    <Compile Include="Remoting\Client\ActorRemotingExceptionHandlerTest.cs" />
   </ItemGroup>
 </Project>
