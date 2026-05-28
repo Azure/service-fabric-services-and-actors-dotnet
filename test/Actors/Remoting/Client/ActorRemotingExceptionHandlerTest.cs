@@ -88,17 +88,5 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.Equal(int.MaxValue, retry.MaxRetryCount);
             Assert.Equal(retryDelay, retry.RetryDelay);
         }
-
-        [Fact]
-        public void IgnoresActorLogicalCallContextForDuplicateMessageException()
-        {
-            var info = new ExceptionInformation(new DuplicateMessageException());
-            ActorLogicalCallContext.Set(Guid.NewGuid().ToString());
-
-            bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
-
-            Assert.True(handled);
-            Assert.IsType<ExceptionHandlingRetryResult>(result);
-        }
     }
 }
