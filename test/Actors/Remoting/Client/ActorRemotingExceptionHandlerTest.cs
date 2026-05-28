@@ -18,7 +18,6 @@ public abstract class ActorRemotingExceptionHandlerTest
     public sealed class TryHandleException : ActorRemotingExceptionHandlerTest, IDisposable
     {
         // Method parameters
-        readonly ExceptionInformation exceptionInformation;
         readonly OperationRetrySettings retrySettings;
 
         readonly TimeSpan retryDelay = TimeSpan.FromMilliseconds(4242);
@@ -26,7 +25,6 @@ public abstract class ActorRemotingExceptionHandlerTest
         public TryHandleException()
         {
             ActorLogicalCallContext.Clear();
-            exceptionInformation = new ExceptionInformation(new InvalidOperationException());
 
             var retryPolicy = new Mock<IRetryPolicy>();
             _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>())).Returns(retryDelay);
@@ -39,6 +37,8 @@ public abstract class ActorRemotingExceptionHandlerTest
         [Fact]
         public void ReturnsFalseAndNullResultWhenExceptionIsNotHandled()
         {
+            var exceptionInformation = new ExceptionInformation(new InvalidOperationException());
+
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
             Assert.False(handled);
@@ -48,9 +48,9 @@ public abstract class ActorRemotingExceptionHandlerTest
         [Fact]
         public void ReturnsTransientRetryResultForActorConcurrencyLockTimeoutExceptionWhenActorLogicalCallContextIsNotPresent()
         {
-            var info = new ExceptionInformation(new ActorConcurrencyLockTimeoutException());
+            var exceptionInformation = new ExceptionInformation(new ActorConcurrencyLockTimeoutException());
 
-            bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var retry = Assert.IsType<ExceptionHandlingRetryResult>(result);
@@ -64,10 +64,10 @@ public abstract class ActorRemotingExceptionHandlerTest
         public void ReturnsThrowResultWithSameExceptionForActorConcurrencyLockTimeoutExceptionWhenActorLogicalCallContextIsPresent()
         {
             var exception = new ActorConcurrencyLockTimeoutException();
-            var info = new ExceptionInformation(exception);
+            var exceptionInformation = new ExceptionInformation(exception);
             ActorLogicalCallContext.Set(Guid.NewGuid().ToString());
 
-            bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var throwResult = Assert.IsType<ExceptionHandlingThrowResult>(result);
@@ -77,9 +77,9 @@ public abstract class ActorRemotingExceptionHandlerTest
         [Fact]
         public void ReturnsTransientRetryResultWithMaxRetryCountIntMaxValueForDuplicateMessageException()
         {
-            var info = new ExceptionInformation(new DuplicateMessageException());
+            var exceptionInformation = new ExceptionInformation(new DuplicateMessageException());
 
-            bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var retry = Assert.IsType<ExceptionHandlingRetryResult>(result);
