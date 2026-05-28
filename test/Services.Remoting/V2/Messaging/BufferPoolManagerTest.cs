@@ -1,70 +1,54 @@
-// ------------------------------------------------------------
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
-// ------------------------------------------------------------
 
-namespace Microsoft.ServiceFabric.Services.Remoting.Tests.V2.Messaging
+using System.Collections.Generic;
+using Xunit;
+
+namespace Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
+
+public class BufferPoolManagerTest
 {
-    using System.Collections.Generic;
-    using Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
-    using Xunit;
-
-    /// <summary>
-    /// Tests for BufferPoolManager.
-    /// </summary>
-    public class BufferPoolManagerTest
+    [Fact]
+    public void TestReleaseBufferFromManager()
     {
-        /// <summary>
-        /// Test BufferPoolManager.Release.
-        /// </summary>
-        [Fact]
-        public void TestReleaseBufferFromManager()
+        var bufferManager = new BufferPoolManager(100, 5);
+        var pooledBuffers = new List<IPooledBuffer>();
+
+        // Use Max Buffer
+        for (int i = 0; i < 5; i++)
         {
-            var bufferManager = new BufferPoolManager(100, 5);
-            var pooledBuffers = new List<IPooledBuffer>();
-
-            // Use Max Buffer
-            for (var i = 0; i < 5; i++)
-            {
-                var buffer = bufferManager.TakeBuffer();
-                Assert.True(buffer != null);
-                pooledBuffers.Add(buffer);
-            }
-
-            var buffer1 = bufferManager.TakeBuffer();
-
-            // ReleaseBuffer
-            foreach (var pooledBuff in pooledBuffers)
-            {
-                Assert.True(pooledBuff.Release());
-            }
-
-            Assert.False(buffer1.Release());
+            IPooledBuffer buffer = bufferManager.TakeBuffer();
+            Assert.True(buffer != null);
+            pooledBuffers.Add(buffer);
         }
 
-        /// <summary>
-        /// Test BufferPoolManager size limit.
-        /// </summary>
-        [Fact]
-        public void TestOutLimitBufferPoolSize()
+        IPooledBuffer buffer1 = bufferManager.TakeBuffer();
+
+        // ReleaseBuffer
+        foreach (IPooledBuffer pooledBuff in pooledBuffers)
         {
-            var bufferManager = new BufferPoolManager(100, 1);
-            var buffer = bufferManager.TakeBuffer();
-            var buffer1 = bufferManager.TakeBuffer();
-            Assert.True(buffer.Release());
-            Assert.False(buffer1.Release(), "Limit is reached , so it return false");
+            Assert.True(pooledBuff.Release());
         }
 
-        /// <summary>
-        /// Test BufferPoolManager Segment size.
-        /// </summary>
-        [Fact]
-        public void TestBufferSegmentSize()
-        {
-            var bufferManager = new BufferPoolManager(100, 1);
-            var buffer = bufferManager.TakeBuffer();
-            Assert.True(buffer.Value.Count == 100);
-            buffer.Release();
-        }
+        Assert.False(buffer1.Release());
+    }
+
+    [Fact]
+    public void TestOutLimitBufferPoolSize()
+    {
+        var bufferManager = new BufferPoolManager(100, 1);
+        var buffer = bufferManager.TakeBuffer();
+        var buffer1 = bufferManager.TakeBuffer();
+        Assert.True(buffer.Release());
+        Assert.False(buffer1.Release(), "Limit is reached , so it return false");
+    }
+
+    [Fact]
+    public void TestBufferSegmentSize()
+    {
+        var bufferManager = new BufferPoolManager(100, 1);
+        var buffer = bufferManager.TakeBuffer();
+        Assert.True(buffer.Value.Count == 100);
+        _ = buffer.Release();
     }
 }

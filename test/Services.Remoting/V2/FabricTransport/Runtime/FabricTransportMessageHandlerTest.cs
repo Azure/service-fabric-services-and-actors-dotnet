@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
-// ------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -20,147 +18,143 @@ using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
 
-namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime
+namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
+
+public abstract class FabricTransportMessageHandlerTest
 {
-    public abstract class FabricTransportMessageHandlerTest
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    readonly FabricTransportMessageHandler sut;
+
+    readonly IDiagnosticEvents diagnosticEvents = Mock.Of<IDiagnosticEvents>();
+    readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = (IServiceRemotingMessageHandler)new Mock<IServiceRemotingMessageHandler>() { DefaultValue = DefaultValue.Mock }.As<IDisposable>().Object;
+    readonly DateTime currentTime = fuzzy.DateTime();
+    readonly IClock clock = Mock.Of<IClock>();
+
+    public FabricTransportMessageHandlerTest()
     {
-        static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+        _ = Mock.Get(clock).Setup(c => c.UtcNow)
+            .Returns(currentTime);
 
-        readonly FabricTransportMessageHandler sut;
+        sut = new FabricTransportMessageHandler(
+            serviceRemotingMessageHandler,
+            new Mock<IServiceRemotingMessageSerializersManager>() { DefaultValue = DefaultValue.Mock }.Object,
+            new ExceptionSerializer([new DefaultExceptionConvertor()], new FabricTransportRemotingListenerSettings { RemotingExceptionDepth = 2 }),
+            Guid.NewGuid(),
+            fuzzy.Int64(),
+            new Mock<IMeterProvider<TimeSpan>>() { DefaultValue = DefaultValue.Mock }.Object);
+    }
 
-        readonly IDiagnosticEvents diagnosticEvents = Mock.Of<IDiagnosticEvents>();
-        readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = (IServiceRemotingMessageHandler)new Mock<IServiceRemotingMessageHandler>() { DefaultValue = DefaultValue.Mock }.As<IDisposable>().Object;
-        readonly DateTime currentTime = fuzzy.DateTime();
-        readonly IClock clock = Mock.Of<IClock>();
-
-        public FabricTransportMessageHandlerTest()
+    public class Constructor : FabricTransportMessageHandlerTest
+    {
+        [Fact]
+        public void HasDiagnosticsEventsField()
         {
-            Mock.Get(clock).Setup(c => c.UtcNow)
-                .Returns(currentTime);
+            var field = sut.Field<IDiagnosticEvents>();
 
-            sut = new FabricTransportMessageHandler(
-                serviceRemotingMessageHandler,
-                new Mock<IServiceRemotingMessageSerializersManager>() { DefaultValue = DefaultValue.Mock }.Object,
-                new ExceptionSerializer(
-                    new IExceptionConvertor[] { new DefaultExceptionConvertor() },
-                    new FabricTransportRemotingListenerSettings { RemotingExceptionDepth = 2 }
-                ),
-                Guid.NewGuid(),
-                fuzzy.Int64(),
-                new Mock<IMeterProvider<TimeSpan>>() { DefaultValue = DefaultValue.Mock }.Object);
+            _ = Assert.IsType<AggregatedDiagnosticEvents>(field.Value);
         }
 
-        public class Constructor : FabricTransportMessageHandlerTest
+        [Fact]
+        public void DiagnosticsEventsHasPerformanceCounterEventsRegistered()
         {
-            [Fact]
-            public void HasDiagnosticsEventsField()
-            {
-                var field = sut.Field<IDiagnosticEvents>();
+            var field = sut.Field<IDiagnosticEvents>().Value;
+            var registeredDiagnosticEvents = field.Field<IEnumerable<IDiagnosticEvents>>().Value;
 
-                Assert.IsType<AggregatedDiagnosticEvents>(field.Value);
-            }
-
-            [Fact]
-            public void DiagnosticsEventsHasPerformanceCounterEventsRegistered()
-            {
-                var field = sut.Field<IDiagnosticEvents>().Value;
-                var registeredDiagnosticEvents = field.Field<IEnumerable<IDiagnosticEvents>>().Value;
-
-                Assert.Equal(2, registeredDiagnosticEvents.Count());
-                Assert.IsType<PerformanceCounterDiagnosticEvents>(registeredDiagnosticEvents.ToList()[0]);
-                Assert.IsType<TelemetryDiagnosticEvents>(registeredDiagnosticEvents.ToList()[1]);
-            }
-
-            [Fact]
-            public void HasClockField()
-            {
-                var field = sut.Field<IClock>();
-
-                Assert.IsAssignableFrom<SystemClock>(field.Value);
-            }
+            Assert.Equal(2, registeredDiagnosticEvents.Count());
+            _ = Assert.IsType<PerformanceCounterDiagnosticEvents>(registeredDiagnosticEvents.ToList()[0]);
+            _ = Assert.IsType<TelemetryDiagnosticEvents>(registeredDiagnosticEvents.ToList()[1]);
         }
 
-        public class RequestResponse : FabricTransportMessageHandlerTest
+        [Fact]
+        public void HasClockField()
         {
+            var field = sut.Field<IClock>();
 
-            readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
-            readonly FabricTransportRequestContext requestContext = new(null, null);
+            _ = Assert.IsAssignableFrom<SystemClock>(field.Value);
+        }
+    }
 
-            public RequestResponse()
-            {
-                // After creating SUT, we replace DiagnosticsSource with a mock
-                sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
-                sut.Field<IClock>().Set(clock);
-            }
+    public class RequestResponse : FabricTransportMessageHandlerTest
+    {
 
-            [Fact]
-            public async Task ShouldCallRequestResponseDiagnostics()
-            {
-                await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+        readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
+        readonly FabricTransportRequestContext requestContext = new(null, null);
 
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
-            }
-
-            [Fact]
-            public async Task ShouldCallTransportMessageDiagnostics()
-            {
-                await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-                Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(currentTime), Times.Once);
-            }
-
-            [Fact]
-            public async Task ShouldCallRemotingMessageDiagnostics()
-            {
-                await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(currentTime), Times.Once);
-            }
-
-            [Fact]
-            public async Task ShouldCallDiagnostics_InCorrectSequence()
-            {
-                var sequence = new MockSequence();
-                var remotingMethodStartTime = currentTime.AddMinutes(1);
-                var transportMethodStartTime = currentTime.AddMinutes(2);
-
-                Action onSerializationBeginCallback = () => Mock.Get(clock).Setup(c => c.UtcNow).Returns(transportMethodStartTime);
-                Action onRequestBeginCallback = () =>
-                {
-                    Mock.Get(clock).Setup(c => c.UtcNow).Returns(remotingMethodStartTime);
-                    Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRemotingRequestBegin()).Callback(onSerializationBeginCallback);
-                };
-                Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRequestResponseBegin()).Callback(onRequestBeginCallback);
-
-                await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(remotingMethodStartTime), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(transportMethodStartTime), Times.Once);
-
-                // cleanup
-                Mock.Get(clock).Setup(c => c.UtcNow).Returns(currentTime);
-            }
+        public RequestResponse()
+        {
+            // After creating SUT, we replace DiagnosticsSource with a mock
+            sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+            sut.Field<IClock>().Set(clock);
         }
 
-        public class Dispose : FabricTransportMessageHandlerTest
+        [Fact]
+        public async Task ShouldCallRequestResponseDiagnostics()
         {
-            public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            [Fact]
-            public void DisposesAllDisposables()
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
+        }
+
+        [Fact]
+        public async Task ShouldCallTransportMessageDiagnostics()
+        {
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(currentTime), Times.Once);
+        }
+
+        [Fact]
+        public async Task ShouldCallRemotingMessageDiagnostics()
+        {
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(currentTime), Times.Once);
+        }
+
+        [Fact]
+        public async Task ShouldCallDiagnostics_InCorrectSequence()
+        {
+            var sequence = new MockSequence();
+            var remotingMethodStartTime = currentTime.AddMinutes(1);
+            var transportMethodStartTime = currentTime.AddMinutes(2);
+
+            Action onSerializationBeginCallback = () => Mock.Get(clock).Setup(c => c.UtcNow).Returns(transportMethodStartTime);
+            Action onRequestBeginCallback = () =>
             {
-                sut.Dispose();
+                _ = Mock.Get(clock).Setup(c => c.UtcNow).Returns(remotingMethodStartTime);
+                _ = Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRemotingRequestBegin()).Callback(onSerializationBeginCallback);
+            };
+            _ = Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRequestResponseBegin()).Callback(onRequestBeginCallback);
 
-                Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
-                Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
-            }
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(remotingMethodStartTime), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(transportMethodStartTime), Times.Once);
+
+            // cleanup
+            _ = Mock.Get(clock).Setup(c => c.UtcNow).Returns(currentTime);
+        }
+    }
+
+    public class Dispose : FabricTransportMessageHandlerTest
+    {
+        public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+
+        [Fact]
+        public void DisposesAllDisposables()
+        {
+            sut.Dispose();
+
+            Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
+            Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
         }
     }
 }

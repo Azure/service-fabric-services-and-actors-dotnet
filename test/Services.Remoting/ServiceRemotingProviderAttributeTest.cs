@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+
 using System;
 using System.Reflection;
 using Inspector;
@@ -5,114 +8,104 @@ using Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
 using Moq;
 using Xunit;
 
-namespace Microsoft.ServiceFabric.Services.Remoting.Tests
-{
-    public class ServiceRemotingProviderAttributeTest
-    {
+namespace Microsoft.ServiceFabric.Services.Remoting;
 
-        public class StaticConstructor : ServiceRemotingProviderAttributeTest
+public class ServiceRemotingProviderAttributeTest
+{
+
+    public class StaticConstructor : ServiceRemotingProviderAttributeTest
+    {
+        [Fact]
+        public void InitializesEntryAssembly() => Assert.Same(Assembly.GetEntryAssembly(), typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Value);
+    }
+
+    public class GetProvider : ServiceRemotingProviderAttributeTest, IDisposable
+    {
+        readonly Assembly mockAssemblyWithoutRemotingProviderAttribute = MockAssembly();
+        readonly Assembly mockAssemblyWithRemotingProviderAttribute;
+        readonly ServiceRemotingProviderAttribute expectedRemotingProvider =
+            new FabricTransportServiceRemotingProviderAttribute();
+
+        public GetProvider() => mockAssemblyWithRemotingProviderAttribute = MockAssembly(this.expectedRemotingProvider);
+
+        public class WithNullArgument : GetProvider 
         {
             [Fact]
-            public void InitializesEntryAssembly()
+            public void ReturnsRemotingProviderAttributeOfEntryAssembly()
             {
-                Assert.Same(Assembly.GetEntryAssembly(), typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Value);
+                typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Set(this.mockAssemblyWithRemotingProviderAttribute);
+
+                var provider = ServiceRemotingProviderAttribute.GetProvider();
+
+                Assert.Same(expectedRemotingProvider, provider);
             }
         }
 
-        public class GetProvider : ServiceRemotingProviderAttributeTest, IDisposable
+        public class WithTypeArrayArgument : GetProvider 
         {
-            protected readonly Assembly mockAssemblyWithoutRemotingProviderAttribute = MockAssembly();
-            protected readonly Assembly mockAssemblyWithRemotingProviderAttribute;
-            private readonly ServiceRemotingProviderAttribute expectedRemotingProvider =
-                new FabricTransportServiceRemotingProviderAttribute();
+            readonly Type mockTypeWithRemotingProviderAssemblyAttribute;
+            readonly Type mockTypeWithoutRemotingProviderAssemblyAttribute;
 
-            public GetProvider()
+            public WithTypeArrayArgument()
             {
-                this.mockAssemblyWithRemotingProviderAttribute = MockAssembly(this.expectedRemotingProvider);
+                mockTypeWithRemotingProviderAssemblyAttribute = MockType(mockAssemblyWithRemotingProviderAttribute);
+                mockTypeWithoutRemotingProviderAssemblyAttribute = MockType(mockAssemblyWithoutRemotingProviderAttribute);
             }
 
-            public class WithNullArgument : GetProvider 
+            [Fact]
+            public void ReturnsDefaultFabricTransportServiceRemotingProviderWhenTypeHasNoAssemblyProviderAttribute()
             {
-                [Fact]
-                public void ReturnsRemotingProviderAttributeOfEntryAssembly()
-                {
-                    typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Set(this.mockAssemblyWithRemotingProviderAttribute);
+                var result = ServiceRemotingProviderAttribute.GetProvider([mockTypeWithoutRemotingProviderAssemblyAttribute]);
 
-                    ServiceRemotingProviderAttribute provider = ServiceRemotingProviderAttribute.GetProvider();
-
-                    Assert.Same(this.expectedRemotingProvider, provider);
-                }
+                var expected = new FabricTransportServiceRemotingProviderAttribute();
+                var actual = Assert.IsType<FabricTransportServiceRemotingProviderAttribute>(result);
+                Assert.Equal(expected.RemotingClientVersion, actual.RemotingClientVersion);
+                Assert.Equal(expected.RemotingListenerVersion, actual.RemotingListenerVersion);
             }
 
-            public class WithTypeArrayArgument : GetProvider 
+            [Fact]
+            public void ReturnsRemotingProviderAttributeOfTypeAssembly()
             {
-                readonly Type mockTypeWithRemotingProviderAssemblyAttribute;
-                readonly Type mockTypeWithoutRemotingProviderAssemblyAttribute;
+                var types = new Type[] { mockTypeWithRemotingProviderAssemblyAttribute };
 
-                public WithTypeArrayArgument()
-                {
-                    this.mockTypeWithRemotingProviderAssemblyAttribute = MockType(this.mockAssemblyWithRemotingProviderAttribute);
-                    this.mockTypeWithoutRemotingProviderAssemblyAttribute = MockType(this.mockAssemblyWithoutRemotingProviderAttribute);
-                }
+                var provider = ServiceRemotingProviderAttribute.GetProvider(types);;
 
-                [Fact]
-                public void ReturnsDefaultFabricTransportServiceRemotingProviderWhenTypeHasNoAssemblyProviderAttribute()
-                {
-                    var result = ServiceRemotingProviderAttribute.GetProvider(new[] { this.mockTypeWithoutRemotingProviderAssemblyAttribute });
-
-                    var expected = new FabricTransportServiceRemotingProviderAttribute();
-                    var actual = Assert.IsType<FabricTransportServiceRemotingProviderAttribute>(result);
-                    Assert.Equal(expected.RemotingClientVersion, actual.RemotingClientVersion);
-                    Assert.Equal(expected.RemotingListenerVersion, actual.RemotingListenerVersion);
-                }
-
-                [Fact]
-                public void ReturnsRemotingProviderAttributeOfTypeAssembly()
-                {
-                    var types = new Type[] { this.mockTypeWithRemotingProviderAssemblyAttribute };
-
-                    var provider = ServiceRemotingProviderAttribute.GetProvider(types);;
-
-                    Assert.Same(this.expectedRemotingProvider, provider);
-                }
+                Assert.Same(expectedRemotingProvider, provider);
             }
-
-            public void Dispose()
-            {
-                typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Set(Assembly.GetEntryAssembly());
-            }
-
-            static Assembly MockAssembly(ServiceRemotingProviderAttribute provider = null)
-            {
-                var assembly = new Mock<TestAssembly>();
-                Attribute[] attributes = provider == null ? new Attribute[0] : new[] { provider };
-                assembly.Setup(_ => _.GetCustomAttributes(typeof(ServiceRemotingProviderAttribute), It.IsAny<bool>())).Returns(attributes);
-                return assembly.Object;
-            }
-
-            static Type MockType(Assembly assembly)
-            {
-                var type = new Mock<Type>();
-                type.Setup(_ => _.Assembly).Returns(assembly);
-#if NETFRAMEWORK
-                var reflectableType = type.As<IReflectableType>();
-                reflectableType.Setup(_ => _.GetTypeInfo()).Returns(MockTypeInfo(assembly));
-#endif
-                return type.Object;
-            }
-
-#if NETFRAMEWORK
-            static TypeInfo MockTypeInfo(Assembly assembly)
-            {
-                var typeInfo = new Mock<TypeDelegator>();
-                typeInfo.Setup(_ => _.Assembly).Returns(assembly);
-                return typeInfo.Object;
-            }
-#endif
-
-            // Make Assembly concrete to enable mocking on NetFx
-            public class TestAssembly : Assembly { }
         }
+
+        public void Dispose() => typeof(ServiceRemotingProviderAttribute).Field<Assembly>().Set(Assembly.GetEntryAssembly());
+
+        static Assembly MockAssembly(ServiceRemotingProviderAttribute provider = null)
+        {
+            var assembly = new Mock<TestAssembly>();
+            Attribute[] attributes = provider == null ? [] : [provider];
+            _ = assembly.Setup(_ => _.GetCustomAttributes(typeof(ServiceRemotingProviderAttribute), It.IsAny<bool>())).Returns(attributes);
+            return assembly.Object;
+        }
+
+        static Type MockType(Assembly assembly)
+        {
+            var type = new Mock<Type>();
+            type.Setup(_ => _.Assembly).Returns(assembly);
+#if NETFRAMEWORK
+            var reflectableType = type.As<IReflectableType>();
+            reflectableType.Setup(_ => _.GetTypeInfo()).Returns(MockTypeInfo(assembly));
+#endif
+            return type.Object;
+        }
+
+#if NETFRAMEWORK
+        static TypeInfo MockTypeInfo(Assembly assembly)
+        {
+            var typeInfo = new Mock<TypeDelegator>();
+            typeInfo.Setup(_ => _.Assembly).Returns(assembly);
+            return typeInfo.Object;
+        }
+#endif
+
+        // Make Assembly concrete to enable mocking on NetFx
+        public class TestAssembly : Assembly { }
     }
 }
 
