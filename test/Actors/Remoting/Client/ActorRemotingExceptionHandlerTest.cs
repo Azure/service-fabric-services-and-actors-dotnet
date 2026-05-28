@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Communication.Client;
 using Moq;
@@ -13,6 +14,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Client;
 
 public abstract class ActorRemotingExceptionHandlerTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     readonly IExceptionHandler sut = new ActorRemotingExceptionHandler();
 
     public sealed class TryHandleException : ActorRemotingExceptionHandlerTest, IDisposable
@@ -65,7 +68,7 @@ public abstract class ActorRemotingExceptionHandlerTest
         {
             var exception = new ActorConcurrencyLockTimeoutException();
             var exceptionInformation = new ExceptionInformation(exception);
-            ActorLogicalCallContext.Set(Guid.NewGuid().ToString());
+            ActorLogicalCallContext.Set(fuzzy.String());
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
