@@ -6,6 +6,7 @@
 using System;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Communication.Client;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.Client;
@@ -18,12 +19,18 @@ public abstract class ActorRemotingExceptionHandlerTest
     {
         // Method parameters
         readonly ExceptionInformation exceptionInformation;
-        readonly OperationRetrySettings retrySettings = new();
+        readonly OperationRetrySettings retrySettings;
+
+        readonly TimeSpan retryDelay = TimeSpan.FromMilliseconds(4242);
 
         public TryHandleException()
         {
             ActorLogicalCallContext.Clear();
             exceptionInformation = new ExceptionInformation(new InvalidOperationException());
+
+            var retryPolicy = new Mock<IRetryPolicy>();
+            _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>())).Returns(retryDelay);
+            retrySettings = new OperationRetrySettings(retryPolicy.Object);
         }
 
         void IDisposable.Dispose() =>
@@ -50,6 +57,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.True(retry.IsTransient);
             Assert.Equal(typeof(ActorConcurrencyLockTimeoutException).FullName, retry.ExceptionId);
             Assert.Equal(retrySettings.DefaultMaxRetryCountForTransientErrors, retry.MaxRetryCount);
+            Assert.Equal(retryDelay, retry.RetryDelay);
         }
 
         [Fact]
@@ -78,6 +86,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.True(retry.IsTransient);
             Assert.Equal(typeof(DuplicateMessageException).FullName, retry.ExceptionId);
             Assert.Equal(int.MaxValue, retry.MaxRetryCount);
+            Assert.Equal(retryDelay, retry.RetryDelay);
         }
 
         [Fact]
