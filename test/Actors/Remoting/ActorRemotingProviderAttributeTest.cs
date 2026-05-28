@@ -183,8 +183,8 @@ public abstract class ActorRemotingProviderAttributeTest
         }
 #endif
 
-        // Make Assembly concrete to enable mocking on NetFx
-        internal class TestAssembly : Assembly { }
+        // Subclass of Assembly to enable mocking on NetFx
+        internal abstract class TestAssembly : Assembly { }
     }
 
     public sealed class RemotingClientVersion : ActorRemotingProviderAttributeTest
