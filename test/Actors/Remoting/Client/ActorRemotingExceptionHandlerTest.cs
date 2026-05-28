@@ -53,7 +53,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var retry = (ExceptionHandlingRetryResult)result;
+            var retry = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.True(retry.IsTransient);
             Assert.Equal(typeof(ActorConcurrencyLockTimeoutException).FullName, retry.ExceptionId);
             Assert.Equal(retrySettings.DefaultMaxRetryCountForTransientErrors, retry.MaxRetryCount);
@@ -70,7 +70,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var throwResult = (ExceptionHandlingThrowResult)result;
+            var throwResult = Assert.IsType<ExceptionHandlingThrowResult>(result);
             Assert.Same(exception, throwResult.ExceptionToThrow);
         }
 
@@ -82,7 +82,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var retry = (ExceptionHandlingRetryResult)result;
+            var retry = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.True(retry.IsTransient);
             Assert.Equal(typeof(DuplicateMessageException).FullName, retry.ExceptionId);
             Assert.Equal(int.MaxValue, retry.MaxRetryCount);
@@ -98,7 +98,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             bool handled = sut.TryHandleException(info, retrySettings, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            _ = (ExceptionHandlingRetryResult)result;
+            Assert.IsType<ExceptionHandlingRetryResult>(result);
         }
     }
 }
