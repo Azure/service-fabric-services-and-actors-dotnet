@@ -37,15 +37,15 @@ public abstract class CodeBuilderModuleTest
 
     public sealed class GetMethodNameMap : CodeBuilderModuleTest
     {
+        readonly InterfaceDescription interfaceDescription = ServiceInterfaceDescription.Create(typeof(IDummy));
+
         [Fact]
         public void ReturnsDictionaryMappingMethodIdToMethodName()
         {
-            var description = ServiceInterfaceDescription.Create(typeof(IDummy));
+            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.GetMethodNameMap(interfaceDescription);
 
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.GetMethodNameMap(description);
-
-            Assert.Equal(description.Methods.Length, map.Count);
-            foreach (MethodDescription method in description.Methods)
+            Assert.Equal(interfaceDescription.Methods.Length, map.Count);
+            foreach (MethodDescription method in interfaceDescription.Methods)
                 Assert.Equal(method.Name, map[method.Id]);
         }
 
