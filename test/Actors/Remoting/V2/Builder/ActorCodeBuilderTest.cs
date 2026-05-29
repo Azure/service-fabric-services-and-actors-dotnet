@@ -53,7 +53,7 @@ public abstract class ActorCodeBuilderTest
             // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
             // because the public method passes null through without a guard.
             var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateEventProxyGenerator(null));
-            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
 
         public interface IEventProxyTestEvent : IActorEvents
@@ -87,7 +87,7 @@ public abstract class ActorCodeBuilderTest
             // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
             // because the public method passes null through without a guard.
             var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateMethodDispatcher(null));
-            Assert.Equal("actorInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(actorInterfaceType), exception.ParamName);
         }
 
         public interface IDispatcherTestActor : IActor { }
@@ -156,7 +156,7 @@ public abstract class ActorCodeBuilderTest
             // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
             // because the public method passes null through without a guard.
             var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateProxyGenerator(null));
-            Assert.Equal("actorInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(actorInterfaceType), exception.ParamName);
         }
 
         public interface IProxyTestActor : IActor { }
@@ -239,8 +239,9 @@ public abstract class ActorCodeBuilderTest
         {
             // The internal ConcurrentDictionary<string, int> lookup throws ArgumentNullException with ParamName "key"
             // because the internal method passes null through without a guard.
-            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.TryGetKnownTypes(null, out _));
-            Assert.Equal("interfaceName", exception.ParamName);
+            string interfaceName = null;
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.TryGetKnownTypes(interfaceName, out _));
+            Assert.Equal(nameof(interfaceName), exception.ParamName);
         }
 
         public interface IKnownByNameActor : IActor
