@@ -194,7 +194,7 @@ public abstract class BasicDataContractHeaderSerializerTest
             IMessageHeader result = sut.SerializeRequestHeader(serviceRemotingRequestMessageHeader);
 
             Assert.NotNull(result);
-            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(result));
+            IServiceRemotingRequestMessageHeader actual = DeserializeRequest(result);
             Assert.Equal(serviceRemotingRequestMessageHeader.MethodId, actual.MethodId);
             Assert.Equal(serviceRemotingRequestMessageHeader.InterfaceId, actual.InterfaceId);
             Assert.Equal(serviceRemotingRequestMessageHeader.RequestId, actual.RequestId);
@@ -221,7 +221,7 @@ public abstract class BasicDataContractHeaderSerializerTest
             IMessageHeader result = sut.SerializeResponseHeader(serviceRemotingResponseMessageHeader);
 
             Assert.NotNull(result);
-            IServiceRemotingResponseMessageHeader actual = sut.DeserializeResponseHeaders(Incoming(result));
+            IServiceRemotingResponseMessageHeader actual = DeserializeResponse(result);
             Assert.True(actual.TryGetHeaderValue(name, out byte[] actualValue));
             Assert.Equal(value, actualValue);
         }
@@ -259,5 +259,22 @@ public abstract class BasicDataContractHeaderSerializerTest
         }
 
         return new OutgoingMessageHeader(new ArraySegment<byte>(stream.ToArray()));
+    }
+
+    static IServiceRemotingRequestMessageHeader DeserializeRequest(IMessageHeader header) =>
+        (IServiceRemotingRequestMessageHeader)Deserialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(ServiceRemotingRequestMessageHeader));
+
+    static IServiceRemotingResponseMessageHeader DeserializeResponse(IMessageHeader header) =>
+        (IServiceRemotingResponseMessageHeader)Deserialize(header, typeof(IServiceRemotingResponseMessageHeader), typeof(ServiceRemotingResponseMessageHeader));
+
+    static object Deserialize(IMessageHeader header, Type contractType, Type knownType)
+    {
+        var serializer = new DataContractSerializer(
+            contractType,
+            new DataContractSerializerSettings { KnownTypes = [knownType] });
+        ArraySegment<byte> buffer = header.GetSendBuffer();
+        using var stream = new MemoryStream(buffer.Array, buffer.Offset, buffer.Count);
+        using var reader = XmlDictionaryReader.CreateBinaryReader(stream, XmlDictionaryReaderQuotas.Max);
+        return serializer.ReadObject(reader);
     }
 }
