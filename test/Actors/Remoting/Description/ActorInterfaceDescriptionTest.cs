@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Services.Common;
@@ -211,15 +212,10 @@ public abstract class ActorInterfaceDescriptionTest
         }
     }
 
-    static void AssertSameMethodSet(MethodInfo[] expected, MethodDescription[] actual)
-    {
-        static int ByToken(MethodInfo m) => m.MetadataToken;
-        var expectedSorted = (MethodInfo[])expected.Clone();
-        Array.Sort(expectedSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
-        MethodInfo[] actualSorted = Array.ConvertAll(actual, d => d.MethodInfo);
-        Array.Sort(actualSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
-        Assert.Equal(expectedSorted, actualSorted);
-    }
+    static void AssertSameMethodSet(MethodInfo[] expected, MethodDescription[] actual) =>
+        Assert.Equal(
+            expected.OrderBy(m => m.MetadataToken),
+            actual.Select(d => d.MethodInfo).OrderBy(m => m.MetadataToken));
 
     void AssertThrowsForNonInterface(Type nonInterfaceType)
     {
