@@ -326,7 +326,7 @@ public abstract class ActorInterfaceDescriptionTest
         Task Do(__arglist);
     }
 
-    class ActorClass : IActor
+    sealed class ActorClass : IActor
     {
     }
 }
