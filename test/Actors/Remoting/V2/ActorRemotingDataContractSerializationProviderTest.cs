@@ -49,14 +49,12 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
             Assert.Equal(((KnownPayload)original.Known).Name, ((KnownPayload)deserialized.Known).Name);
         }
 
-#if NETFRAMEWORK
         [Fact]
         public void ReturnsSerializerWithMaxItemsInObjectGraphSetToIntMaxValue()
         {
             DataContractSerializer serializer = sut.CreateRemotingRequestMessageBodyDataContractSerializer(remotingRequestType, knownTypes);
             Assert.Equal(int.MaxValue, serializer.MaxItemsInObjectGraph);
         }
-#endif
     }
 
     public sealed class CreateRemotingResponseMessageBodyDataContractSerializer : ActorRemotingDataContractSerializationProviderTest
@@ -84,14 +82,12 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
             Assert.Equal(((KnownPayload)original.Known).Name, ((KnownPayload)deserialized.Known).Name);
         }
 
-#if NETFRAMEWORK
         [Fact]
         public void ReturnsSerializerWithMaxItemsInObjectGraphSetToIntMaxValue()
         {
             DataContractSerializer serializer = sut.CreateRemotingResponseMessageBodyDataContractSerializer(remotingResponseType, knownTypes);
             Assert.Equal(int.MaxValue, serializer.MaxItemsInObjectGraph);
         }
-#endif
     }
 
     static object GetSurrogate(DataContractSerializer serializer) =>
