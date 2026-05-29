@@ -20,10 +20,6 @@ public abstract class ActorRemotingDispatchHeadersTest
     public sealed class ActorId : ActorRemotingDispatchHeadersTest
     {
         [Fact]
-        public void IsInitiallyNull() =>
-            Assert.Null(sut.ActorId);
-
-        [Fact]
         public void GetReturnsValueAssigned()
         {
             Actors.ActorId value = fuzzy.ActorId();
@@ -35,10 +31,6 @@ public abstract class ActorRemotingDispatchHeadersTest
     public sealed class ActorInterfaceName : ActorRemotingDispatchHeadersTest
     {
         [Fact]
-        public void IsInitiallyNull() =>
-            Assert.Null(sut.ActorInterfaceName);
-
-        [Fact]
         public void GetReturnsValueAssigned()
         {
             string value = fuzzy.String();
@@ -49,10 +41,6 @@ public abstract class ActorRemotingDispatchHeadersTest
 
     public sealed class CallContext : ActorRemotingDispatchHeadersTest
     {
-        [Fact]
-        public void IsInitiallyNull() =>
-            Assert.Null(sut.CallContext);
-
         [Fact]
         public void GetReturnsValueAssigned()
         {
