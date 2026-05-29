@@ -1,0 +1,135 @@
+// ------------------------------------------------------------
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+// ------------------------------------------------------------
+
+using System;
+using Fuzzy;
+using Microsoft.ServiceFabric.Services.Common;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
+using Xunit;
+
+namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
+
+public abstract class ActorCodeBuilderTest
+{
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    public sealed class GetOrCreateEventProxyGenerator : ActorCodeBuilderTest
+    {
+        readonly Type actorEventInterfaceType = typeof(IEventProxyTestEvent);
+
+        [Fact]
+        public void ReturnsGeneratorForGivenActorEventInterfaceType()
+        {
+            ActorEventProxyGenerator generator = ActorCodeBuilder.GetOrCreateEventProxyGenerator(actorEventInterfaceType);
+            Assert.Same(actorEventInterfaceType, generator.ProxyInterfaceType);
+        }
+
+        [Fact]
+        public void ReturnsSameGeneratorWhenCalledTwiceForTheSameActorEventInterfaceType()
+        {
+            ActorEventProxyGenerator first = ActorCodeBuilder.GetOrCreateEventProxyGenerator(actorEventInterfaceType);
+            ActorEventProxyGenerator second = ActorCodeBuilder.GetOrCreateEventProxyGenerator(actorEventInterfaceType);
+            Assert.Same(first, second);
+        }
+
+        public interface IEventProxyTestEvent : IActorEvents
+        {
+            void Notify();
+        }
+    }
+
+    public sealed class GetOrCreateMethodDispatcher : ActorCodeBuilderTest
+    {
+        readonly Type actorInterfaceType = typeof(IDispatcherTestActor);
+
+        [Fact]
+        public void ReturnsDispatcherWithInterfaceIdComputedWithCRC()
+        {
+            ActorMethodDispatcherBase dispatcher = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(actorInterfaceType), dispatcher.InterfaceId);
+        }
+
+        [Fact]
+        public void ReturnsSameDispatcherWhenCalledTwiceForTheSameActorInterfaceType()
+        {
+            ActorMethodDispatcherBase first = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
+            ActorMethodDispatcherBase second = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
+            Assert.Same(first, second);
+        }
+
+        public interface IDispatcherTestActor : IActor { }
+    }
+
+    public sealed class GetOrCreateProxyGenerator : ActorCodeBuilderTest
+    {
+        readonly Type actorInterfaceType = typeof(IProxyTestActor);
+
+        [Fact]
+        public void ReturnsGeneratorForGivenActorInterfaceType()
+        {
+            ActorProxyGenerator generator = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
+            Assert.Same(actorInterfaceType, generator.ProxyInterfaceType);
+        }
+
+        [Fact]
+        public void ReturnsSameGeneratorWhenCalledTwiceForTheSameActorInterfaceType()
+        {
+            ActorProxyGenerator first = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
+            ActorProxyGenerator second = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
+            Assert.Same(first, second);
+        }
+
+        public interface IProxyTestActor : IActor { }
+    }
+
+    public sealed class TryGetKnownTypes_Int32 : ActorCodeBuilderTest
+    {
+        [Fact]
+        public void ReturnsFalseWhenInterfaceIdIsNotRegistered()
+        {
+            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.Int32(), out InterfaceDetails interfaceDetails);
+            Assert.False(found);
+            Assert.Null(interfaceDetails);
+        }
+
+        [Fact]
+        public void ReturnsTrueWithDetailsForInterfaceIdRegisteredByGetOrCreateMethodDispatcher()
+        {
+            _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(IKnownByIdActor));
+            int interfaceId = IdUtil.ComputeIdWithCRC(typeof(IKnownByIdActor));
+
+            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceId, out InterfaceDetails interfaceDetails);
+
+            Assert.True(found);
+            Assert.Same(typeof(IKnownByIdActor), interfaceDetails.ServiceInterfaceType);
+        }
+
+        public interface IKnownByIdActor : IActor { }
+    }
+
+    public sealed class TryGetKnownTypes_String : ActorCodeBuilderTest
+    {
+        [Fact]
+        public void ReturnsFalseWhenInterfaceNameIsNotRegistered()
+        {
+            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.String(), out InterfaceDetails interfaceDetails);
+            Assert.False(found);
+            Assert.Null(interfaceDetails);
+        }
+
+        [Fact]
+        public void ReturnsTrueWithDetailsForInterfaceNameRegisteredByGetOrCreateMethodDispatcher()
+        {
+            _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(IKnownByNameActor));
+
+            bool found = ActorCodeBuilder.TryGetKnownTypes(typeof(IKnownByNameActor).FullName, out InterfaceDetails interfaceDetails);
+
+            Assert.True(found);
+            Assert.Same(typeof(IKnownByNameActor), interfaceDetails.ServiceInterfaceType);
+        }
+
+        public interface IKnownByNameActor : IActor { }
+    }
+}
