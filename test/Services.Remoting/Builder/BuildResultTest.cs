@@ -9,8 +9,6 @@ namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
 public abstract class BuildResultTest
 {
     readonly BuildResult sut;
-
-    // Constructor parameters
     readonly CodeBuilderContext buildContext = (CodeBuilderContext)RuntimeHelpers.GetUninitializedObject(typeof(CodeBuilderContext));
 
     BuildResultTest() => sut = new TestBuildResult(buildContext);
