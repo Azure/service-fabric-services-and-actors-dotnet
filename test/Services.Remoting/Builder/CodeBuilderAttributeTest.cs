@@ -62,12 +62,12 @@ public abstract class CodeBuilderAttributeTest
             // here, but it would change IsDebuggingEnabled results for every other test in this assembly.
             throw new NotImplementedException();
 
-        class WithoutAttribute
+        sealed class WithoutAttribute
         {
         }
 
         [CodeBuilder]
-        class WithDebuggingDisabled
+        sealed class WithDebuggingDisabled
         {
         }
 
@@ -76,7 +76,7 @@ public abstract class CodeBuilderAttributeTest
         {
         }
 
-        class DerivedFromWithDebuggingEnabled : WithDebuggingEnabled
+        sealed class DerivedFromWithDebuggingEnabled : WithDebuggingEnabled
         {
         }
     }
