@@ -41,7 +41,8 @@ public abstract class ActorRemotingMessageHeaderSerializerTest
             };
 
             using IMessageHeader serialized = sut.SerializeRequestHeader(expected);
-            using IMessageHeader incoming = new IncomingMessageHeader(new MemoryStream(serialized.GetSendBuffer().ToArray()));
+            ArraySegment<byte> buffer = serialized.GetSendBuffer();
+            using IMessageHeader incoming = new IncomingMessageHeader(new MemoryStream(buffer.Array, buffer.Offset, buffer.Count));
             IServiceRemotingRequestMessageHeader deserialized = sut.DeserializeRequestHeaders(incoming);
 
             ActorRemotingMessageHeaders actual = Assert.IsType<ActorRemotingMessageHeaders>(deserialized);
