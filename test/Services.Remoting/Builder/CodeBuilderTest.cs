@@ -14,6 +14,7 @@ public abstract class CodeBuilderTest
 {
     readonly TestCodeBuilder sut;
 
+    // Constructor parameters
     readonly ICodeBuilderNames codeBuilderNames = Mock.Of<ICodeBuilderNames>();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
@@ -25,6 +26,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
+        // Method parameters
         readonly Type interfaceType = fuzzy.Type();
 
         readonly MethodDispatcherBuildResult built = Type<MethodDispatcherBuildResult>.Uninitialized();
@@ -77,6 +79,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
+        // Method parameters
         readonly Type interfaceType = fuzzy.Type();
 
         readonly MethodBodyTypesBuildResult built = Type<MethodBodyTypesBuildResult>.Uninitialized();
@@ -129,6 +132,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
+        // Method parameters
         readonly Type interfaceType = fuzzy.Type();
 
         readonly ProxyGeneratorBuildResult built = Type<ProxyGeneratorBuildResult>.Uninitialized();
