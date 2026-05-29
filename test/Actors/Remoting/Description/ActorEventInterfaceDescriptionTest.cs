@@ -50,6 +50,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         void Notify(T value);
     }
 
+    interface IGenericMethodEvent : IActorEvents
+    {
+        void Notify<T>(T value);
+    }
+
     interface IOverloadedEvent : IActorEvents
     {
         void Notify();
@@ -104,6 +109,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
+            AssertThrowsForGenericEventMethod(() => ActorEventInterfaceDescription.Create(typeof(IGenericMethodEvent)));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
@@ -168,6 +177,10 @@ public abstract class ActorEventInterfaceDescriptionTest
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
 
         [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
+            AssertThrowsForGenericEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericMethodEvent)));
+
+        [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
             AssertThrowsForOverloadedEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IOverloadedEvent)));
 
@@ -212,5 +225,13 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Equal("actorEventInterfaceType", exception.ParamName);
         Assert.Contains(nameof(IOverloadedEvent.Notify), exception.Message);
         Assert.Contains(typeof(IOverloadedEvent).FullName, exception.Message);
+    }
+
+    static void AssertThrowsForGenericEventMethod(Action act)
+    {
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Contains(nameof(IGenericMethodEvent.Notify), exception.Message);
+        Assert.Contains(typeof(IGenericMethodEvent).FullName, exception.Message);
     }
 }
