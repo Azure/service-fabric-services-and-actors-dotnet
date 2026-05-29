@@ -140,6 +140,105 @@ public abstract class ExceptionDeserializerTest
             Assert.Equal(serializedException.Message, svcEx.Message);
             Assert.Equal(serializedException.Type, svcEx.ActualExceptionType);
         }
+
+        [Fact]
+        public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsEmpty()
+        {
+            // Arrange
+            var convertor = new Mock<IExceptionConvertor>();
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([convertor.Object]);
+            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(converted, Assert.IsType<AggregateException>(result).Flatten().InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored), Times.Never);
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Never);
+        }
+
+        [Fact]
+        public void InvokesConvertorOverloadWithSingleInnerWhenInnerExceptionsHasOneItem()
+        {
+            // Arrange
+            var convertor = new Mock<IExceptionConvertor>();
+            Exception innerConverted = new InvalidOperationException(fuzzy.String());
+            Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out innerConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), innerConverted, out outerConverted)).Returns(true);
+            var sut = new ExceptionDeserializer([convertor.Object]);
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                InnerExceptions = [new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() }],
+            };
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(outerConverted, Assert.IsType<AggregateException>(result).Flatten().InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), innerConverted, out ignored), Times.Once);
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Never);
+        }
+
+        [Fact]
+        public void InvokesConvertorOverloadWithInnerArrayWhenInnerExceptionsHasMultipleItems()
+        {
+            // Arrange
+            var convertor = new Mock<IExceptionConvertor>();
+            Exception innerConverted = new InvalidOperationException(fuzzy.String());
+            Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out innerConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out outerConverted)).Returns(true);
+            var sut = new ExceptionDeserializer([convertor.Object]);
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                InnerExceptions =
+                [
+                    new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() },
+                    new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() },
+                ],
+            };
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(outerConverted, Assert.IsType<AggregateException>(result).Flatten().InnerException);
+            Exception ignored;
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.Is<Exception[]>(a => a.Length == 2 && a[0] == innerConverted && a[1] == innerConverted), out ignored),
+                Times.Once);
+        }
+
+        [Fact]
+        public void TriesNextConvertorWhenPreviousThrows()
+        {
+            // Arrange
+            var faulting = new Mock<IExceptionConvertor>();
+            Exception unused;
+            _ = faulting.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused)).Throws(new InvalidOperationException(fuzzy.String()));
+            var succeeding = new Mock<IExceptionConvertor>();
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([faulting.Object, succeeding.Object]);
+            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(converted, Assert.IsType<AggregateException>(result).Flatten().InnerException);
+        }
     }
 
     public sealed class DeserializeRemoteExceptionAndThrowAsync : ExceptionDeserializerTest
@@ -182,6 +281,34 @@ public abstract class ExceptionDeserializerTest
             ServiceException svcEx = Assert.IsType<ServiceException>(innerException);
             Assert.Equal(remoteException.Message, svcEx.Message);
             Assert.Equal(remoteException.Type, svcEx.ActualExceptionType);
+        }
+
+        [Fact]
+        public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenStreamIsNotDeserializable()
+        {
+            byte[] garbage = [0x01, 0x02, 0x03, 0x04];
+            string expectedType = CaptureDeserializationFailureType(garbage);
+
+            ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(new MemoryStream(garbage)));
+
+            Assert.Equal(expectedType, svcEx.ActualExceptionType);
+        }
+
+        static string CaptureDeserializationFailureType(byte[] buffer)
+        {
+            var serializer = new DataContractSerializer(typeof(RemoteException2));
+            try
+            {
+                using var reader = XmlDictionaryReader.CreateBinaryReader(buffer, XmlDictionaryReaderQuotas.Max);
+                _ = serializer.ReadObject(reader);
+            }
+            catch (Exception e)
+            {
+                return e.GetType().FullName;
+            }
+
+            throw new InvalidOperationException("Expected garbage bytes to be non-deserializable.");
         }
 
         static Stream SerializeRemoteException(RemoteException2 remoteException)
