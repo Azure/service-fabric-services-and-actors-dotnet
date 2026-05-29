@@ -23,50 +23,6 @@ public abstract class ActorEventInterfaceDescriptionTest
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
         sut = create(actorEventInterfaceType);
 
-    interface IValidEvent : IActorEvents
-    {
-        void Notify();
-    }
-
-    interface INoBaseInterface
-    {
-    }
-
-    interface IMultipleBaseInterfaces : IActorEvents, IDisposable
-    {
-    }
-
-    interface INonActorEventsBaseInterface : IDisposable
-    {
-    }
-
-    interface INonVoidEvent : IActorEvents
-    {
-        Task Notify();
-    }
-
-    interface IGenericEvent<T> : IActorEvents
-    {
-        void Notify(T value);
-    }
-
-    interface IGenericMethodEvent : IActorEvents
-    {
-        void Notify<T>(T value);
-    }
-
-    interface IOverloadedEvent : IActorEvents
-    {
-        void Notify();
-
-        void Notify(int value);
-    }
-
-    interface IVarArgsEvent : IActorEvents
-    {
-        void Notify(__arglist);
-    }
-
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
         public Create() : base(ActorEventInterfaceDescription.Create) { }
@@ -262,5 +218,49 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(IVarArgsEvent.Notify), exception.Message);
         Assert.Contains(typeof(IVarArgsEvent).FullName, exception.Message);
+    }
+
+    interface IValidEvent : IActorEvents
+    {
+        void Notify();
+    }
+
+    interface INoBaseInterface
+    {
+    }
+
+    interface IMultipleBaseInterfaces : IActorEvents, IDisposable
+    {
+    }
+
+    interface INonActorEventsBaseInterface : IDisposable
+    {
+    }
+
+    interface INonVoidEvent : IActorEvents
+    {
+        Task Notify();
+    }
+
+    interface IGenericEvent<T> : IActorEvents
+    {
+        void Notify(T value);
+    }
+
+    interface IGenericMethodEvent : IActorEvents
+    {
+        void Notify<T>(T value);
+    }
+
+    interface IOverloadedEvent : IActorEvents
+    {
+        void Notify();
+
+        void Notify(int value);
+    }
+
+    interface IVarArgsEvent : IActorEvents
+    {
+        void Notify(__arglist);
     }
 }
