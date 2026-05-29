@@ -351,6 +351,7 @@ public abstract class CodeBuilderUtilsTest
             Assert.True(method.IsPublic);
             Assert.True(method.IsHideBySig);
             Assert.True(method.IsVirtual);
+            Assert.Same(typeof(void), method.ReturnType);
         }
     }
 
