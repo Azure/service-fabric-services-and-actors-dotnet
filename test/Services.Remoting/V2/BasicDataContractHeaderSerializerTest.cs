@@ -1,0 +1,209 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+
+using System;
+using System.IO;
+using System.Runtime.Serialization;
+using System.Xml;
+using Fuzzy;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
+using Moq;
+using Xunit;
+
+namespace Microsoft.ServiceFabric.Services.Remoting.V2;
+
+public abstract class BasicDataContractHeaderSerializerTest
+{
+    readonly IServiceRemotingMessageHeaderSerializer sut = new BasicDataContractHeaderSerializer();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
+    {
+        [Fact]
+        public void UsesGivenSerializerForRequestHeaders()
+        {
+            var headerRequestSerializer = new DataContractSerializer(
+                typeof(IServiceRemotingRequestMessageHeader),
+                new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
+            var sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
+            var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
+
+            IMessageHeader serialized = sut.SerializeRequestHeader(header);
+
+            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(serialized));
+            CustomHeader typed = Assert.IsType<CustomHeader>(actual);
+            Assert.Equal(header.MethodId, typed.MethodId);
+            Assert.Equal(header.Custom, typed.Custom);
+        }
+
+        [DataContract(Name = "CustomHeader", Namespace = "test")]
+        sealed class CustomHeader : ServiceRemotingRequestMessageHeader
+        {
+            [DataMember]
+            public string Custom { get; set; }
+        }
+    }
+
+    public sealed class DeserializeRequestHeaders : BasicDataContractHeaderSerializerTest
+    {
+        // Method parameter
+        readonly IMessageHeader messageHeader;
+
+        readonly ServiceRemotingRequestMessageHeader expected = new()
+        {
+            MethodId = fuzzy.Int32(),
+            InterfaceId = fuzzy.Int32(),
+            RequestId = Guid.NewGuid(),
+            MethodName = fuzzy.String(),
+            InvocationId = fuzzy.String(),
+        };
+
+        public DeserializeRequestHeaders() =>
+            messageHeader = Incoming(SerializeRequest(expected));
+
+        [Fact]
+        public void ReturnsHeaderWithDeserializedFieldValues()
+        {
+            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(messageHeader);
+
+            Assert.Equal(expected.MethodId, actual.MethodId);
+            Assert.Equal(expected.InterfaceId, actual.InterfaceId);
+            Assert.Equal(expected.RequestId, actual.RequestId);
+            Assert.Equal(expected.MethodName, actual.MethodName);
+            Assert.Equal(expected.InvocationId, actual.InvocationId);
+        }
+
+        [Fact]
+        public void ReturnsNullWhenMessageHeaderIsNull() =>
+            Assert.Null(sut.DeserializeRequestHeaders(null));
+
+        [Fact]
+        public void ReturnsNullWhenReceivedBufferIsNull() =>
+            Assert.Null(sut.DeserializeRequestHeaders(Mock.Of<IMessageHeader>()));
+
+        [Fact]
+        public void ReturnsNullWhenReceivedBufferIsEmpty()
+        {
+            using var empty = new IncomingMessageHeader(new MemoryStream([]));
+            Assert.Null(sut.DeserializeRequestHeaders(empty));
+        }
+    }
+
+    public sealed class DeserializeResponseHeaders : BasicDataContractHeaderSerializerTest
+    {
+        // Method parameter
+        readonly IMessageHeader messageHeader;
+
+        readonly ServiceRemotingResponseMessageHeader expected = new();
+        readonly string headerName = fuzzy.String();
+        readonly byte[] headerValue = fuzzy.Array(fuzzy.Byte);
+
+        public DeserializeResponseHeaders()
+        {
+            expected.AddHeader(headerName, headerValue);
+            messageHeader = Incoming(SerializeResponse(expected));
+        }
+
+        [Fact]
+        public void ReturnsHeaderWithDeserializedFieldValues()
+        {
+            IServiceRemotingResponseMessageHeader actual = sut.DeserializeResponseHeaders(messageHeader);
+
+            Assert.True(actual.TryGetHeaderValue(headerName, out byte[] value));
+            Assert.Equal(headerValue, value);
+        }
+
+        [Fact]
+        public void ReturnsNullWhenMessageHeaderIsNull() =>
+            Assert.Null(sut.DeserializeResponseHeaders(null));
+
+        [Fact]
+        public void ReturnsNullWhenReceivedBufferIsNull() =>
+            Assert.Null(sut.DeserializeResponseHeaders(Mock.Of<IMessageHeader>()));
+
+        [Fact]
+        public void ReturnsNullWhenReceivedBufferIsEmpty()
+        {
+            using var empty = new IncomingMessageHeader(new MemoryStream([]));
+            Assert.Null(sut.DeserializeResponseHeaders(empty));
+        }
+    }
+
+    public sealed class SerializeRequestHeader : BasicDataContractHeaderSerializerTest
+    {
+        // Method parameter
+        readonly IServiceRemotingRequestMessageHeader serviceRemotingRequestMessageHeader = new ServiceRemotingRequestMessageHeader
+        {
+            MethodId = fuzzy.Int32(),
+            InterfaceId = fuzzy.Int32(),
+            RequestId = Guid.NewGuid(),
+            MethodName = fuzzy.String(),
+            InvocationId = fuzzy.String(),
+        };
+
+        [Fact]
+        public void ReturnsMessageHeaderContainingSerializedBytes()
+        {
+            IMessageHeader result = sut.SerializeRequestHeader(serviceRemotingRequestMessageHeader);
+
+            Assert.NotNull(result);
+            Assert.True(result.GetSendBuffer().Count > 0);
+        }
+
+        [Fact]
+        public void ReturnsNullWhenServiceRemotingRequestMessageHeaderIsNull() =>
+            Assert.Null(sut.SerializeRequestHeader(null));
+    }
+
+    public sealed class SerializeResponseHeader : BasicDataContractHeaderSerializerTest
+    {
+        // Method parameter
+        readonly ServiceRemotingResponseMessageHeader serviceRemotingResponseMessageHeader = new();
+
+        [Fact]
+        public void ReturnsMessageHeaderContainingSerializedBytesWhenHeadersAreNotEmpty()
+        {
+            serviceRemotingResponseMessageHeader.AddHeader(fuzzy.String(), fuzzy.Array(fuzzy.Byte));
+
+            IMessageHeader result = sut.SerializeResponseHeader(serviceRemotingResponseMessageHeader);
+
+            Assert.NotNull(result);
+            Assert.True(result.GetSendBuffer().Count > 0);
+        }
+
+        [Fact]
+        public void ReturnsNullWhenServiceRemotingResponseMessageHeaderIsEmpty() =>
+            Assert.Null(sut.SerializeResponseHeader(serviceRemotingResponseMessageHeader));
+
+        [Fact]
+        public void ReturnsNullWhenServiceRemotingResponseMessageHeaderIsNull() =>
+            Assert.Null(sut.SerializeResponseHeader(null));
+    }
+
+    static IncomingMessageHeader Incoming(IMessageHeader outgoing)
+    {
+        ArraySegment<byte> buffer = outgoing.GetSendBuffer();
+        return new IncomingMessageHeader(new MemoryStream(buffer.Array, buffer.Offset, buffer.Count));
+    }
+
+    static IMessageHeader SerializeRequest(IServiceRemotingRequestMessageHeader header) =>
+        Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(ServiceRemotingRequestMessageHeader));
+
+    static IMessageHeader SerializeResponse(IServiceRemotingResponseMessageHeader header) =>
+        Serialize(header, typeof(IServiceRemotingResponseMessageHeader), typeof(ServiceRemotingResponseMessageHeader));
+
+    static IMessageHeader Serialize(object header, Type contractType, Type knownType)
+    {
+        var serializer = new DataContractSerializer(
+            contractType,
+            new DataContractSerializerSettings { KnownTypes = [knownType] });
+        var stream = new MemoryStream();
+        using (var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false))
+        {
+            serializer.WriteObject(writer, header);
+        }
+
+        return new OutgoingMessageHeader(new ArraySegment<byte>(stream.ToArray()));
+    }
+}
