@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Threading.Tasks;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
@@ -193,9 +194,18 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(found);
             Assert.Same(typeof(IKnownByIdActor), interfaceDetails.ServiceInterfaceType);
+            Assert.Equal(interfaceId, interfaceDetails.Id);
+            Assert.Contains(nameof(IKnownByIdActor.DoAsync), interfaceDetails.MethodNames.Keys);
+            Assert.Contains(typeof(string), interfaceDetails.RequestKnownTypes);
+            Assert.Contains(typeof(int), interfaceDetails.ResponseKnownTypes);
+            Assert.NotEmpty(interfaceDetails.RequestWrappedKnownTypes);
+            Assert.NotEmpty(interfaceDetails.ResponseWrappedKnownTypes);
         }
 
-        public interface IKnownByIdActor : IActor { }
+        public interface IKnownByIdActor : IActor
+        {
+            Task<int> DoAsync(string arg);
+        }
     }
 
     public sealed class TryGetKnownTypes_String_InterfaceDetails : ActorCodeBuilderTest
@@ -220,6 +230,12 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(found);
             Assert.Same(typeof(IKnownByNameActor), interfaceDetails.ServiceInterfaceType);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(typeof(IKnownByNameActor)), interfaceDetails.Id);
+            Assert.Contains(nameof(IKnownByNameActor.DoAsync), interfaceDetails.MethodNames.Keys);
+            Assert.Contains(typeof(string), interfaceDetails.RequestKnownTypes);
+            Assert.Contains(typeof(int), interfaceDetails.ResponseKnownTypes);
+            Assert.NotEmpty(interfaceDetails.RequestWrappedKnownTypes);
+            Assert.NotEmpty(interfaceDetails.ResponseWrappedKnownTypes);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. TryGetKnownTypes doesn't validate interfaceName.
@@ -231,6 +247,9 @@ public abstract class ActorCodeBuilderTest
             Assert.Equal("interfaceName", exception.ParamName);
         }
 
-        public interface IKnownByNameActor : IActor { }
+        public interface IKnownByNameActor : IActor
+        {
+            Task<int> DoAsync(string arg);
+        }
     }
 }
