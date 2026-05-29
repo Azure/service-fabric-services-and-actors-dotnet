@@ -81,7 +81,23 @@ public abstract class ActorCodeBuilderTest
             Assert.Same(first, second);
         }
 
+        [Fact]
+        public void ReturnsGeneratorForActorInterfaceThatPublishesEventsAndDerivesFromBaseActorInterface()
+        {
+            ActorProxyGenerator generator = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
+            Assert.Same(typeof(IDerivedProxyTestActor), generator.ProxyInterfaceType);
+        }
+
         public interface IProxyTestActor : IActor { }
+
+        public interface IBaseProxyTestActor : IActor { }
+
+        public interface IProxyTestActorEvent : IActorEvents
+        {
+            void Notify();
+        }
+
+        public interface IDerivedProxyTestActor : IBaseProxyTestActor, IActorEventPublisher<IProxyTestActorEvent> { }
     }
 
     public sealed class TryGetKnownTypes_Int32 : ActorCodeBuilderTest
