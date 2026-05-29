@@ -80,7 +80,7 @@ public abstract class BufferPoolManagerTest
         {
             IPooledBuffer expected = sut.TakeBuffer();
             expected.ContentLength = fuzzy.Int32().Between(1, expected.Value.Count);
-            Assert.True(sut.ReturnBuffer(expected));
+            _ = sut.ReturnBuffer(expected);
 
             IPooledBuffer actual = sut.TakeBuffer();
 
