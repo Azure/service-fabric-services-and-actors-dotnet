@@ -21,7 +21,7 @@ public abstract class DummyFabricTransportRemotingClientTest
 
     public sealed class RequestResponseAsync : DummyFabricTransportRemotingClientTest
     {
-        readonly IServiceRemotingRequestMessage requestRequestMessage = Mock.Of<IServiceRemotingRequestMessage>();
+        readonly IServiceRemotingRequestMessage requestRequestMessage = Mock.Of<IServiceRemotingRequestMessage>(); // SUT parameter name
 
         [Fact]
         public async Task ThrowsArgumentException()
