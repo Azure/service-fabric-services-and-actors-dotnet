@@ -24,6 +24,33 @@ public abstract class BasicDataContractHeaderSerializerTest
     BasicDataContractHeaderSerializerTest() =>
         sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
 
+    public sealed class Constructor : BasicDataContractHeaderSerializerTest
+    {
+        [Fact]
+        public void WiresDefaultRequestSerializerWithServiceRemotingRequestMessageHeaderKnownType()
+        {
+            var sut = new BasicDataContractHeaderSerializer();
+            var header = new ServiceRemotingRequestMessageHeader
+            {
+                MethodId = fuzzy.Int32(),
+                InterfaceId = fuzzy.Int32(),
+                RequestId = Guid.NewGuid(),
+                MethodName = fuzzy.String(),
+                InvocationId = fuzzy.String(),
+            };
+
+            IMessageHeader serialized = sut.SerializeRequestHeader(header);
+
+            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(serialized));
+            _ = Assert.IsType<ServiceRemotingRequestMessageHeader>(actual);
+            Assert.Equal(header.MethodId, actual.MethodId);
+            Assert.Equal(header.InterfaceId, actual.InterfaceId);
+            Assert.Equal(header.RequestId, actual.RequestId);
+            Assert.Equal(header.MethodName, actual.MethodName);
+            Assert.Equal(header.InvocationId, actual.InvocationId);
+        }
+    }
+
     public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
     {
         [Fact]
