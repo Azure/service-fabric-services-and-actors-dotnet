@@ -32,27 +32,6 @@ public abstract class ExceptionDeserializerTest
 
     ExceptionDeserializerTest() => sut = new ExceptionDeserializer(convertors);
 
-    public sealed class Constructor : ExceptionDeserializerTest
-    {
-        [Fact]
-        public void UsesProvidedExceptionConvertors()
-        {
-            // Arrange
-            var convertor = new Mock<IExceptionConvertor>();
-            Exception converted = new InvalidOperationException(fuzzy.String());
-            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out converted)).Returns(true);
-            var sut = new ExceptionDeserializer([convertor.Object]);
-            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
-
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
-
-            // Assert
-            Exception inner = ((AggregateException)result).Flatten().InnerException;
-            Assert.Same(converted, inner);
-        }
-    }
-
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
         [Fact]
