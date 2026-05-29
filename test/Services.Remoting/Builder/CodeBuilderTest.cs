@@ -189,9 +189,13 @@ public abstract class CodeBuilderTest
 
     public sealed class Names : CodeBuilderTest
     {
+        new readonly ICodeBuilder sut;
+
+        public Names() => sut = base.sut;
+
         [Fact]
         public void ReturnsValuePassedToConstructor() =>
-            Assert.Same(codeBuilderNames, ((ICodeBuilder)sut).Names);
+            Assert.Same(codeBuilderNames, sut.Names);
     }
 
     sealed class TestCodeBuilder(ICodeBuilderNames codeBuilderNames) : CodeBuilder(codeBuilderNames)
