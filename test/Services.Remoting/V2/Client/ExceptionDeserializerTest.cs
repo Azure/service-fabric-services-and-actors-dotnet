@@ -212,6 +212,25 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public void ReturnsServiceExceptionWrappingDeserializationFailureWhenConversionThrows()
+        {
+            // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null.
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                InnerExceptions = [null],
+            };
+
+            // Act
+            var result = (ServiceException)sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
+            Assert.False(string.IsNullOrEmpty(result.Message));
+        }
+
+        [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
             // Arrange
