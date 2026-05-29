@@ -69,7 +69,7 @@ public abstract class CodeBuilderAttributeTest
         }
 
         [CodeBuilder(EnableDebugging = true)]
-        class WithDebuggingEnabled
+        abstract class WithDebuggingEnabled
         {
         }
 
