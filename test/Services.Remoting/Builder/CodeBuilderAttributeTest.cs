@@ -2,6 +2,8 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
+using System.Reflection;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
@@ -52,12 +54,19 @@ public abstract class CodeBuilderAttributeTest
             // process. Verifying this branch would require SUT changes to make the entry assembly substitutable.
             throw new NotImplementedException();
 
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Cannot add [assembly: CodeBuilder] without side effects.
-        public void ReturnsTrueWhenTypeAssemblyHasAttributeWithEnableDebuggingTrue() =>
-            // Applying [assembly: CodeBuilder(EnableDebugging = true)] to the test assembly is the only way to make
-            // type.Assembly.GetCustomAttribute<CodeBuilderAttribute>() return a non-null attribute for a type defined
-            // here, but it would change IsDebuggingEnabled results for every other test in this assembly.
-            throw new NotImplementedException();
+        [Fact]
+        public void ReturnsTrueWhenTypeAssemblyHasAttributeWithEnableDebuggingTrue()
+        {
+            var assembly = new Mock<TestAssembly>();
+            Attribute[] attributes = [new CodeBuilderAttribute { EnableDebugging = true }];
+            _ = assembly
+                .Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), It.IsAny<bool>()))
+                .Returns(attributes);
+            var type = new Mock<Type>();
+            _ = type.Setup(_ => _.Assembly).Returns(assembly.Object);
+
+            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type.Object));
+        }
 
         sealed class WithoutAttribute
         {
@@ -76,5 +85,7 @@ public abstract class CodeBuilderAttributeTest
         sealed class DerivedFromWithDebuggingEnabled : WithDebuggingEnabled
         {
         }
+
+        public class TestAssembly : Assembly { }
     }
 }
