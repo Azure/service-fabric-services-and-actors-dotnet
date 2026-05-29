@@ -19,19 +19,6 @@ public abstract class CodeBuilderUtilsTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    static string NewName() => fuzzy.String().LettersOrDigits();
-
-    static MethodInfo Finalize(TypeBuilder typeBuilder, MethodBuilder method, Type returnType)
-    {
-        ILGenerator il = method.GetILGenerator();
-        if (returnType != typeof(void))
-            il.Emit(returnType.IsValueType ? OpCodes.Ldc_I4_0 : OpCodes.Ldnull);
-        il.Emit(OpCodes.Ret);
-        return typeBuilder.CreateType()
-            .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Single(m => m.Name == method.Name);
-    }
-
     public sealed class AddDataMemberField : CodeBuilderUtilsTest
     {
         readonly TypeBuilder dcTypeBuilder;
@@ -401,5 +388,18 @@ public abstract class CodeBuilderUtilsTest
     public interface IDummy
     {
         int Compute(string input);
+    }
+
+    static string NewName() => fuzzy.String().LettersOrDigits();
+
+    static MethodInfo Finalize(TypeBuilder typeBuilder, MethodBuilder method, Type returnType)
+    {
+        ILGenerator il = method.GetILGenerator();
+        if (returnType != typeof(void))
+            il.Emit(returnType.IsValueType ? OpCodes.Ldc_I4_0 : OpCodes.Ldnull);
+        il.Emit(OpCodes.Ret);
+        return typeBuilder.CreateType()
+            .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Single(m => m.Name == method.Name);
     }
 }
