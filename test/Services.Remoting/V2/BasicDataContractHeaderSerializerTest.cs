@@ -134,14 +134,14 @@ public abstract class BasicDataContractHeaderSerializerTest
         // Method parameter
         readonly IMessageHeader messageHeader;
 
-        readonly ServiceRemotingResponseMessageHeader expected = new();
         readonly string headerName = fuzzy.String();
         readonly byte[] headerValue = fuzzy.Array(fuzzy.Byte);
 
         public DeserializeResponseHeaders()
         {
-            expected.AddHeader(headerName, headerValue);
-            messageHeader = Incoming(SerializeResponse(expected));
+            var header = new ServiceRemotingResponseMessageHeader();
+            header.AddHeader(headerName, headerValue);
+            messageHeader = Incoming(SerializeResponse(header));
         }
 
         [Fact]
