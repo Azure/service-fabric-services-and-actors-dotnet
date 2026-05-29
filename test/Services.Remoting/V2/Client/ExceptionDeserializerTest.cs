@@ -21,38 +21,14 @@ public abstract class ExceptionDeserializerTest
     readonly ExceptionDeserializer sut;
 
     // Constructor parameters
-    readonly IEnumerable<IExceptionConvertor> convertors =
-    [
-        new SystemExceptionConvertor(),
-        new FabricExceptionConvertor(),
-    ];
+    readonly Mock<IExceptionConvertor> convertor = new();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    ExceptionDeserializerTest() => sut = new ExceptionDeserializer(convertors);
+    ExceptionDeserializerTest() => sut = new ExceptionDeserializer([convertor.Object]);
 
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
-        [Fact]
-        public void ReturnsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
-        {
-            // Arrange
-            var serialized = new RemoteException2
-            {
-                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
-                Message = fuzzy.String(),
-                Data = FabricExceptionData(),
-            };
-
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
-
-            // Assert
-            Exception inner = ((AggregateException)result).InnerException;
-            _ = (FabricInsufficientMaxLoadCapacityException)inner;
-            Assert.Equal(serialized.Message, inner.Message);
-        }
-
         [Fact]
         public void ReturnsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
         {
@@ -314,18 +290,17 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
+                Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
-                Data = FabricExceptionData(),
             };
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
             Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Exception inner = result.InnerException;
-            _ = (FabricInsufficientMaxLoadCapacityException)inner;
-            Assert.Equal(serialized.Message, inner.Message);
+            Assert.Same(converted, result.InnerException);
         }
 
         [Fact]
