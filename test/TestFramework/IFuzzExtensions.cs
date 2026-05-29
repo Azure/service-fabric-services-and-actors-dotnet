@@ -72,6 +72,7 @@ namespace Microsoft.ServiceFabric
         {
             var mock = new Mock<Type>();
             mock.SetupGet(_ => _.Name).Returns(fuzzy.String());
+            mock.SetupGet(_ => _.FullName).Returns(fuzzy.String());
             int hashCode = fuzzy.Int32();
             mock.Setup(_ => _.GetHashCode()).Returns(hashCode);
             mock.Setup(_ => _.Equals(It.IsAny<object>())).Returns<object>(other => ReferenceEquals(mock.Object, other));
