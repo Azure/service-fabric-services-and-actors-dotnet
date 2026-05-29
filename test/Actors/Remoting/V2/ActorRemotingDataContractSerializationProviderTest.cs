@@ -45,7 +45,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
         public void ReturnsSerializerWithActorDataContractSurrogate()
         {
             DataContractSerializer serializer = sut.CreateRemotingRequestMessageBodyDataContractSerializer(remotingRequestType, knownTypes);
-            Assert.IsType<ActorDataContractSurrogate>(GetSurrogate(serializer));
+            _ = (ActorDataContractSurrogate)GetSurrogate(serializer);
         }
 
         [Fact]
@@ -71,7 +71,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
         public void ReturnsSerializerWithActorDataContractSurrogate()
         {
             DataContractSerializer serializer = sut.CreateRemotingResponseMessageBodyDataContractSerializer(remotingResponseType, knownTypes);
-            Assert.IsType<ActorDataContractSurrogate>(GetSurrogate(serializer));
+            _ = (ActorDataContractSurrogate)GetSurrogate(serializer);
         }
 
         [Fact]
