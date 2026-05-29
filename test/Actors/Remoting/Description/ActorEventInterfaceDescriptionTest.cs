@@ -13,6 +13,12 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
 
 public abstract class ActorEventInterfaceDescriptionTest
 {
+    readonly ActorEventInterfaceDescription sut;
+    readonly Type type = typeof(IValidEvent);
+
+    ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
+        sut = create(type);
+
     interface IValidEvent : IActorEvents
     {
         void Notify();
@@ -37,32 +43,33 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
-        readonly Type type = typeof(IValidEvent);
         readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
+
+        public Create() : base(ActorEventInterfaceDescription.Create) { }
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
-            Assert.Same(type, ActorEventInterfaceDescription.Create(type).InterfaceType);
+            Assert.Same(type, sut.InterfaceType);
 
         [Fact]
         public void ReturnsDescriptionWithIdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(type), ActorEventInterfaceDescription.Create(type).Id);
+            Assert.Equal(IdUtil.ComputeId(type), sut.Id);
 
         [Fact]
         public void ReturnsDescriptionWithoutV1Id() =>
-            Assert.Equal(0, ActorEventInterfaceDescription.Create(type).V1Id);
+            Assert.Equal(0, sut.V1Id);
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            Assert.Same(method, Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).MethodInfo);
+            Assert.Same(method, Assert.Single(sut.Methods).MethodInfo);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).Id);
+            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(sut.Methods).Id);
 
         [Fact]
         public void ReturnsDescriptionWithoutMethodV1Id() =>
-            Assert.Equal(0, Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).V1Id);
+            Assert.Equal(0, Assert.Single(sut.Methods).V1Id);
 
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
@@ -83,32 +90,33 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
     {
-        readonly Type type = typeof(IValidEvent);
         readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
+
+        public CreateUsingCRCId() : base(ActorEventInterfaceDescription.CreateUsingCRCId) { }
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
-            Assert.Same(type, ActorEventInterfaceDescription.CreateUsingCRCId(type).InterfaceType);
+            Assert.Same(type, sut.InterfaceType);
 
         [Fact]
         public void ReturnsDescriptionWithIdComputedWithCRC() =>
-            Assert.Equal(IdUtil.ComputeIdWithCRC(type), ActorEventInterfaceDescription.CreateUsingCRCId(type).Id);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(type), sut.Id);
 
         [Fact]
         public void ReturnsDescriptionWithV1IdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(type), ActorEventInterfaceDescription.CreateUsingCRCId(type).V1Id);
+            Assert.Equal(IdUtil.ComputeId(type), sut.V1Id);
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            Assert.Same(method, Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).MethodInfo);
+            Assert.Same(method, Assert.Single(sut.Methods).MethodInfo);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithCRC() =>
-            Assert.Equal(IdUtil.ComputeIdWithCRC(method), Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).Id);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(method), Assert.Single(sut.Methods).Id);
 
         [Fact]
         public void ReturnsDescriptionWithMethodV1IdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).V1Id);
+            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(sut.Methods).V1Id);
 
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
