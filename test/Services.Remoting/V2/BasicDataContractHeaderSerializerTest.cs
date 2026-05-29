@@ -91,9 +91,14 @@ public abstract class BasicDataContractHeaderSerializerTest
             MethodName = fuzzy.String(),
             InvocationId = fuzzy.String(),
         };
+        readonly string headerName = fuzzy.String();
+        readonly byte[] headerValue = fuzzy.Array(fuzzy.Byte);
 
-        public DeserializeRequestHeaders() =>
+        public DeserializeRequestHeaders()
+        {
+            expected.AddHeader(headerName, headerValue);
             messageHeader = Incoming(SerializeRequest(expected));
+        }
 
         [Fact]
         public void ReturnsHeaderWithDeserializedFieldValues()
@@ -105,6 +110,8 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Equal(expected.RequestId, actual.RequestId);
             Assert.Equal(expected.MethodName, actual.MethodName);
             Assert.Equal(expected.InvocationId, actual.InvocationId);
+            Assert.True(actual.TryGetHeaderValue(headerName, out byte[] value));
+            Assert.Equal(headerValue, value);
         }
 
         [Fact]
