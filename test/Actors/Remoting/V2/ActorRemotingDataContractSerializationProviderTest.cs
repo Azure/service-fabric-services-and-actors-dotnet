@@ -17,6 +17,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2;
 public abstract class ActorRemotingDataContractSerializationProviderTest
 {
     readonly ActorRemotingDataContractSerializationProvider sut;
+
+    // Constructor parameters
     readonly IBufferPoolManager bodyBufferPoolManager = Mock.Of<IBufferPoolManager>();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
