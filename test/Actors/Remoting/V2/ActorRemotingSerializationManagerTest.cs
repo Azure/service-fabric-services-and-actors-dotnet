@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.IO;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
@@ -11,6 +12,7 @@ using Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
 using Moq;
 using Xunit;
 
@@ -58,13 +60,56 @@ public abstract class ActorRemotingSerializationManagerTest
     public sealed class CreateSerializers : ActorRemotingSerializationManagerTest
     {
         [Fact]
-        public void CreatesSerializersForEventSubscriptionRequestBodyWhenInterfaceIdIsActorEventSubscriptionId()
+        public void RequestBodySerializerRoundTripsEventSubscriptionRequestBodyWhenInterfaceIdIsActorEventSubscriptionId()
         {
+            var payload = new EventSubscriptionRequestBody
+            {
+                EventInterfaceId = fuzzy.Int32(),
+                SubscriptionId = Guid.NewGuid(),
+            };
+            var requestBody = new ServiceRemotingRequestMessageBody(1);
+            requestBody.SetParameter(0, "Value", payload);
+
             CacheEntry entry = sut.CreateSerializers(ActorEventSubscription.InterfaceId);
 
-            Assert.NotNull(entry.RequestBodySerializer);
-            Assert.NotNull(entry.ResponseBodySerializer);
-            // The custom path constructs a fresh ActorRemotingDataContractSerializationProvider instead of using the one passed via constructor.
+            using IOutgoingMessageBody serialized = entry.RequestBodySerializer.Serialize(requestBody);
+            using var incoming = new IncomingMessageBody(ToStream(serialized));
+            var deserialized = (EventSubscriptionRequestBody)entry.RequestBodySerializer
+                .Deserialize(incoming)
+                .GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
+
+            Assert.Equal(payload.EventInterfaceId, deserialized.EventInterfaceId);
+            Assert.Equal(payload.SubscriptionId, deserialized.SubscriptionId);
+        }
+
+        [Fact]
+        public void ResponseBodySerializerRoundTripsEventSubscriptionRequestBodyWhenInterfaceIdIsActorEventSubscriptionId()
+        {
+            var payload = new EventSubscriptionRequestBody
+            {
+                EventInterfaceId = fuzzy.Int32(),
+                SubscriptionId = Guid.NewGuid(),
+            };
+            var responseBody = new ServiceRemotingResponseMessageBody();
+            responseBody.Set(payload);
+
+            CacheEntry entry = sut.CreateSerializers(ActorEventSubscription.InterfaceId);
+
+            using IOutgoingMessageBody serialized = entry.ResponseBodySerializer.Serialize(responseBody);
+            using var incoming = new IncomingMessageBody(ToStream(serialized));
+            var deserialized = (EventSubscriptionRequestBody)entry.ResponseBodySerializer
+                .Deserialize(incoming)
+                .Get(typeof(EventSubscriptionRequestBody));
+
+            Assert.Equal(payload.EventInterfaceId, deserialized.EventInterfaceId);
+            Assert.Equal(payload.SubscriptionId, deserialized.SubscriptionId);
+        }
+
+        [Fact]
+        public void DoesNotUseSerializationProviderPassedToConstructorWhenInterfaceIdIsActorEventSubscriptionId()
+        {
+            _ = sut.CreateSerializers(ActorEventSubscription.InterfaceId);
+
             serializationProvider.VerifyNoOtherCalls();
         }
 
@@ -116,5 +161,14 @@ public abstract class ActorRemotingSerializationManagerTest
     {
         _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(IFactoryTestActor));
         return IdUtil.ComputeIdWithCRC(typeof(IFactoryTestActor));
+    }
+
+    static Stream ToStream(IOutgoingMessageBody body)
+    {
+        var stream = new MemoryStream();
+        foreach (var segment in body.GetSendBuffers())
+            stream.Write(segment.Array, segment.Offset, segment.Count);
+        stream.Position = 0;
+        return stream;
     }
 }
