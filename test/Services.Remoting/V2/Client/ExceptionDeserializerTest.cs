@@ -10,12 +10,11 @@ using System.Threading.Tasks;
 using System.Xml;
 using Microsoft.ServiceFabric.Services.Communication;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
-using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Moq;
 using Fuzzy;
 using Xunit;
 
-namespace Microsoft.ServiceFabric.Services.Remoting;
+namespace Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 
 public abstract class ExceptionDeserializerTest
 {
