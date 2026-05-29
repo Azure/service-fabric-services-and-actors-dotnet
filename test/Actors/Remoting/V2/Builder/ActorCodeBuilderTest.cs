@@ -163,11 +163,11 @@ public abstract class ActorCodeBuilderTest
 
     public sealed class TryGetKnownTypes_Int32_InterfaceDetails : ActorCodeBuilderTest
     {
+        readonly int interfaceId = fuzzy.Int32();
+
         [Fact]
         public void ReturnsFalseWhenInterfaceIdIsNotRegistered()
         {
-            int interfaceId = IdUtil.ComputeIdWithCRC(typeof(IUnregisteredByIdActor));
-
             bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceId, out InterfaceDetails interfaceDetails);
 
             Assert.False(found);
@@ -187,16 +187,16 @@ public abstract class ActorCodeBuilderTest
         }
 
         public interface IKnownByIdActor : IActor { }
-
-        public interface IUnregisteredByIdActor : IActor { }
     }
 
     public sealed class TryGetKnownTypes_String_InterfaceDetails : ActorCodeBuilderTest
     {
+        readonly string interfaceName = fuzzy.String();
+
         [Fact]
         public void ReturnsFalseWhenInterfaceNameIsNotRegistered()
         {
-            bool found = ActorCodeBuilder.TryGetKnownTypes(typeof(IUnregisteredByNameActor).FullName, out InterfaceDetails interfaceDetails);
+            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceName, out InterfaceDetails interfaceDetails);
             Assert.False(found);
             Assert.Null(interfaceDetails);
         }
@@ -205,8 +205,9 @@ public abstract class ActorCodeBuilderTest
         public void ReturnsTrueWithDetailsForInterfaceNameRegisteredByGetOrCreateMethodDispatcher()
         {
             _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(IKnownByNameActor));
+            string interfaceName = typeof(IKnownByNameActor).FullName;
 
-            bool found = ActorCodeBuilder.TryGetKnownTypes(typeof(IKnownByNameActor).FullName, out InterfaceDetails interfaceDetails);
+            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceName, out InterfaceDetails interfaceDetails);
 
             Assert.True(found);
             Assert.Same(typeof(IKnownByNameActor), interfaceDetails.ServiceInterfaceType);
@@ -222,7 +223,5 @@ public abstract class ActorCodeBuilderTest
         }
 
         public interface IKnownByNameActor : IActor { }
-
-        public interface IUnregisteredByNameActor : IActor { }
     }
 }
