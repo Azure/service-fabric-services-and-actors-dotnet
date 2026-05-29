@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
@@ -100,7 +101,7 @@ public abstract class ActorCodeBuilderTest
 
             // The event interface dispatcher was registered with ActorEventSubscriberManager;
             // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when it wasn't.
-            var info = ActorEventSubscriberManager.Instance.RegisterSubscriber(
+            SubscriptionInfo info = ActorEventSubscriberManager.Instance.RegisterSubscriber(
                 new ActorId(Guid.NewGuid()), typeof(IProxyTestActorEvent), this);
             Assert.NotNull(info);
         }
