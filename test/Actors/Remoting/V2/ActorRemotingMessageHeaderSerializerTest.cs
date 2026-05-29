@@ -15,7 +15,7 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2;
 
 public abstract class ActorRemotingMessageHeaderSerializerTest
 {
-    readonly ActorRemotingMessageHeaderSerializer sut;
+    readonly IServiceRemotingMessageHeaderSerializer sut;
 
     // Constructor parameters
     readonly int headerBufferSize = fuzzy.Int32().Between(1024, 8 * 1024);
