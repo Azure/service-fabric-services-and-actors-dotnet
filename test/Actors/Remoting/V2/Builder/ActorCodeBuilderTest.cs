@@ -104,20 +104,20 @@ public abstract class ActorCodeBuilderTest
         }
 
         [Fact]
+        public void ReturnsSameGeneratorWhenCalledTwiceForTheSameActorInterfaceType()
+        {
+            ActorProxyGenerator first = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
+            ActorProxyGenerator second = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
+            Assert.Same(first, second);
+        }
+
+        [Fact]
         public void RegistersKnownTypesForActorInterface()
         {
             _ = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
 
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(actorInterfaceType.FullName, out InterfaceDetails details));
             Assert.Same(actorInterfaceType, details.ServiceInterfaceType);
-        }
-
-        [Fact]
-        public void ReturnsSameGeneratorWhenCalledTwiceForTheSameActorInterfaceType()
-        {
-            ActorProxyGenerator first = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
-            ActorProxyGenerator second = ActorCodeBuilder.GetOrCreateProxyGenerator(actorInterfaceType);
-            Assert.Same(first, second);
         }
 
         [Fact]
