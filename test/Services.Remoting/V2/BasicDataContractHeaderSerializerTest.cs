@@ -54,7 +54,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
     {
-        readonly BasicDataContractHeaderSerializer customSut = new(new DataContractSerializer(
+        new readonly BasicDataContractHeaderSerializer sut = new(new DataContractSerializer(
             typeof(IServiceRemotingRequestMessageHeader),
             new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] }));
         readonly CustomHeader header = new() { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
@@ -62,7 +62,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void UsesGivenSerializerForRequestHeaders()
         {
-            IMessageHeader serialized = customSut.SerializeRequestHeader(header);
+            IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
             var actual = (CustomHeader)Deserialize(serialized, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader));
             Assert.Equal(header.MethodId, actual.MethodId);
@@ -74,7 +74,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         {
             IMessageHeader incoming = Incoming(Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader)));
 
-            var actual = (CustomHeader)customSut.DeserializeRequestHeaders(incoming);
+            var actual = (CustomHeader)sut.DeserializeRequestHeaders(incoming);
 
             Assert.Equal(header.MethodId, actual.MethodId);
             Assert.Equal(header.Custom, actual.Custom);
