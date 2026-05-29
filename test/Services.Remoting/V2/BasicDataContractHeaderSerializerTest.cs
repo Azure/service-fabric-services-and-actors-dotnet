@@ -171,7 +171,6 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class SerializeRequestHeader : BasicDataContractHeaderSerializerTest
     {
-        // Method parameter
         readonly IServiceRemotingRequestMessageHeader serviceRemotingRequestMessageHeader = new ServiceRemotingRequestMessageHeader
         {
             MethodId = fuzzy.Int32(),
@@ -202,7 +201,6 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class SerializeResponseHeader : BasicDataContractHeaderSerializerTest
     {
-        // Method parameter
         readonly ServiceRemotingResponseMessageHeader serviceRemotingResponseMessageHeader = new();
 
         [Fact]
