@@ -70,6 +70,13 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Equal(header.Custom, actual.Custom);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate headerRequestSerializer; null causes NullReferenceException in SerializeRequestHeader.
+        public void ThrowsArgumentNullExceptionWhenHeaderRequestSerializerIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new BasicDataContractHeaderSerializer(null));
+            Assert.Equal("headerRequestSerializer", exception.ParamName);
+        }
+
         [DataContract(Name = "CustomHeader", Namespace = "test")]
         sealed class CustomHeader : ServiceRemotingRequestMessageHeader
         {
