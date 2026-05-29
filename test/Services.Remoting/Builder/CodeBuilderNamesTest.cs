@@ -14,7 +14,7 @@ public abstract class CodeBuilderNamesTest
     // Constructor parameters
     readonly string namePrefix = fuzzy.String();
 
-    readonly Type interfaceType = typeof(IDummy);
+    readonly Type interfaceType = fuzzy.Type();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
@@ -139,8 +139,6 @@ public abstract class CodeBuilderNamesTest
         public void ReturnsConstantName() =>
             Assert.Equal("retVal", sut.RetVal);
     }
-
-    interface IDummy { }
 
     sealed class TestCodeBuilderNames : CodeBuilderNames
     {
