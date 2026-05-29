@@ -66,7 +66,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            Type other = fuzzy.Type();
+            Type other = fuzzy.Type(interfaceType);
             MethodDispatcherBuildResult otherBuilt = Type<MethodDispatcherBuildResult>.Uninitialized();
             base.sut.OnBuildMethodDispatcher = t => t == interfaceType ? built : otherBuilt;
 
@@ -118,7 +118,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            Type other = fuzzy.Type();
+            Type other = fuzzy.Type(interfaceType);
             MethodBodyTypesBuildResult otherBuilt = Type<MethodBodyTypesBuildResult>.Uninitialized();
             base.sut.OnBuildMethodBodyTypes = t => t == interfaceType ? built : otherBuilt;
 
@@ -170,7 +170,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            Type other = fuzzy.Type();
+            Type other = fuzzy.Type(interfaceType);
             ProxyGeneratorBuildResult otherBuilt = Type<ProxyGeneratorBuildResult>.Uninitialized();
             base.sut.OnBuildProxyGenerator = t => t == interfaceType ? built : otherBuilt;
 
