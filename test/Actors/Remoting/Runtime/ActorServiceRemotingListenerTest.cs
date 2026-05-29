@@ -70,7 +70,7 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
     {
         public LocalActor(ActorService actorService, ActorId actorId) : base(actorService, actorId) { }
 
-        public Task LocalMethodAsync() => Task.CompletedTask;
+        Task ILocalActor.LocalMethodAsync() => Task.CompletedTask;
     }
 
     // Subclass of Assembly to enable mocking on .NET Framework.
