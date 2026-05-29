@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 using System;
-using System.Collections.Generic;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
@@ -73,13 +72,14 @@ public abstract class ActorRemotingSerializationManagerTest
         public void DelegatesToBaseWhenInterfaceIdIsNotActorEventSubscriptionId()
         {
             int interfaceId = RegisterFactoryTestActor();
+            _ = ActorCodeBuilder.TryGetKnownTypes(interfaceId, out InterfaceDetails interfaceDetails);
             var requestBodySerializer = Mock.Of<IServiceRemotingRequestMessageBodySerializer>();
             var responseBodySerializer = Mock.Of<IServiceRemotingResponseMessageBodySerializer>();
             _ = serializationProvider
-                .Setup(_ => _.CreateRequestMessageSerializer(typeof(IFactoryTestActor), It.IsAny<IEnumerable<Type>>(), It.IsAny<IEnumerable<Type>>()))
+                .Setup(_ => _.CreateRequestMessageSerializer(typeof(IFactoryTestActor), interfaceDetails.RequestKnownTypes, interfaceDetails.RequestWrappedKnownTypes))
                 .Returns(requestBodySerializer);
             _ = serializationProvider
-                .Setup(_ => _.CreateResponseMessageSerializer(typeof(IFactoryTestActor), It.IsAny<IEnumerable<Type>>(), It.IsAny<IEnumerable<Type>>()))
+                .Setup(_ => _.CreateResponseMessageSerializer(typeof(IFactoryTestActor), interfaceDetails.ResponseKnownTypes, interfaceDetails.ResponseWrappedKnownTypes))
                 .Returns(responseBodySerializer);
 
             CacheEntry entry = sut.CreateSerializers(interfaceId);
