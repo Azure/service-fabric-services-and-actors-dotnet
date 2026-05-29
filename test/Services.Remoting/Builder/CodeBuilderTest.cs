@@ -74,6 +74,10 @@ public abstract class CodeBuilderTest
             Assert.Same(otherBuilt, sut.GetOrBuilderMethodDispatcher(other));
             Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodDispatcherCalls);
         }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuilderMethodDispatcher(null));
     }
 
     public sealed class GetOrBuildMethodBodyTypes : CodeBuilderTest
@@ -122,6 +126,10 @@ public abstract class CodeBuilderTest
             Assert.Same(otherBuilt, sut.GetOrBuildMethodBodyTypes(other));
             Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodBodyTypesCalls);
         }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildMethodBodyTypes(null));
     }
 
     public sealed class GetOrBuildProxyGenerator : CodeBuilderTest
@@ -170,6 +178,10 @@ public abstract class CodeBuilderTest
             Assert.Same(otherBuilt, sut.GetOrBuildProxyGenerator(other));
             Assert.Equal(new[] { interfaceType, other }, base.sut.BuildProxyGeneratorCalls);
         }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildProxyGenerator(null));
     }
 
     sealed class TestCodeBuilder(ICodeBuilderNames codeBuilderNames) : CodeBuilder(codeBuilderNames)
