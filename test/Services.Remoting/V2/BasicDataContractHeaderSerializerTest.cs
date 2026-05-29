@@ -70,6 +70,22 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Equal(header.Custom, actual.Custom);
         }
 
+        [Fact]
+        public void UsesGivenSerializerForDeserializingRequestHeaders()
+        {
+            var headerRequestSerializer = new DataContractSerializer(
+                typeof(IServiceRemotingRequestMessageHeader),
+                new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
+            var sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
+            var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
+            IMessageHeader incoming = Incoming(Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader)));
+
+            var actual = (CustomHeader)sut.DeserializeRequestHeaders(incoming);
+
+            Assert.Equal(header.MethodId, actual.MethodId);
+            Assert.Equal(header.Custom, actual.Custom);
+        }
+
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate headerRequestSerializer; null causes NullReferenceException in SerializeRequestHeader.
         public void ThrowsArgumentNullExceptionWhenHeaderRequestSerializerIsNull()
         {
