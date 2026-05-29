@@ -113,7 +113,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             var exceptionInformation = new ExceptionInformation(new ActorConcurrencyLockTimeoutException());
             var exception = Assert.Throws<ArgumentNullException>(
                 () => sut.TryHandleException(exceptionInformation, null, out _));
-            Assert.Equal("retrySettings", exception.ParamName);
+            Assert.Equal(nameof(retrySettings), exception.ParamName);
         }
     }
 }
