@@ -9,7 +9,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
 
 public abstract class CodeBuilderNamesTest
 {
-    readonly TestCodeBuilderNames sut;
+    readonly ICodeBuilderNames sut;
 
     // Constructor parameters
     readonly string namePrefix = fuzzy.String().LettersOrDigits();
