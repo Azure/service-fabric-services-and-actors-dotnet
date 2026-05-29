@@ -74,8 +74,5 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
 
         Task ILocalActor.LocalMethodAsync() => Task.CompletedTask;
     }
-
-    // Subclass of Assembly to enable mocking on .NET Framework.
-    internal abstract class TestAssembly : Assembly { }
 }
 #endif
