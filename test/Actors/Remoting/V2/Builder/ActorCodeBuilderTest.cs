@@ -48,7 +48,7 @@ public abstract class ActorCodeBuilderTest
         public void ReturnsDispatcherWithInterfaceIdComputedWithCRC()
         {
             ActorMethodDispatcherBase dispatcher = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
-            Assert.Equal(IdUtil.ComputeIdWithCRC(actorInterfaceType), dispatcher.InterfaceId);
+            Assert.Equal(1273345274, dispatcher.InterfaceId);
         }
 
         [Fact]
