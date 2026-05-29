@@ -300,6 +300,13 @@ public abstract class ExceptionDeserializerTest
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
             Assert.Equal(serialized.Message, inner.Message);
         }
+
+        static Dictionary<string, string> FabricExceptionData() =>
+            new()
+            {
+                { "HResult", "0" },
+                { "FabricErrorCode", "0" },
+            };
     }
 
     public sealed class DeserializeRemoteExceptionAndThrowAsync : ExceptionDeserializerTest
@@ -348,13 +355,6 @@ public abstract class ExceptionDeserializerTest
             return stream;
         }
     }
-
-    static Dictionary<string, string> FabricExceptionData() =>
-        new()
-        {
-            { "HResult", "0" },
-            { "FabricErrorCode", "0" },
-        };
 
     static Dictionary<string, string> Data() => new() { [fuzzy.String()] = fuzzy.String() };
 
