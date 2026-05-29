@@ -17,7 +17,7 @@ public abstract class DummyFabricTransportRemotingClientTest
         readonly IServiceRemotingRequestMessage requestRequestMessage = Mock.Of<IServiceRemotingRequestMessage>();
 
         [Fact]
-        public async Task ThrowsArgumentExceptionWithInvalidClientMessage()
+        public async Task ThrowsArgumentException()
         {
             var actual = await Assert.ThrowsAsync<ArgumentException>(() => sut.RequestResponseAsync(requestRequestMessage));
             Assert.Equal(SR.Error_InvalidOperation, actual.Message);
@@ -29,7 +29,7 @@ public abstract class DummyFabricTransportRemotingClientTest
         readonly IServiceRemotingRequestMessage requestMessage = Mock.Of<IServiceRemotingRequestMessage>();
 
         [Fact]
-        public void ThrowsArgumentExceptionWithInvalidClientMessage()
+        public void ThrowsArgumentException()
         {
             var actual = Assert.Throws<ArgumentException>(() => sut.SendOneWay(requestMessage));
             Assert.Equal(SR.Error_InvalidOperation, actual.Message);
