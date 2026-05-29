@@ -77,18 +77,18 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
-            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent), nameof(IGenericMethodEvent.Notify));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
-            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent), nameof(IOverloadedEvent.Notify));
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent), nameof(IVarArgsEvent.Notify));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorEventInterfaceType.
@@ -151,18 +151,18 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
-            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent), nameof(IGenericMethodEvent.Notify));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
-            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent), nameof(IOverloadedEvent.Notify));
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent));
+            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent), nameof(IVarArgsEvent.Notify));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorEventInterfaceType.
@@ -200,11 +200,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Contains(typeof(void).FullName, exception.Message);
     }
 
-    void AssertThrowsForInvalidEventMethod(Type invalidEventType)
+    void AssertThrowsForInvalidEventMethod(Type invalidEventType, string invalidMethodName)
     {
         var exception = Assert.Throws<ArgumentException>(() => create(invalidEventType));
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
-        Assert.Contains(nameof(IValidEvent.Notify), exception.Message);
+        Assert.Contains(invalidMethodName, exception.Message);
         Assert.Contains(invalidEventType.FullName, exception.Message);
     }
 
