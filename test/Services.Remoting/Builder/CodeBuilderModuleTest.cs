@@ -33,7 +33,8 @@ public abstract class CodeBuilderModuleTest
         public void ThrowsArgumentNullExceptionWhenCodeBuilderIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new TestCodeBuilderModule(null));
-            Assert.Equal("codeBuilder", exception.ParamName);
+            string expected = typeof(CodeBuilderModule).Constructor().Parameter<ICodeBuilder>().Name;
+            Assert.Equal(expected, exception.ParamName);
         }
     }
 
