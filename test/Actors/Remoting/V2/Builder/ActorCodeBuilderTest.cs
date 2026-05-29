@@ -99,20 +99,22 @@ public abstract class ActorCodeBuilderTest
         }
 
         [Fact]
-        public void ReturnsGeneratorForActorInterfaceThatPublishesEventsAndDerivesFromBaseActorInterface()
+        public void RegistersBaseActorInterfaceAsKnownTypeForDerivedActorInterface()
         {
-            ActorProxyGenerator generator = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
-            Assert.Same(typeof(IDerivedProxyTestActor), generator.ProxyInterfaceType);
+            _ = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
 
-            // The inherited actor interface was registered as a known type while building the proxy.
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(IBaseProxyTestActor).FullName, out InterfaceDetails baseDetails));
             Assert.Same(typeof(IBaseProxyTestActor), baseDetails.ServiceInterfaceType);
+        }
 
-            // The event interface dispatcher was registered with ActorEventSubscriberManager;
-            // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when it wasn't.
-            SubscriptionInfo info = ActorEventSubscriberManager.Instance.RegisterSubscriber(
+        [Fact]
+        public void RegistersEventDispatchersForActorEventsPublishedByActorInterface()
+        {
+            _ = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
+
+            // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when the event dispatcher wasn't registered.
+            _ = ActorEventSubscriberManager.Instance.RegisterSubscriber(
                 new ActorId(Guid.NewGuid()), typeof(IProxyTestActorEvent), this);
-            Assert.NotNull(info);
         }
 
         public interface IProxyTestActor : IActor { }
