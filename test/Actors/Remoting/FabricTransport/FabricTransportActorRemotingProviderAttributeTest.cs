@@ -73,6 +73,16 @@ public abstract class FabricTransportActorRemotingProviderAttributeTest
         }
 
         [Fact]
+        public void ReturnsEmptyDictionaryWhenRemotingListenerVersionHasNoFlags()
+        {
+            sut.RemotingListenerVersion = default;
+
+            Dictionary<string, Func<ActorService, IServiceRemotingListener>> actual = sut.CreateServiceRemotingListeners();
+
+            Assert.Empty(actual);
+        }
+
+        [Fact]
         public void ReturnsDictionaryWithBothListenersWhenRemotingListenerVersionHasBothFlags()
         {
             sut.RemotingListenerVersion = ListenerVersion.V2 | ListenerVersion.V2_1;
