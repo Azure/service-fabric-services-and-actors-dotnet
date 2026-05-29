@@ -76,6 +76,32 @@ public abstract class DisposableStreamTest
 
             streamImplementation.Verify(_ => _.Close(), Times.Once);
         }
+
+        [Fact]
+        public void DoesNotDisposeStreamImplementationWhenDisposingIsFalse()
+        {
+            var exposed = new ExposedDisposableStream(streamImplementation.Object);
+
+            exposed.Dispose(false);
+
+            streamImplementation.Verify(_ => _.Close(), Times.Never);
+        }
+
+        [Fact]
+        public void DoesNotDisposeStreamImplementationOnSubsequentManagedDisposeAfterDisposingIsFalse()
+        {
+            var exposed = new ExposedDisposableStream(streamImplementation.Object);
+
+            exposed.Dispose(false);
+            exposed.Dispose();
+
+            streamImplementation.Verify(_ => _.Close(), Times.Never);
+        }
+
+        sealed class ExposedDisposableStream(Stream streamImplementation) : DisposableStream(streamImplementation)
+        {
+            public new void Dispose(bool disposing) => base.Dispose(disposing);
+        }
     }
 
     public sealed class Flush : DisposableStreamTest
