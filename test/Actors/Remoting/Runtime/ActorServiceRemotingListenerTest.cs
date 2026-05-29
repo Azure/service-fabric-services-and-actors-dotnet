@@ -62,6 +62,7 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
             Assert.Same(actorService, forwarded);
             Assert.Same(expected, result);
             Assert.False(secondInvoked);
+            provider.Verify(_ => _.CreateServiceRemotingListeners(), Times.Once);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Missing argument validation.
