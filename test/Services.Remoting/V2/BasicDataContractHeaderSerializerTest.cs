@@ -54,15 +54,14 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
     {
+        readonly BasicDataContractHeaderSerializer customSut = new(new DataContractSerializer(
+            typeof(IServiceRemotingRequestMessageHeader),
+            new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] }));
+        readonly CustomHeader header = new() { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
+
         [Fact]
         public void UsesGivenSerializerForRequestHeaders()
         {
-            var customSerializer = new DataContractSerializer(
-                typeof(IServiceRemotingRequestMessageHeader),
-                new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
-            var customSut = new BasicDataContractHeaderSerializer(customSerializer);
-            var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
-
             IMessageHeader serialized = customSut.SerializeRequestHeader(header);
 
             var actual = (CustomHeader)Deserialize(serialized, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader));
@@ -73,11 +72,6 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void UsesGivenSerializerForDeserializingRequestHeaders()
         {
-            var customSerializer = new DataContractSerializer(
-                typeof(IServiceRemotingRequestMessageHeader),
-                new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
-            var customSut = new BasicDataContractHeaderSerializer(customSerializer);
-            var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
             IMessageHeader incoming = Incoming(Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader)));
 
             var actual = (CustomHeader)customSut.DeserializeRequestHeaders(incoming);
