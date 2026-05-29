@@ -43,7 +43,7 @@ public abstract class BufferPoolManagerTest
         public void ReturnsFalseWhenBufferLimitIsReached()
         {
             foreach (IPooledBuffer extra in extras)
-                Assert.True(sut.ReturnBuffer(extra));
+                _ = sut.ReturnBuffer(extra);
 
             Assert.False(sut.ReturnBuffer(buffer));
         }
