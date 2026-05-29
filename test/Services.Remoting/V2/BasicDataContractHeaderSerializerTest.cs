@@ -148,7 +148,12 @@ public abstract class BasicDataContractHeaderSerializerTest
             IMessageHeader result = sut.SerializeRequestHeader(serviceRemotingRequestMessageHeader);
 
             Assert.NotNull(result);
-            Assert.True(result.GetSendBuffer().Count > 0);
+            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(result));
+            Assert.Equal(serviceRemotingRequestMessageHeader.MethodId, actual.MethodId);
+            Assert.Equal(serviceRemotingRequestMessageHeader.InterfaceId, actual.InterfaceId);
+            Assert.Equal(serviceRemotingRequestMessageHeader.RequestId, actual.RequestId);
+            Assert.Equal(serviceRemotingRequestMessageHeader.MethodName, actual.MethodName);
+            Assert.Equal(serviceRemotingRequestMessageHeader.InvocationId, actual.InvocationId);
         }
 
         [Fact]
@@ -164,12 +169,16 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void ReturnsMessageHeaderContainingSerializedBytesWhenHeadersAreNotEmpty()
         {
-            serviceRemotingResponseMessageHeader.AddHeader(fuzzy.String(), fuzzy.Array(fuzzy.Byte));
+            string name = fuzzy.String();
+            byte[] value = fuzzy.Array(fuzzy.Byte);
+            serviceRemotingResponseMessageHeader.AddHeader(name, value);
 
             IMessageHeader result = sut.SerializeResponseHeader(serviceRemotingResponseMessageHeader);
 
             Assert.NotNull(result);
-            Assert.True(result.GetSendBuffer().Count > 0);
+            IServiceRemotingResponseMessageHeader actual = sut.DeserializeResponseHeaders(Incoming(result));
+            Assert.True(actual.TryGetHeaderValue(name, out byte[] actualValue));
+            Assert.Equal(value, actualValue);
         }
 
         [Fact]
