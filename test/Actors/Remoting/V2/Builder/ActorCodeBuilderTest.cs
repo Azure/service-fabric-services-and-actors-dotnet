@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 using System;
-using Fuzzy;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
 using Xunit;
@@ -13,8 +12,6 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 
 public abstract class ActorCodeBuilderTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
-
     public sealed class GetOrCreateEventProxyGenerator : ActorCodeBuilderTest
     {
         readonly Type actorEventInterfaceType = typeof(IEventProxyTestEvent);
@@ -105,7 +102,10 @@ public abstract class ActorCodeBuilderTest
         [Fact]
         public void ReturnsFalseWhenInterfaceIdIsNotRegistered()
         {
-            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.Int32(), out InterfaceDetails interfaceDetails);
+            int interfaceId = IdUtil.ComputeIdWithCRC(typeof(IUnregisteredByIdActor));
+
+            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceId, out InterfaceDetails interfaceDetails);
+
             Assert.False(found);
             Assert.Null(interfaceDetails);
         }
@@ -123,6 +123,8 @@ public abstract class ActorCodeBuilderTest
         }
 
         public interface IKnownByIdActor : IActor { }
+
+        public interface IUnregisteredByIdActor : IActor { }
     }
 
     public sealed class TryGetKnownTypes_String : ActorCodeBuilderTest
@@ -130,7 +132,7 @@ public abstract class ActorCodeBuilderTest
         [Fact]
         public void ReturnsFalseWhenInterfaceNameIsNotRegistered()
         {
-            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.String(), out InterfaceDetails interfaceDetails);
+            bool found = ActorCodeBuilder.TryGetKnownTypes(typeof(IUnregisteredByNameActor).FullName, out InterfaceDetails interfaceDetails);
             Assert.False(found);
             Assert.Null(interfaceDetails);
         }
@@ -147,5 +149,7 @@ public abstract class ActorCodeBuilderTest
         }
 
         public interface IKnownByNameActor : IActor { }
+
+        public interface IUnregisteredByNameActor : IActor { }
     }
 }
