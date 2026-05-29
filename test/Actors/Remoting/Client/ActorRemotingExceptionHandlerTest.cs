@@ -93,5 +93,27 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.Equal(int.MaxValue, retry.MaxRetryCount);
             Assert.Equal(retryDelay, retry.RetryDelay);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. TryHandleException doesn't validate exceptionInformation.
+        public void ThrowsArgumentNullExceptionWhenExceptionInformationIsNull()
+        {
+            // TryHandleException dereferences exceptionInformation.Exception without validation,
+            // surfacing the defect as a NullReferenceException.
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => sut.TryHandleException(null, retrySettings, out _));
+            Assert.Equal("exceptionInformation", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. TryHandleException doesn't validate retrySettings.
+        public void ThrowsArgumentNullExceptionWhenRetrySettingsIsNull()
+        {
+            // The retry branch passes retrySettings into ExceptionHandlingRetryResult's ctor,
+            // which dereferences DefaultMaxRetryCountForTransientErrors without validation,
+            // surfacing the defect as a NullReferenceException.
+            var exceptionInformation = new ExceptionInformation(new ActorConcurrencyLockTimeoutException());
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => sut.TryHandleException(exceptionInformation, null, out _));
+            Assert.Equal("retrySettings", exception.ParamName);
+        }
     }
 }
