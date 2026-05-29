@@ -15,7 +15,6 @@ public abstract class DataContractRemotingMessageFactoryTest
 
     public sealed class CreateRequest : DataContractRemotingMessageFactoryTest
     {
-        // Method parameters
         readonly string interfaceName = fuzzy.String();
         readonly string methodName = fuzzy.String();
         readonly int numberOfParameters = fuzzy.Int32().Between(0, 8);
@@ -39,7 +38,6 @@ public abstract class DataContractRemotingMessageFactoryTest
 
     public sealed class CreateResponse : DataContractRemotingMessageFactoryTest
     {
-        // Method parameters
         readonly string interfaceName = fuzzy.String();
         readonly string methodName = fuzzy.String();
         readonly object wrappedResponseObject = new();
