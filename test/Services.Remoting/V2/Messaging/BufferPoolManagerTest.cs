@@ -2,7 +2,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
-using System.Collections.Generic;
 using Fuzzy;
 using Moq;
 using Xunit;
@@ -27,14 +26,8 @@ public abstract class BufferPoolManagerTest
         // Method parameters
         readonly IPooledBuffer buffer;
 
-        readonly List<IPooledBuffer> extras = [];
-
-        public ReturnBuffer()
-        {
+        public ReturnBuffer() =>
             buffer = sut.TakeBuffer();
-            for (int i = 0; i < bufferLimit; i++)
-                extras.Add(sut.TakeBuffer());
-        }
 
         [Fact]
         public void ReturnsTrueWhenBufferLimitIsNotReached() =>
@@ -43,6 +36,9 @@ public abstract class BufferPoolManagerTest
         [Fact]
         public void ReturnsFalseWhenBufferLimitIsReached()
         {
+            var extras = new IPooledBuffer[bufferLimit];
+            for (int i = 0; i < bufferLimit; i++)
+                extras[i] = sut.TakeBuffer();
             foreach (IPooledBuffer extra in extras)
                 _ = sut.ReturnBuffer(extra);
 
