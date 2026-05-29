@@ -69,7 +69,7 @@ public abstract class BufferPoolManagerTest
     public sealed class TakeBuffer : BufferPoolManagerTest
     {
         [Fact]
-        public void ReturnsBufferWithSegmentOfGivenSize()
+        public void ReturnsNewBufferWithGivenSegmentSizeAndZeroContentLength()
         {
             IPooledBuffer result = sut.TakeBuffer();
             Assert.Equal(segmentSize, result.Value.Count);
