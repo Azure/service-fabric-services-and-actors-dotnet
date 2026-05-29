@@ -15,6 +15,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 {
     readonly ActorEventInterfaceDescription sut;
     readonly Type actorEventInterfaceType = typeof(IValidEvent);
+    readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
 
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
         sut = create(actorEventInterfaceType);
@@ -43,8 +44,6 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
-        readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
-
         public Create() : base(ActorEventInterfaceDescription.Create) { }
 
         [Fact]
@@ -90,8 +89,6 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
     {
-        readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
-
         public CreateUsingCRCId() : base(ActorEventInterfaceDescription.CreateUsingCRCId) { }
 
         [Fact]
