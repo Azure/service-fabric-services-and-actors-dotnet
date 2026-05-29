@@ -5,6 +5,7 @@
 
 using System;
 using System.Reflection;
+using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Services.Common;
 using Xunit;
 
@@ -27,6 +28,11 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     interface INonActorEventsBaseInterface : IDisposable
     {
+    }
+
+    interface INonVoidEvent : IActorEvents
+    {
+        Task NotifyAsync();
     }
 
     public sealed class Create : ActorEventInterfaceDescriptionTest
@@ -69,6 +75,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeDoesNotDeriveFromIActorEvents() =>
             AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.Create(typeof(INonActorEventsBaseInterface)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
+            AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.Create(typeof(INonVoidEvent)));
     }
 
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
@@ -111,6 +121,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeDoesNotDeriveFromIActorEvents() =>
             AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonActorEventsBaseInterface)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
+            AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonVoidEvent)));
     }
 
     static void AssertThrowsForInvalidInterface(Type invalidType, Action act)
@@ -119,5 +133,15 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Equal("actorEventInterfaceType", exception.ParamName);
         Assert.Contains(invalidType.FullName, exception.Message);
         Assert.Contains(typeof(IActorEvents).ToString(), exception.Message);
+    }
+
+    static void AssertThrowsForNonVoidEventMethod(Action act)
+    {
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Contains(nameof(INonVoidEvent.NotifyAsync), exception.Message);
+        Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
+        Assert.Contains(typeof(Task).FullName, exception.Message);
+        Assert.Contains(typeof(void).ToString(), exception.Message);
     }
 }
