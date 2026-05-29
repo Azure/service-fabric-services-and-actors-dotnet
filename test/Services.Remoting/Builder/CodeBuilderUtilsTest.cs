@@ -151,7 +151,10 @@ public abstract class CodeBuilderUtilsTest
         public void AddsEachGivenInterfaceToType()
         {
             TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, baseType, interfaces);
-            Assert.Equal(interfaces, result.CreateType().GetInterfaces());
+            Type[] actual = result.CreateType().GetInterfaces();
+            Assert.Equal(interfaces.Count(), actual.Length);
+            foreach (Type expected in interfaces)
+                Assert.Contains(expected, actual);
         }
 
         [Fact]
