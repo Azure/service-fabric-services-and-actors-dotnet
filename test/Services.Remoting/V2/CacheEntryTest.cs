@@ -16,17 +16,13 @@ public abstract class CacheEntryTest
     CacheEntryTest() =>
         sut = new CacheEntry(requestBodySerializer, responseBodySerializer);
 
-    public sealed class RequestBodySerializer : CacheEntryTest
+    public sealed class Constructor : CacheEntryTest
     {
         [Fact]
-        public void ReturnsValueGivenToConstructor() =>
+        public void InitializesProperties()
+        {
             Assert.Same(requestBodySerializer, sut.RequestBodySerializer);
-    }
-
-    public sealed class ResponseBodySerializer : CacheEntryTest
-    {
-        [Fact]
-        public void ReturnsValueGivenToConstructor() =>
             Assert.Same(responseBodySerializer, sut.ResponseBodySerializer);
+        }
     }
 }
