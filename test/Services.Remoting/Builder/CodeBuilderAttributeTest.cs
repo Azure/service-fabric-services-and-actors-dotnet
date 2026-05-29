@@ -43,14 +43,11 @@ public abstract class CodeBuilderAttributeTest
         [Fact]
         public void ReturnsTrueWhenTypeAssemblyHasAttributeWithEnableDebuggingTrue()
         {
-            var assembly = new Mock<Assembly>();
+            type = Mock.Of<Type>();
+            var assembly = Mock.Of<Assembly>();
             Attribute[] attributes = [new CodeBuilderAttribute { EnableDebugging = true }];
-            _ = assembly
-                .Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), true))
-                .Returns(attributes);
-            var typeMock = new Mock<Type>();
-            _ = typeMock.Setup(_ => _.Assembly).Returns(assembly.Object);
-            type = typeMock.Object;
+            _ = Mock.Get(assembly).Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), true)).Returns(attributes);
+            _ = Mock.Get(type).Setup(_ => _.Assembly).Returns(assembly);
 
             Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
         }
