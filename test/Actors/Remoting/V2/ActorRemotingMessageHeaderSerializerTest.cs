@@ -19,7 +19,7 @@ public abstract class ActorRemotingMessageHeaderSerializerTest
 
     // Constructor parameters
     readonly int headerBufferSize = fuzzy.Int32().Between(1024, 8 * 1024);
-    readonly int headerBufferCount = fuzzy.Int32().Between(1, 16);
+    readonly int headerBufferCount = fuzzy.Int32().Minimum(1);
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
