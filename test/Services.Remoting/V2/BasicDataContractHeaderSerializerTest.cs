@@ -60,7 +60,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         readonly CustomHeader header = new() { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
 
         [Fact]
-        public void UsesGivenSerializerForRequestHeaders()
+        public void UsesGivenSerializerToSerializeRequestHeaders()
         {
             IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
@@ -70,7 +70,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         }
 
         [Fact]
-        public void UsesGivenSerializerForDeserializingRequestHeaders()
+        public void UsesGivenSerializerToDeserializeRequestHeaders()
         {
             IMessageHeader incoming = Incoming(Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader)));
 
