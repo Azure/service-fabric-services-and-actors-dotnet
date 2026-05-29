@@ -32,6 +32,7 @@ public abstract class DataContractRemotingMessageFactoryTest
         {
             IServiceRemotingRequestMessageBody first = sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
             IServiceRemotingRequestMessageBody second = sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
+
             Assert.NotSame(first, second);
         }
     }
@@ -54,6 +55,7 @@ public abstract class DataContractRemotingMessageFactoryTest
         {
             IServiceRemotingResponseMessageBody first = sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
             IServiceRemotingResponseMessageBody second = sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
+
             Assert.NotSame(first, second);
         }
     }
