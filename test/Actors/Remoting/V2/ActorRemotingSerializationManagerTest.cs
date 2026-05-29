@@ -45,14 +45,14 @@ public abstract class ActorRemotingSerializationManagerTest
         public void UsesActorRemotingDataContractSerializationProviderWhenSerializationProviderIsNullAndUseWrappedMessageIsFalse()
         {
             var sut = new ActorRemotingSerializationManager(null, headerSerializer, useWrappedMessage: false);
-            _ = (ActorRemotingDataContractSerializationProvider)sut.GetSerializationProvider();
+            Assert.IsType<ActorRemotingDataContractSerializationProvider>(sut.GetSerializationProvider());
         }
 
         [Fact]
         public void UsesActorRemotingWrappingDataContractSerializationProviderWhenSerializationProviderIsNullAndUseWrappedMessageIsTrue()
         {
             var sut = new ActorRemotingSerializationManager(null, headerSerializer, useWrappedMessage: true);
-            _ = (ActorRemotingWrappingDataContractSerializationProvider)sut.GetSerializationProvider();
+            Assert.IsType<ActorRemotingWrappingDataContractSerializationProvider>(sut.GetSerializationProvider());
         }
     }
 
