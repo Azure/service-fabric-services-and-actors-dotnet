@@ -329,5 +329,5 @@ public abstract class ExceptionDeserializerTest
             { "FabricErrorCode", "0" },
         };
 
-    class UnknownException(string message) : Exception(message) { }
+    sealed class UnknownException(string message) : Exception(message) { }
 }
