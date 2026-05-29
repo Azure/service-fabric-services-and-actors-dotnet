@@ -14,7 +14,10 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
 public abstract class ActorEventInterfaceDescriptionTest
 {
     readonly ActorEventInterfaceDescription sut;
+
+    // Constructor parameters
     readonly Type actorEventInterfaceType = typeof(IValidEvent);
+
     readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
 
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
