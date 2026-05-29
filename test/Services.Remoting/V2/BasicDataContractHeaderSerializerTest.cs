@@ -64,10 +64,9 @@ public abstract class BasicDataContractHeaderSerializerTest
 
             IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
-            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(serialized));
-            CustomHeader typed = Assert.IsType<CustomHeader>(actual);
-            Assert.Equal(header.MethodId, typed.MethodId);
-            Assert.Equal(header.Custom, typed.Custom);
+            var actual = (CustomHeader)sut.DeserializeRequestHeaders(Incoming(serialized));
+            Assert.Equal(header.MethodId, actual.MethodId);
+            Assert.Equal(header.Custom, actual.Custom);
         }
 
         [DataContract(Name = "CustomHeader", Namespace = "test")]
