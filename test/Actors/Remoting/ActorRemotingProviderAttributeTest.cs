@@ -182,9 +182,6 @@ public abstract class ActorRemotingProviderAttributeTest
             return typeInfo.Object;
         }
 #endif
-
-        // Subclass of Assembly to enable mocking on NetFx
-        internal abstract class TestAssembly : Assembly { }
     }
 
     public sealed class RemotingClientVersion : ActorRemotingProviderAttributeTest
