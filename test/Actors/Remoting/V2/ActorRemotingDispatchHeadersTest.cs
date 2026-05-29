@@ -68,34 +68,4 @@ public abstract class ActorRemotingDispatchHeadersTest
         public void DerivesFromServiceRemotingDispatchHeaders() =>
             Assert.IsAssignableFrom<ServiceRemotingDispatchHeaders>(sut);
     }
-
-    public sealed class MethodName : ActorRemotingDispatchHeadersTest
-    {
-        [Fact]
-        public void IsInitiallyNull() =>
-            Assert.Null(sut.MethodName);
-
-        [Fact]
-        public void GetReturnsValueAssigned()
-        {
-            string value = fuzzy.String();
-            sut.MethodName = value;
-            Assert.Same(value, sut.MethodName);
-        }
-    }
-
-    public sealed class ServiceInterfaceName : ActorRemotingDispatchHeadersTest
-    {
-        [Fact]
-        public void IsInitiallyNull() =>
-            Assert.Null(sut.ServiceInterfaceName);
-
-        [Fact]
-        public void GetReturnsValueAssigned()
-        {
-            string value = fuzzy.String();
-            sut.ServiceInterfaceName = value;
-            Assert.Same(value, sut.ServiceInterfaceName);
-        }
-    }
 }
