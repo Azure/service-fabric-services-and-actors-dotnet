@@ -11,12 +11,19 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Builder;
 
 public abstract class ActorCodeBuilderNamesTest
 {
-    readonly ActorCodeBuilderNames sut = new();
+    readonly ActorCodeBuilderNames sut;
+
+    readonly string prefix = fuzzy.String();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
+    ActorCodeBuilderNamesTest() =>
+        sut = new ActorCodeBuilderNames(prefix);
+
     public sealed class Constructor : ActorCodeBuilderNamesTest
     {
+        new readonly ActorCodeBuilderNames sut = new();
+
         [Fact]
         public void InitializesBaseWithActorNamePrefix()
         {
@@ -27,12 +34,6 @@ public abstract class ActorCodeBuilderNamesTest
 
     public sealed class Constructor_String : ActorCodeBuilderNamesTest
     {
-        readonly string prefix = fuzzy.String();
-        new readonly ActorCodeBuilderNames sut;
-
-        public Constructor_String() =>
-            sut = new ActorCodeBuilderNames(prefix);
-
         [Fact]
         public void InitializesBaseWithActorPrependedToPrefix()
         {
