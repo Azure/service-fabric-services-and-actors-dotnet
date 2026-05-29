@@ -226,7 +226,7 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(found);
             Assert.Same(typeof(IKnownByNameActor), interfaceDetails.ServiceInterfaceType);
-            Assert.Equal(IdUtil.ComputeIdWithCRC(typeof(IKnownByNameActor)), interfaceDetails.Id);
+            Assert.Equal(-1985131835, interfaceDetails.Id); // CRC of "Microsoft.ServiceFabric.Actors.Remoting.V2.Builder.ActorCodeBuilderTest+TryGetKnownTypes_String_InterfaceDetails+IKnownByNameActor"
             Assert.Contains(nameof(IKnownByNameActor.DoAsync), interfaceDetails.MethodNames.Keys);
             Assert.Contains(typeof(string), interfaceDetails.RequestKnownTypes);
             Assert.Contains(typeof(int), interfaceDetails.ResponseKnownTypes);
