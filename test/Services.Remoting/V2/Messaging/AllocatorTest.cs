@@ -11,7 +11,7 @@ public abstract class AllocatorTest
 {
     readonly Allocator sut;
 
-    readonly int segmentSize = fuzzy.Int32().Between(1, 1024);
+    readonly int segmentSize = fuzzy.Int32().Between(0, 1024);
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
