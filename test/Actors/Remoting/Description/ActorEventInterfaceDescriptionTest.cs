@@ -42,6 +42,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         Task NotifyAsync();
     }
 
+    interface IGenericEvent<T> : IActorEvents
+    {
+        void Notify(T value);
+    }
+
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
         public Create() : base(ActorEventInterfaceDescription.Create) { }
@@ -85,6 +90,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
             AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.Create(typeof(INonVoidEvent)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
+            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
     }
 
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
@@ -130,6 +139,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
             AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonVoidEvent)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
+            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
     }
 
     static void AssertThrowsForInvalidInterface(Type invalidType, Action act)
@@ -138,6 +151,13 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Equal("actorEventInterfaceType", exception.ParamName);
         Assert.Contains(invalidType.FullName, exception.Message);
         Assert.Contains(typeof(IActorEvents).ToString(), exception.Message);
+    }
+
+    static void AssertThrowsForGenericInterface(Type genericType, Action act)
+    {
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Contains(genericType.FullName, exception.Message);
     }
 
     static void AssertThrowsForNonVoidEventMethod(Action act)
