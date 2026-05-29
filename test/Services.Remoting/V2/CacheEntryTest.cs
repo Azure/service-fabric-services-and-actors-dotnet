@@ -10,7 +10,6 @@ public abstract class CacheEntryTest
 {
     readonly CacheEntry sut;
 
-    // Constructor parameters
     readonly IServiceRemotingRequestMessageBodySerializer requestBodySerializer = Mock.Of<IServiceRemotingRequestMessageBodySerializer>();
     readonly IServiceRemotingResponseMessageBodySerializer responseBodySerializer = Mock.Of<IServiceRemotingResponseMessageBodySerializer>();
 
