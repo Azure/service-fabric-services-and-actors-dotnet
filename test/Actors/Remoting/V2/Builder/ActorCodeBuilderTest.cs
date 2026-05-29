@@ -108,7 +108,7 @@ public abstract class ActorCodeBuilderTest
         public interface IDerivedProxyTestActor : IBaseProxyTestActor, IActorEventPublisher<IProxyTestActorEvent> { }
     }
 
-    public sealed class TryGetKnownTypes_Int32 : ActorCodeBuilderTest
+    public sealed class TryGetKnownTypes_Int32_InterfaceDetails : ActorCodeBuilderTest
     {
         [Fact]
         public void ReturnsFalseWhenInterfaceIdIsNotRegistered()
@@ -138,7 +138,7 @@ public abstract class ActorCodeBuilderTest
         public interface IUnregisteredByIdActor : IActor { }
     }
 
-    public sealed class TryGetKnownTypes_String : ActorCodeBuilderTest
+    public sealed class TryGetKnownTypes_String_InterfaceDetails : ActorCodeBuilderTest
     {
         [Fact]
         public void ReturnsFalseWhenInterfaceNameIsNotRegistered()
