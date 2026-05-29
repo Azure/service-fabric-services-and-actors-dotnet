@@ -94,7 +94,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     static object GetSurrogate(DataContractSerializer serializer) =>
 #if NET
         serializer.GetSerializationSurrogateProvider();
-#else
+#elif NETFRAMEWORK
         serializer.DataContractSurrogate;
 #endif
 
