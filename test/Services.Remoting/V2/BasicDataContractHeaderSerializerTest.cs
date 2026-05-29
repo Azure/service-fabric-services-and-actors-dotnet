@@ -74,7 +74,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         public void ThrowsArgumentNullExceptionWhenHeaderRequestSerializerIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new BasicDataContractHeaderSerializer(null));
-            Assert.Equal("headerRequestSerializer", exception.ParamName);
+            Assert.Equal(nameof(headerRequestSerializer), exception.ParamName);
         }
 
         [DataContract(Name = "CustomHeader", Namespace = "test")]
