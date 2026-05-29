@@ -13,8 +13,8 @@ public abstract class CodeBuilderNamesTest
 
     // Constructor parameters
     readonly string namePrefix = fuzzy.String().LettersOrDigits();
-
     readonly string dataContractNamespace = fuzzy.String().LettersOrDigits();
+
     readonly Type interfaceType = typeof(IDummy);
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
@@ -97,22 +97,20 @@ public abstract class CodeBuilderNamesTest
 
     public sealed class GetRequestBodyTypeName : CodeBuilderNamesTest
     {
+        readonly string methodName = fuzzy.String().LettersOrDigits();
+
         [Fact]
-        public void ReturnsMethodNameWithReqBodySuffix()
-        {
-            string methodName = fuzzy.String().LettersOrDigits();
+        public void ReturnsMethodNameWithReqBodySuffix() =>
             Assert.Equal($"{methodName}ReqBody", sut.GetRequestBodyTypeName(methodName));
-        }
     }
 
     public sealed class GetResponseBodyTypeName : CodeBuilderNamesTest
     {
+        readonly string methodName = fuzzy.String().LettersOrDigits();
+
         [Fact]
-        public void ReturnsMethodNameWithRespBodySuffix()
-        {
-            string methodName = fuzzy.String().LettersOrDigits();
+        public void ReturnsMethodNameWithRespBodySuffix() =>
             Assert.Equal($"{methodName}RespBody", sut.GetResponseBodyTypeName(methodName));
-        }
     }
 
     public sealed class InterfaceId : CodeBuilderNamesTest
