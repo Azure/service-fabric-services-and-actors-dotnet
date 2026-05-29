@@ -38,7 +38,7 @@ public abstract class ExceptionDeserializerTest
         public void ReturnsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
         {
             // Arrange
-            var serializedException = new RemoteException2
+            var serialized = new RemoteException2
             {
                 Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
                 Message = fuzzy.String(),
@@ -46,32 +46,32 @@ public abstract class ExceptionDeserializerTest
             };
 
             // Act
-            Exception resultException = sut.ConvertRemoteException(serializedException);
+            Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Exception innerException = ((AggregateException)resultException).Flatten().InnerException;
-            _ = (FabricInsufficientMaxLoadCapacityException)innerException;
-            Assert.Equal(serializedException.Message, innerException.Message);
+            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            _ = (FabricInsufficientMaxLoadCapacityException)inner;
+            Assert.Equal(serialized.Message, inner.Message);
         }
 
         [Fact]
         public void ReturnsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
         {
             // Arrange
-            var serializedException = new RemoteException2
+            var serialized = new RemoteException2
             {
                 Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
             };
 
             // Act
-            Exception resultException = sut.ConvertRemoteException(serializedException);
+            Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Exception innerException = ((AggregateException)resultException).Flatten().InnerException;
-            var svcEx = (ServiceException)innerException;
-            Assert.Equal(serializedException.Message, svcEx.Message);
-            Assert.Equal(serializedException.Type, svcEx.ActualExceptionType);
+            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            var svcEx = (ServiceException)inner;
+            Assert.Equal(serialized.Message, svcEx.Message);
+            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
         }
 
         [Fact]
@@ -229,40 +229,40 @@ public abstract class ExceptionDeserializerTest
         public async Task ThrowsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
         {
             // Arrange
-            var remoteException = new RemoteException2
+            var serialized = new RemoteException2
             {
                 Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
                 Message = fuzzy.String(),
                 Data = FabricExceptionData(),
             };
-            Stream stream = SerializeRemoteException(remoteException);
+            Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException exception = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Exception innerException = exception.Flatten().InnerException;
-            _ = (FabricInsufficientMaxLoadCapacityException)innerException;
-            Assert.Equal(remoteException.Message, innerException.Message);
+            Exception inner = result.Flatten().InnerException;
+            _ = (FabricInsufficientMaxLoadCapacityException)inner;
+            Assert.Equal(serialized.Message, inner.Message);
         }
 
         [Fact]
         public async Task ThrowsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
         {
             // Arrange
-            var remoteException = new RemoteException2
+            var serialized = new RemoteException2
             {
                 Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
             };
-            Stream stream = SerializeRemoteException(remoteException);
+            Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException exception = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Exception innerException = exception.Flatten().InnerException;
-            var svcEx = (ServiceException)innerException;
-            Assert.Equal(remoteException.Message, svcEx.Message);
-            Assert.Equal(remoteException.Type, svcEx.ActualExceptionType);
+            Exception inner = result.Flatten().InnerException;
+            var svcEx = (ServiceException)inner;
+            Assert.Equal(serialized.Message, svcEx.Message);
+            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
         }
 
         [Fact]
@@ -293,12 +293,12 @@ public abstract class ExceptionDeserializerTest
             throw new InvalidOperationException("Expected garbage bytes to be non-deserializable.");
         }
 
-        static Stream SerializeRemoteException(RemoteException2 remoteException)
+        static Stream SerializeRemoteException(RemoteException2 serialized)
         {
             var serializer = new DataContractSerializer(typeof(RemoteException2));
             var stream = new MemoryStream();
             using (var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false))
-                serializer.WriteObject(writer, remoteException);
+                serializer.WriteObject(writer, serialized);
             stream.Position = 0;
             return stream;
         }
