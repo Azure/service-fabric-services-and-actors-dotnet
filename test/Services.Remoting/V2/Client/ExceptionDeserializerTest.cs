@@ -53,7 +53,6 @@ public abstract class ExceptionDeserializerTest
         public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsEmpty()
         {
             // Arrange
-            var convertor = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
@@ -63,7 +62,6 @@ public abstract class ExceptionDeserializerTest
                 Data = Data(),
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
-            var sut = new ExceptionDeserializer([convertor.Object]);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -79,7 +77,6 @@ public abstract class ExceptionDeserializerTest
         public void InvokesConvertorOverloadWithSingleInnerWhenInnerExceptionsHasOneItem()
         {
             // Arrange
-            var convertor = new Mock<IExceptionConvertor>();
             Exception innerConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
@@ -101,7 +98,6 @@ public abstract class ExceptionDeserializerTest
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[0])), out innerConverted)).Returns(true);
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), innerConverted, out outerConverted)).Returns(true);
-            var sut = new ExceptionDeserializer([convertor.Object]);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -117,7 +113,6 @@ public abstract class ExceptionDeserializerTest
         public void InvokesConvertorOverloadWithInnerArrayWhenInnerExceptionsHasMultipleItems()
         {
             // Arrange
-            var convertor = new Mock<IExceptionConvertor>();
             Exception firstConverted = new InvalidOperationException(fuzzy.String());
             Exception secondConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
@@ -151,7 +146,6 @@ public abstract class ExceptionDeserializerTest
                 It.Is<ServiceException>(e => Matches(e, serialized)),
                 It.Is<Exception[]>(a => a.Length == 2 && a[0] == firstConverted && a[1] == secondConverted),
                 out outerConverted)).Returns(true);
-            var sut = new ExceptionDeserializer([convertor.Object]);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -175,10 +169,8 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = Data(),
             };
-            var convertor = new Mock<IExceptionConvertor>();
             Exception converted = new AggregateException(new InvalidOperationException(fuzzy.String()));
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
-            var sut = new ExceptionDeserializer([convertor.Object]);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
