@@ -27,6 +27,8 @@ public abstract class BasicDataContractActorHeaderSerializerTest
         [Fact]
         public void RegistersActorRemotingMessageHeadersAsKnownTypeOfRequestHeaderSerializer()
         {
+            string headerName = fuzzy.String();
+            byte[] headerValue = fuzzy.Array(fuzzy.Byte);
             ActorRemotingMessageHeaders expected = new()
             {
                 ActorId = fuzzy.ActorId(),
@@ -34,7 +36,10 @@ public abstract class BasicDataContractActorHeaderSerializerTest
                 InterfaceId = fuzzy.Int32(),
                 MethodId = fuzzy.Int32(),
                 MethodName = fuzzy.String(),
+                InvocationId = fuzzy.String(),
+                RequestId = Guid.NewGuid(),
             };
+            expected.AddHeader(headerName, headerValue);
 
             using IMessageHeader serialized = sut.SerializeRequestHeader(expected);
             ArraySegment<byte> buffer = serialized.GetSendBuffer();
@@ -47,6 +52,10 @@ public abstract class BasicDataContractActorHeaderSerializerTest
             Assert.Equal(expected.InterfaceId, actual.InterfaceId);
             Assert.Equal(expected.MethodId, actual.MethodId);
             Assert.Equal(expected.MethodName, actual.MethodName);
+            Assert.Equal(expected.InvocationId, actual.InvocationId);
+            Assert.Equal(expected.RequestId, actual.RequestId);
+            Assert.True(actual.TryGetHeaderValue(headerName, out byte[] actualHeaderValue));
+            Assert.Equal(headerValue, actualHeaderValue);
         }
 
         [Fact]
