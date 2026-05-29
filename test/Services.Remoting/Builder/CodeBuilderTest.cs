@@ -34,7 +34,7 @@ public abstract class CodeBuilderTest
 
         readonly Type interfaceType = fuzzy.Type();
 
-        readonly MethodDispatcherBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
+        readonly MethodDispatcherBuildResult built = Type<MethodDispatcherBuildResult>.Uninitialized();
 
         public GetOrBuilderMethodDispatcher()
         {
@@ -55,7 +55,7 @@ public abstract class CodeBuilderTest
         public void CachesResultByInterfaceType()
         {
             MethodDispatcherBuildResult first = sut.GetOrBuilderMethodDispatcher(interfaceType);
-            base.sut.OnBuildMethodDispatcher = _ => new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            base.sut.OnBuildMethodDispatcher = _ => Type<MethodDispatcherBuildResult>.Uninitialized();
 
             MethodDispatcherBuildResult second = sut.GetOrBuilderMethodDispatcher(interfaceType);
 
@@ -67,7 +67,7 @@ public abstract class CodeBuilderTest
         public void BuildsSeparateResultForEachInterfaceType()
         {
             Type other = fuzzy.Type();
-            var otherBuilt = new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            MethodDispatcherBuildResult otherBuilt = Type<MethodDispatcherBuildResult>.Uninitialized();
             base.sut.OnBuildMethodDispatcher = t => t == interfaceType ? built : otherBuilt;
 
             Assert.Same(built, sut.GetOrBuilderMethodDispatcher(interfaceType));
@@ -86,7 +86,7 @@ public abstract class CodeBuilderTest
 
         readonly Type interfaceType = fuzzy.Type();
 
-        readonly MethodBodyTypesBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
+        readonly MethodBodyTypesBuildResult built = Type<MethodBodyTypesBuildResult>.Uninitialized();
 
         public GetOrBuildMethodBodyTypes()
         {
@@ -107,7 +107,7 @@ public abstract class CodeBuilderTest
         public void CachesResultByInterfaceType()
         {
             MethodBodyTypesBuildResult first = sut.GetOrBuildMethodBodyTypes(interfaceType);
-            base.sut.OnBuildMethodBodyTypes = _ => new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            base.sut.OnBuildMethodBodyTypes = _ => Type<MethodBodyTypesBuildResult>.Uninitialized();
 
             MethodBodyTypesBuildResult second = sut.GetOrBuildMethodBodyTypes(interfaceType);
 
@@ -119,7 +119,7 @@ public abstract class CodeBuilderTest
         public void BuildsSeparateResultForEachInterfaceType()
         {
             Type other = fuzzy.Type();
-            var otherBuilt = new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            MethodBodyTypesBuildResult otherBuilt = Type<MethodBodyTypesBuildResult>.Uninitialized();
             base.sut.OnBuildMethodBodyTypes = t => t == interfaceType ? built : otherBuilt;
 
             Assert.Same(built, sut.GetOrBuildMethodBodyTypes(interfaceType));
@@ -138,7 +138,7 @@ public abstract class CodeBuilderTest
 
         readonly Type interfaceType = fuzzy.Type();
 
-        readonly ProxyGeneratorBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
+        readonly ProxyGeneratorBuildResult built = Type<ProxyGeneratorBuildResult>.Uninitialized();
 
         public GetOrBuildProxyGenerator()
         {
@@ -159,7 +159,7 @@ public abstract class CodeBuilderTest
         public void CachesResultByInterfaceType()
         {
             ProxyGeneratorBuildResult first = sut.GetOrBuildProxyGenerator(interfaceType);
-            base.sut.OnBuildProxyGenerator = _ => new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            base.sut.OnBuildProxyGenerator = _ => Type<ProxyGeneratorBuildResult>.Uninitialized();
 
             ProxyGeneratorBuildResult second = sut.GetOrBuildProxyGenerator(interfaceType);
 
@@ -171,7 +171,7 @@ public abstract class CodeBuilderTest
         public void BuildsSeparateResultForEachInterfaceType()
         {
             Type other = fuzzy.Type();
-            var otherBuilt = new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            ProxyGeneratorBuildResult otherBuilt = Type<ProxyGeneratorBuildResult>.Uninitialized();
             base.sut.OnBuildProxyGenerator = t => t == interfaceType ? built : otherBuilt;
 
             Assert.Same(built, sut.GetOrBuildProxyGenerator(interfaceType));
