@@ -226,6 +226,7 @@ public abstract class ActorInterfaceDescriptionTest
         Assert.Equal(nameof(actorInterfaceType), exception.ParamName);
         Assert.Contains(invalidType.FullName, exception.Message);
         Assert.Contains(nonActorParent.FullName, exception.Message);
+        Assert.Contains(typeof(IActor).FullName, exception.Message);
     }
 
     void AssertThrowsForGenericInterface(Type genericType)
