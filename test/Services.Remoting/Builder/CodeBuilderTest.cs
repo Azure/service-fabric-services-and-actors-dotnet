@@ -264,7 +264,6 @@ public abstract class CodeBuilderTest
 
     public sealed class UpdateMethodDispatcherBuildMap : CodeBuilderTest
     {
-        // Method parameters
         readonly Type interfaceType = fuzzy.Type();
         readonly MethodDispatcherBuildResult result = Type<MethodDispatcherBuildResult>.Uninitialized();
 
@@ -284,7 +283,6 @@ public abstract class CodeBuilderTest
 
     public sealed class UpdateProxyGeneratorMap : CodeBuilderTest
     {
-        // Method parameters
         readonly Type interfaceType = fuzzy.Type();
         readonly ProxyGeneratorBuildResult result = Type<ProxyGeneratorBuildResult>.Uninitialized();
 
