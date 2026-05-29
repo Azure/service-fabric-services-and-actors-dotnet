@@ -21,13 +21,6 @@ public abstract class CodeBuilderTest
     CodeBuilderTest() =>
         sut = new TestCodeBuilder(codeBuilderNames);
 
-    public sealed class Names : CodeBuilderTest
-    {
-        [Fact]
-        public void ReturnsValuePassedToConstructor() =>
-            Assert.Same(codeBuilderNames, ((ICodeBuilder)sut).Names);
-    }
-
     public sealed class GetOrBuilderMethodDispatcher : CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
@@ -182,6 +175,13 @@ public abstract class CodeBuilderTest
         [Fact]
         public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
             Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildProxyGenerator(null));
+    }
+
+    public sealed class Names : CodeBuilderTest
+    {
+        [Fact]
+        public void ReturnsValuePassedToConstructor() =>
+            Assert.Same(codeBuilderNames, ((ICodeBuilder)sut).Names);
     }
 
     sealed class TestCodeBuilder(ICodeBuilderNames codeBuilderNames) : CodeBuilder(codeBuilderNames)
