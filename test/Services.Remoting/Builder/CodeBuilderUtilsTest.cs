@@ -48,10 +48,11 @@ public abstract class CodeBuilderUtilsTest
     {
         // Method parameters
         readonly string assemblyName = NewName();
-        readonly bool saveOnDisk = fuzzy.Boolean();
 
-        [Fact]
-        public void ReturnsAssemblyBuilderWithGivenName()
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ReturnsAssemblyBuilderWithGivenName(bool saveOnDisk)
         {
             AssemblyBuilder result = CodeBuilderUtils.CreateAssemblyBuilder(assemblyName, saveOnDisk);
             Assert.Equal(assemblyName, result.GetName().Name);
@@ -302,10 +303,11 @@ public abstract class CodeBuilderUtilsTest
         // Method parameters
         readonly AssemblyBuilder assemblyBuilder = CodeBuilderUtils.CreateAssemblyBuilder(NewName());
         readonly string moduleName = NewName();
-        readonly bool saveOnDisk = fuzzy.Boolean();
 
-        [Fact]
-        public void ReturnsModuleBuilderInGivenAssemblyBuilder()
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ReturnsModuleBuilderInGivenAssemblyBuilder(bool saveOnDisk)
         {
             ModuleBuilder result = CodeBuilderUtils.CreateModuleBuilder(assemblyBuilder, moduleName, saveOnDisk);
             Assert.Same(assemblyBuilder, result.Assembly);
