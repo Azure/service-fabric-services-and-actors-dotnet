@@ -21,16 +21,6 @@ public abstract class FabricTransportActorRemotingProviderAttributeTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    public sealed class Constructor : FabricTransportActorRemotingProviderAttributeTest
-    {
-        [Fact]
-        public void InitializesRemotingVersionsToV2()
-        {
-            Assert.Equal(ClientVersion.V2, sut.RemotingClientVersion);
-            Assert.Equal(ListenerVersion.V2, sut.RemotingListenerVersion);
-        }
-    }
-
     public sealed class ConnectTimeoutInMilliseconds : FabricTransportActorRemotingProviderAttributeTest
     {
         [Fact]
@@ -39,6 +29,16 @@ public abstract class FabricTransportActorRemotingProviderAttributeTest
             long expected = fuzzy.Int64();
             sut.ConnectTimeoutInMilliseconds = expected;
             Assert.Equal(expected, sut.ConnectTimeoutInMilliseconds);
+        }
+    }
+
+    public sealed class Constructor : FabricTransportActorRemotingProviderAttributeTest
+    {
+        [Fact]
+        public void InitializesRemotingVersionsToV2()
+        {
+            Assert.Equal(ClientVersion.V2, sut.RemotingClientVersion);
+            Assert.Equal(ListenerVersion.V2, sut.RemotingListenerVersion);
         }
     }
 
