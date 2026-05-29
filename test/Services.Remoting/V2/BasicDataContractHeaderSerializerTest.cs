@@ -89,6 +89,9 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate headerRequestSerializer; null causes NullReferenceException in SerializeRequestHeader.
         public void ThrowsArgumentNullExceptionWhenHeaderRequestSerializerIsNull()
         {
+            // The constructor should fail fast with ArgumentNullException when headerRequestSerializer is null.
+            // Instead, the SUT stores the null reference without validation and defers the failure to SerializeRequestHeader,
+            // which dereferences the field and throws NullReferenceException far away from the offending call site.
             var exception = Assert.Throws<ArgumentNullException>(() => new BasicDataContractHeaderSerializer(null));
             Assert.Equal(nameof(headerRequestSerializer), exception.ParamName);
         }
