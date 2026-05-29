@@ -79,7 +79,13 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var convertor = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
-            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
             var sut = new ExceptionDeserializer([convertor.Object]);
 
@@ -104,7 +110,18 @@ public abstract class ExceptionDeserializerTest
             {
                 Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
-                InnerExceptions = [new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() }],
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+                InnerExceptions =
+                [
+                    new RemoteException2
+                    {
+                        Type = typeof(UnknownException).FullName,
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = Data(),
+                    },
+                ],
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[0])), out innerConverted)).Returns(true);
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), innerConverted, out outerConverted)).Returns(true);
@@ -131,10 +148,24 @@ public abstract class ExceptionDeserializerTest
             {
                 Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
                 InnerExceptions =
                 [
-                    new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() },
-                    new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() },
+                    new RemoteException2
+                    {
+                        Type = typeof(UnknownException).FullName,
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = Data(),
+                    },
+                    new RemoteException2
+                    {
+                        Type = typeof(UnknownException).FullName,
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = Data(),
+                    },
                 ],
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
@@ -158,7 +189,13 @@ public abstract class ExceptionDeserializerTest
         public void TriesNextConvertorWhenPreviousThrows()
         {
             // Arrange
-            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
             var faulting = new Mock<IExceptionConvertor>();
             Exception unused;
             _ = faulting.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused)).Throws(new InvalidOperationException(fuzzy.String()));
@@ -186,6 +223,7 @@ public abstract class ExceptionDeserializerTest
             {
                 Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
                 Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
                 Data = FabricExceptionData(),
             };
             var custom = new Mock<IExceptionConvertor>();
@@ -275,8 +313,33 @@ public abstract class ExceptionDeserializerTest
             { "FabricErrorCode", "0" },
         };
 
+    static Dictionary<string, string> Data() => new() { [fuzzy.String()] = fuzzy.String() };
+
     static bool Matches(ServiceException e, RemoteException2 r) =>
-        e.ActualExceptionType == r.Type && e.Message == r.Message;
+        e.ActualExceptionType == r.Type
+        && e.Message == r.Message
+        && e.ActualExceptionStackTrace == r.StackTrace
+        && DataMatches(e.ActualExceptionData, r.Data)
+        && InnerExceptionsMatch(e.ActualInnerExceptions, r.InnerExceptions);
+
+    static bool DataMatches(IDictionary<string, string> a, IDictionary<string, string> b)
+    {
+        if (a == null || b == null) return a == b;
+        if (a.Count != b.Count) return false;
+        foreach (KeyValuePair<string, string> kvp in a)
+            if (!b.TryGetValue(kvp.Key, out string v) || v != kvp.Value) return false;
+        return true;
+    }
+
+    static bool InnerExceptionsMatch(IList<ServiceException> a, IList<RemoteException2> b)
+    {
+        int ac = a?.Count ?? 0;
+        int bc = b?.Count ?? 0;
+        if (ac != bc) return false;
+        for (int i = 0; i < ac; i++)
+            if (!Matches(a[i], b[i])) return false;
+        return true;
+    }
 
     sealed class UnknownException(string message) : Exception(message) { }
 }
