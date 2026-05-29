@@ -17,7 +17,7 @@ public abstract class DataContractRemotingMessageFactoryTest
     {
         readonly string interfaceName = fuzzy.String();
         readonly string methodName = fuzzy.String();
-        readonly int numberOfParameters = fuzzy.Int32().Between(0, 8);
+        readonly int numberOfParameters = fuzzy.Int32().Minimum(0);
         readonly object wrappedRequestObject = new();
 
         [Fact]
