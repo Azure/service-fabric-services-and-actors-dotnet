@@ -48,7 +48,7 @@ public abstract class CodeBuilderTest
             MethodDispatcherBuildResult actual = sut.GetOrBuilderMethodDispatcher(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodDispatcherCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildMethodDispatcherCalls));
         }
 
         [Fact]
@@ -60,7 +60,7 @@ public abstract class CodeBuilderTest
             MethodDispatcherBuildResult second = sut.GetOrBuilderMethodDispatcher(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodDispatcherCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildMethodDispatcherCalls));
         }
 
         [Fact]
@@ -100,7 +100,7 @@ public abstract class CodeBuilderTest
             MethodBodyTypesBuildResult actual = sut.GetOrBuildMethodBodyTypes(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodBodyTypesCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildMethodBodyTypesCalls));
         }
 
         [Fact]
@@ -112,7 +112,7 @@ public abstract class CodeBuilderTest
             MethodBodyTypesBuildResult second = sut.GetOrBuildMethodBodyTypes(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodBodyTypesCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildMethodBodyTypesCalls));
         }
 
         [Fact]
@@ -152,7 +152,7 @@ public abstract class CodeBuilderTest
             ProxyGeneratorBuildResult actual = sut.GetOrBuildProxyGenerator(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildProxyGeneratorCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildProxyGeneratorCalls));
         }
 
         [Fact]
@@ -164,7 +164,7 @@ public abstract class CodeBuilderTest
             ProxyGeneratorBuildResult second = sut.GetOrBuildProxyGenerator(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, base.sut.BuildProxyGeneratorCalls);
+            Assert.Same(interfaceType, Assert.Single(base.sut.BuildProxyGeneratorCalls));
         }
 
         [Fact]
