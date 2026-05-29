@@ -165,6 +165,7 @@ public abstract class DisposableStreamTest
             int actual = sut.Read(buffer, offset, count);
 
             Assert.Equal(expected, actual);
+            streamImplementation.Verify(_ => _.Read(buffer, offset, count), Times.Once);
             streamImplementation.Verify(
                 _ => _.Read(It.IsAny<byte[]>(), It.IsAny<int>(), It.IsAny<int>()),
                 Times.Once);
@@ -186,6 +187,7 @@ public abstract class DisposableStreamTest
             long actual = sut.Seek(offset, origin);
 
             Assert.Equal(expected, actual);
+            streamImplementation.Verify(_ => _.Seek(offset, origin), Times.Once);
             streamImplementation.Verify(
                 _ => _.Seek(It.IsAny<long>(), It.IsAny<SeekOrigin>()),
                 Times.Once);
