@@ -40,7 +40,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
         }
 
         [Fact]
-        public void ReturnsSerializerForRemotingRequestType()
+        public void ReturnsSerializerForRemotingRequestTypeAndKnownTypes()
         {
             DataContractSerializer serializer = sut.CreateRemotingRequestMessageBodyDataContractSerializer(remotingRequestType, knownTypes);
 
@@ -73,7 +73,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
         }
 
         [Fact]
-        public void ReturnsSerializerForRemotingResponseType()
+        public void ReturnsSerializerForRemotingResponseTypeAndKnownTypes()
         {
             DataContractSerializer serializer = sut.CreateRemotingResponseMessageBodyDataContractSerializer(remotingResponseType, knownTypes);
 
