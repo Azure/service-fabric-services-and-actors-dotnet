@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Reflection;
 using Microsoft.ServiceFabric.Services.Common;
 using Xunit;
 
@@ -11,26 +12,27 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
 
 public abstract class ActorEventInterfaceDescriptionTest
 {
-    public interface IValidEvent : IActorEvents
+    interface IValidEvent : IActorEvents
     {
         void Notify();
     }
 
-    public interface INoBaseInterface
+    interface INoBaseInterface
     {
     }
 
-    public interface IMultipleBaseInterfaces : IActorEvents, IDisposable
+    interface IMultipleBaseInterfaces : IActorEvents, IDisposable
     {
     }
 
-    public interface INonActorEventsBaseInterface : IDisposable
+    interface INonActorEventsBaseInterface : IDisposable
     {
     }
 
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
         readonly Type type = typeof(IValidEvent);
+        readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
@@ -43,6 +45,18 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ReturnsDescriptionWithoutV1Id() =>
             Assert.Equal(0, ActorEventInterfaceDescription.Create(type).V1Id);
+
+        [Fact]
+        public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
+            Assert.Same(method, Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).MethodInfo);
+
+        [Fact]
+        public void ReturnsDescriptionWithMethodIdComputedWithoutCRC() =>
+            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).Id);
+
+        [Fact]
+        public void ReturnsDescriptionWithoutMethodV1Id() =>
+            Assert.Equal(0, Assert.Single(ActorEventInterfaceDescription.Create(type).Methods).V1Id);
 
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
@@ -60,6 +74,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
     {
         readonly Type type = typeof(IValidEvent);
+        readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
@@ -72,6 +87,18 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ReturnsDescriptionWithV1IdComputedWithoutCRC() =>
             Assert.Equal(IdUtil.ComputeId(type), ActorEventInterfaceDescription.CreateUsingCRCId(type).V1Id);
+
+        [Fact]
+        public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
+            Assert.Same(method, Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).MethodInfo);
+
+        [Fact]
+        public void ReturnsDescriptionWithMethodIdComputedWithCRC() =>
+            Assert.Equal(IdUtil.ComputeIdWithCRC(method), Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).Id);
+
+        [Fact]
+        public void ReturnsDescriptionWithMethodV1IdComputedWithoutCRC() =>
+            Assert.Equal(IdUtil.ComputeId(method), Assert.Single(ActorEventInterfaceDescription.CreateUsingCRCId(type).Methods).V1Id);
 
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
