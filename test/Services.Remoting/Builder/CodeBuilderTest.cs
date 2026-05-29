@@ -200,9 +200,12 @@ public abstract class CodeBuilderTest
 
     sealed class TestCodeBuilder(ICodeBuilderNames codeBuilderNames) : CodeBuilder(codeBuilderNames)
     {
-        internal Func<Type, MethodDispatcherBuildResult> OnBuildMethodDispatcher;
-        internal Func<Type, MethodBodyTypesBuildResult> OnBuildMethodBodyTypes;
-        internal Func<Type, ProxyGeneratorBuildResult> OnBuildProxyGenerator;
+        internal Func<Type, MethodDispatcherBuildResult> OnBuildMethodDispatcher =
+            _ => throw new InvalidOperationException($"{nameof(OnBuildMethodDispatcher)} not set");
+        internal Func<Type, MethodBodyTypesBuildResult> OnBuildMethodBodyTypes =
+            _ => throw new InvalidOperationException($"{nameof(OnBuildMethodBodyTypes)} not set");
+        internal Func<Type, ProxyGeneratorBuildResult> OnBuildProxyGenerator =
+            _ => throw new InvalidOperationException($"{nameof(OnBuildProxyGenerator)} not set");
 
         internal readonly List<Type> BuildMethodDispatcherCalls = [];
         internal readonly List<Type> BuildMethodBodyTypesCalls = [];
