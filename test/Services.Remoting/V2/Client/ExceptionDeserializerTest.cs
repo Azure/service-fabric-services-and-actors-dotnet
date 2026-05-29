@@ -186,6 +186,29 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public void ReturnsConvertedExceptionAsIsWhenAlreadyAggregateException()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
+            var convertor = new Mock<IExceptionConvertor>();
+            Exception converted = new AggregateException(new InvalidOperationException(fuzzy.String()));
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([convertor.Object]);
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(converted, result);
+        }
+
+        [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
             // Arrange
