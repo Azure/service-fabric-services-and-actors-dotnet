@@ -110,10 +110,12 @@ public abstract class CodeBuilderUtilsTest
             Assert.Equal($"{ns}.{className}", result.FullName);
         }
 
-        [Fact]
-        public void UsesClassNameAsFullNameWhenNsIsNullOrEmpty()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void UsesClassNameAsFullNameWhenNsIsNullOrEmpty(string ns)
         {
-            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns: null, className, baseType);
+            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, baseType);
             Assert.Equal(className, result.FullName);
         }
 
@@ -192,19 +194,23 @@ public abstract class CodeBuilderUtilsTest
             Assert.Null(attribute.Namespace);
         }
 
-        [Fact]
-        public void StampsDataContractAttributeWithGivenNamespaceWhenDcNameIsNullOrEmpty()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void StampsDataContractAttributeWithGivenNamespaceWhenDcNameIsNullOrEmpty(string dcName)
         {
-            TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace);
+            TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace, dcName);
             DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.Equal(dcNamespace, attribute.Namespace);
             Assert.Null(attribute.Name);
         }
 
-        [Fact]
-        public void StampsDataContractAttributeWithGivenNameWhenDcNamespaceIsNullOrEmpty()
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void StampsDataContractAttributeWithGivenNameWhenDcNamespaceIsNullOrEmpty(string dcNamespace)
         {
-            TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcName: dcName);
+            TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace, dcName);
             DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.Equal(dcName, attribute.Name);
             Assert.Null(attribute.Namespace);
