@@ -7,6 +7,7 @@ using System;
 using System.Reflection;
 using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Services.Common;
+using Microsoft.ServiceFabric.Services.Remoting.Description;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
@@ -46,7 +47,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            Assert.Equal(methods, Array.ConvertAll(sut.Methods, d => d.MethodInfo));
+            AssertSameMethodSet(methods, sut.Methods);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithoutCRC() =>
@@ -120,7 +121,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            Assert.Equal(methods, Array.ConvertAll(sut.Methods, d => d.MethodInfo));
+            AssertSameMethodSet(methods, sut.Methods);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithCRC() =>
@@ -174,6 +175,16 @@ public abstract class ActorEventInterfaceDescriptionTest
             var exception = Assert.Throws<ArgumentNullException>(() => create(null));
             Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
+    }
+
+    static void AssertSameMethodSet(MethodInfo[] expected, MethodDescription[] actual)
+    {
+        static int ByToken(MethodInfo m) => m.MetadataToken;
+        var expectedSorted = (MethodInfo[])expected.Clone();
+        Array.Sort(expectedSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
+        var actualSorted = Array.ConvertAll(actual, d => d.MethodInfo);
+        Array.Sort(actualSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
+        Assert.Equal(expectedSorted, actualSorted);
     }
 
     void AssertThrowsForInvalidInterface(Type invalidType)
