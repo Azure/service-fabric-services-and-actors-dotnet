@@ -24,8 +24,8 @@ public abstract class DataContractRemotingMessageFactoryTest
         [Fact]
         public void ReturnsServiceRemotingRequestMessageBody()
         {
-            IServiceRemotingRequestMessageBody actual = sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
-            _ = Assert.IsType<ServiceRemotingRequestMessageBody>(actual);
+            var actual = (ServiceRemotingRequestMessageBody)sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
+            Assert.NotNull(actual);
         }
 
         [Fact]
@@ -47,8 +47,8 @@ public abstract class DataContractRemotingMessageFactoryTest
         [Fact]
         public void ReturnsServiceRemotingResponseMessageBody()
         {
-            IServiceRemotingResponseMessageBody actual = sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
-            _ = Assert.IsType<ServiceRemotingResponseMessageBody>(actual);
+            var actual = (ServiceRemotingResponseMessageBody)sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
+            Assert.NotNull(actual);
         }
 
         [Fact]
