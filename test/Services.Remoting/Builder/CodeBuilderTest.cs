@@ -198,6 +198,128 @@ public abstract class CodeBuilderTest
             Assert.Same(codeBuilderNames, sut.Names);
     }
 
+    public sealed class TryGetMethodDispatcher : CodeBuilderTest
+    {
+        // Method parameters
+        readonly Type interfaceType = fuzzy.Type();
+
+        readonly MethodDispatcherBuildResult result = Type<MethodDispatcherBuildResult>.Uninitialized();
+
+        [Fact]
+        public void ReturnsTrueAndSetsBuilderMethodDispatcherWhenInterfaceTypeWasAdded()
+        {
+            sut.UpdateMethodDispatcherBuildMap(interfaceType, result);
+
+            bool actual = sut.TryGetMethodDispatcher(interfaceType, out MethodDispatcherBuildResult builderMethodDispatcher);
+
+            Assert.True(actual);
+            Assert.Same(result, builderMethodDispatcher);
+        }
+
+        [Fact]
+        public void ReturnsFalseAndSetsBuilderMethodDispatcherToNullWhenInterfaceTypeWasNotAdded()
+        {
+            bool actual = sut.TryGetMethodDispatcher(interfaceType, out MethodDispatcherBuildResult builderMethodDispatcher);
+
+            Assert.False(actual);
+            Assert.Null(builderMethodDispatcher);
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.TryGetMethodDispatcher(null, out _));
+    }
+
+    public sealed class TryGetProxyGenerator : CodeBuilderTest
+    {
+        // Method parameters
+        readonly Type interfaceType = fuzzy.Type();
+
+        readonly ProxyGeneratorBuildResult result = Type<ProxyGeneratorBuildResult>.Uninitialized();
+
+        [Fact]
+        public void ReturnsTrueAndSetsOrBuildProxyGeneratorWhenInterfaceTypeWasAdded()
+        {
+            sut.UpdateProxyGeneratorMap(interfaceType, result);
+
+            bool actual = sut.TryGetProxyGenerator(interfaceType, out ProxyGeneratorBuildResult orBuildProxyGenerator);
+
+            Assert.True(actual);
+            Assert.Same(result, orBuildProxyGenerator);
+        }
+
+        [Fact]
+        public void ReturnsFalseAndSetsOrBuildProxyGeneratorToNullWhenInterfaceTypeWasNotAdded()
+        {
+            bool actual = sut.TryGetProxyGenerator(interfaceType, out ProxyGeneratorBuildResult orBuildProxyGenerator);
+
+            Assert.False(actual);
+            Assert.Null(orBuildProxyGenerator);
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.TryGetProxyGenerator(null, out _));
+    }
+
+    public sealed class UpdateMethodDispatcherBuildMap : CodeBuilderTest
+    {
+        // Method parameters
+        readonly Type interfaceType = fuzzy.Type();
+        readonly MethodDispatcherBuildResult result = Type<MethodDispatcherBuildResult>.Uninitialized();
+
+        [Fact]
+        public void AddsEntryRetrievableByTryGetMethodDispatcher()
+        {
+            sut.UpdateMethodDispatcherBuildMap(interfaceType, result);
+
+            Assert.True(sut.TryGetMethodDispatcher(interfaceType, out MethodDispatcherBuildResult actual));
+            Assert.Same(result, actual);
+        }
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenInterfaceTypeWasAlreadyAdded()
+        {
+            sut.UpdateMethodDispatcherBuildMap(interfaceType, result);
+
+            _ = Assert.Throws<ArgumentException>(
+                () => sut.UpdateMethodDispatcherBuildMap(interfaceType, Type<MethodDispatcherBuildResult>.Uninitialized()));
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.UpdateMethodDispatcherBuildMap(null, result));
+    }
+
+    public sealed class UpdateProxyGeneratorMap : CodeBuilderTest
+    {
+        // Method parameters
+        readonly Type interfaceType = fuzzy.Type();
+        readonly ProxyGeneratorBuildResult result = Type<ProxyGeneratorBuildResult>.Uninitialized();
+
+        [Fact]
+        public void AddsEntryRetrievableByTryGetProxyGenerator()
+        {
+            sut.UpdateProxyGeneratorMap(interfaceType, result);
+
+            Assert.True(sut.TryGetProxyGenerator(interfaceType, out ProxyGeneratorBuildResult actual));
+            Assert.Same(result, actual);
+        }
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenInterfaceTypeWasAlreadyAdded()
+        {
+            sut.UpdateProxyGeneratorMap(interfaceType, result);
+
+            _ = Assert.Throws<ArgumentException>(
+                () => sut.UpdateProxyGeneratorMap(interfaceType, Type<ProxyGeneratorBuildResult>.Uninitialized()));
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.UpdateProxyGeneratorMap(null, result));
+    }
+
     sealed class TestCodeBuilder(ICodeBuilderNames codeBuilderNames) : CodeBuilder(codeBuilderNames)
     {
         internal Func<Type, MethodDispatcherBuildResult> OnBuildMethodDispatcher =
@@ -210,6 +332,18 @@ public abstract class CodeBuilderTest
         internal readonly List<Type> BuildMethodDispatcherCalls = [];
         internal readonly List<Type> BuildMethodBodyTypesCalls = [];
         internal readonly List<Type> BuildProxyGeneratorCalls = [];
+
+        internal new bool TryGetMethodDispatcher(Type interfaceType, out MethodDispatcherBuildResult builderMethodDispatcher) =>
+            base.TryGetMethodDispatcher(interfaceType, out builderMethodDispatcher);
+
+        internal new void UpdateMethodDispatcherBuildMap(Type interfaceType, MethodDispatcherBuildResult result) =>
+            base.UpdateMethodDispatcherBuildMap(interfaceType, result);
+
+        internal new bool TryGetProxyGenerator(Type interfaceType, out ProxyGeneratorBuildResult orBuildProxyGenerator) =>
+            base.TryGetProxyGenerator(interfaceType, out orBuildProxyGenerator);
+
+        internal new void UpdateProxyGeneratorMap(Type interfaceType, ProxyGeneratorBuildResult result) =>
+            base.UpdateProxyGeneratorMap(interfaceType, result);
 
         protected override MethodDispatcherBuildResult BuildMethodDispatcher(Type interfaceType)
         {
