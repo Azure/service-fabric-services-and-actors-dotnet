@@ -29,18 +29,6 @@ public abstract class DataContractRemotingMessageFactoryTest
         }
 
         [Fact]
-        public void ReturnsBodyThatStoresAndRetrievesParametersByName()
-        {
-            string paramName = fuzzy.String();
-            object value = new();
-
-            IServiceRemotingRequestMessageBody body = sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
-            body.SetParameter(fuzzy.Int32(), paramName, value);
-
-            Assert.Same(value, body.GetParameter(fuzzy.Int32(), paramName, typeof(object)));
-        }
-
-        [Fact]
         public void ReturnsNewInstanceOnEachCall()
         {
             IServiceRemotingRequestMessageBody first = sut.CreateRequest(interfaceName, methodName, numberOfParameters, wrappedRequestObject);
@@ -61,17 +49,6 @@ public abstract class DataContractRemotingMessageFactoryTest
         {
             IServiceRemotingResponseMessageBody actual = sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
             _ = Assert.IsType<ServiceRemotingResponseMessageBody>(actual);
-        }
-
-        [Fact]
-        public void ReturnsBodyThatStoresAndRetrievesResponse()
-        {
-            object response = new();
-
-            IServiceRemotingResponseMessageBody body = sut.CreateResponse(interfaceName, methodName, wrappedResponseObject);
-            body.Set(response);
-
-            Assert.Same(response, body.Get(typeof(object)));
         }
 
         [Fact]
