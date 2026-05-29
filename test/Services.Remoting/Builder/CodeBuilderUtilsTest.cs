@@ -32,6 +32,31 @@ public abstract class CodeBuilderUtilsTest
             .Single(m => m.Name == method.Name);
     }
 
+    public sealed class AddDataMemberField : CodeBuilderUtilsTest
+    {
+        readonly TypeBuilder dcTypeBuilder;
+
+        // Method parameters
+        readonly Type fieldType = typeof(int);
+        readonly string fieldName = NewName();
+
+        public AddDataMemberField() =>
+            dcTypeBuilder = CodeBuilderUtils.CreateDataContractTypeBuilder(module, NewName(), NewName());
+
+        [Fact]
+        public void AddsPublicFieldWithGivenNameAndTypeMarkedWithNonRequiredDataMemberAttribute()
+        {
+            CodeBuilderUtils.AddDataMemberField(dcTypeBuilder, fieldType, fieldName);
+            FieldInfo field = dcTypeBuilder.CreateType().GetField(fieldName);
+            Assert.NotNull(field);
+            Assert.True(field.IsPublic);
+            Assert.Same(fieldType, field.FieldType);
+            DataMemberAttribute attribute = field.GetCustomAttribute<DataMemberAttribute>();
+            Assert.NotNull(attribute);
+            Assert.False(attribute.IsRequired);
+        }
+    }
+
     public sealed class CreateAssemblyBuilder : CodeBuilderUtilsTest
     {
         // Method parameters
@@ -46,18 +71,33 @@ public abstract class CodeBuilderUtilsTest
         }
     }
 
-    public sealed class CreateModuleBuilder : CodeBuilderUtilsTest
+    public sealed class CreateClassBuilder_ModuleBuilder_String_String_IEnumerableOfType : CodeBuilderUtilsTest
     {
         // Method parameters
-        readonly AssemblyBuilder assemblyBuilder = CodeBuilderUtils.CreateAssemblyBuilder(NewName());
-        readonly string moduleName = NewName();
-        readonly bool saveOnDisk = fuzzy.Boolean();
+        readonly string ns = NewName();
+        readonly string className = NewName();
+        readonly IEnumerable<Type> interfaces = [typeof(IMarker)];
 
         [Fact]
-        public void ReturnsModuleBuilderInGivenAssemblyBuilder()
+        public void DefinesPublicClassDerivedFromObject()
         {
-            ModuleBuilder result = CodeBuilderUtils.CreateModuleBuilder(assemblyBuilder, moduleName, saveOnDisk);
-            Assert.Same(assemblyBuilder, result.Assembly);
+            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces);
+            Assert.True(result.IsPublic);
+            Assert.Same(typeof(object), result.BaseType);
+        }
+
+        [Fact]
+        public void AddsGivenInterfacesToType()
+        {
+            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces);
+            Assert.Contains(typeof(IMarker), result.CreateType().GetInterfaces());
+        }
+
+        [Fact]
+        public void DoesNotAddInterfacesWhenInterfacesIsNull()
+        {
+            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces: null);
+            Assert.Empty(result.CreateType().GetInterfaces());
         }
     }
 
@@ -105,36 +145,6 @@ public abstract class CodeBuilderUtilsTest
         }
     }
 
-    public sealed class CreateClassBuilder_ModuleBuilder_String_String_IEnumerableOfType : CodeBuilderUtilsTest
-    {
-        // Method parameters
-        readonly string ns = NewName();
-        readonly string className = NewName();
-        readonly IEnumerable<Type> interfaces = [typeof(IMarker)];
-
-        [Fact]
-        public void DefinesPublicClassDerivedFromObject()
-        {
-            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces);
-            Assert.True(result.IsPublic);
-            Assert.Same(typeof(object), result.BaseType);
-        }
-
-        [Fact]
-        public void AddsGivenInterfacesToType()
-        {
-            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces);
-            Assert.Contains(typeof(IMarker), result.CreateType().GetInterfaces());
-        }
-
-        [Fact]
-        public void DoesNotAddInterfacesWhenInterfacesIsNull()
-        {
-            TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces: null);
-            Assert.Empty(result.CreateType().GetInterfaces());
-        }
-    }
-
     public sealed class CreateClassBuilder_ModuleBuilder_String_String_Type_IEnumerableOfType : CodeBuilderUtilsTest
     {
         // Method parameters
@@ -164,151 +174,6 @@ public abstract class CodeBuilderUtilsTest
         {
             TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, baseType, interfaces: null);
             Assert.Empty(result.CreateType().GetInterfaces());
-        }
-    }
-
-    public sealed class CreateFieldBuilder : CodeBuilderUtilsTest
-    {
-        readonly TypeBuilder typeBuilder;
-
-        // Method parameters
-        readonly Type fieldType = typeof(int);
-        readonly string fieldName = NewName();
-
-        public CreateFieldBuilder() =>
-            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
-
-        [Fact]
-        public void DefinesPublicFieldWithGivenNameAndType()
-        {
-            FieldBuilder result = CodeBuilderUtils.CreateFieldBuilder(typeBuilder, fieldType, fieldName);
-            Assert.Equal(fieldName, result.Name);
-            Assert.Same(fieldType, result.FieldType);
-            FieldInfo field = typeBuilder.CreateType().GetField(fieldName);
-            Assert.True(field.IsPublic);
-        }
-    }
-
-    public sealed class CreatePublicMethodBuilder_TypeBuilder_String : CodeBuilderUtilsTest
-    {
-        readonly TypeBuilder typeBuilder;
-
-        // Method parameters
-        readonly string methodName = NewName();
-
-        public CreatePublicMethodBuilder_TypeBuilder_String() =>
-            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
-
-        [Fact]
-        public void DefinesPublicHideBySigVirtualMethodWithGivenName()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreatePublicMethodBuilder(typeBuilder, methodName);
-            MethodInfo method = Finalize(typeBuilder, result, typeof(void));
-            Assert.Equal(methodName, method.Name);
-            Assert.True(method.IsPublic);
-            Assert.True(method.IsHideBySig);
-            Assert.True(method.IsVirtual);
-        }
-    }
-
-    public sealed class CreatePublicMethodBuilder_TypeBuilder_String_Type_TypeArray : CodeBuilderUtilsTest
-    {
-        readonly TypeBuilder typeBuilder;
-
-        // Method parameters
-        readonly string methodName = NewName();
-        readonly Type returnType = typeof(int);
-        readonly Type[] parameterTypes = [typeof(string), typeof(double)];
-
-        public CreatePublicMethodBuilder_TypeBuilder_String_Type_TypeArray() =>
-            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
-
-        [Fact]
-        public void DefinesPublicHideBySigVirtualMethodWithGivenSignature()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreatePublicMethodBuilder(typeBuilder, methodName, returnType, parameterTypes);
-            MethodInfo method = Finalize(typeBuilder, result, returnType);
-            Assert.Equal(methodName, method.Name);
-            Assert.True(method.IsPublic);
-            Assert.True(method.IsHideBySig);
-            Assert.True(method.IsVirtual);
-            Assert.Same(returnType, method.ReturnType);
-            Assert.Equal(parameterTypes, method.GetParameters().Select(p => p.ParameterType));
-        }
-    }
-
-    public sealed class CreateProtectedMethodBuilder : CodeBuilderUtilsTest
-    {
-        readonly TypeBuilder typeBuilder;
-
-        // Method parameters
-        readonly string methodName = NewName();
-        readonly Type returnType = typeof(int);
-        readonly Type[] parameterTypes = [typeof(string)];
-
-        public CreateProtectedMethodBuilder() =>
-            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
-
-        [Fact]
-        public void DefinesProtectedHideBySigVirtualMethodWithGivenSignature()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateProtectedMethodBuilder(typeBuilder, methodName, returnType, parameterTypes);
-            MethodInfo method = Finalize(typeBuilder, result, returnType);
-            Assert.Equal(methodName, method.Name);
-            Assert.True(method.IsFamily);
-            Assert.True(method.IsHideBySig);
-            Assert.True(method.IsVirtual);
-            Assert.Same(returnType, method.ReturnType);
-            Assert.Equal(parameterTypes, method.GetParameters().Select(p => p.ParameterType));
-        }
-    }
-
-    public sealed class CreateExplitInterfaceMethodBuilder : CodeBuilderUtilsTest
-    {
-        readonly TypeBuilder typeBuilder;
-
-        // Method parameters
-        readonly MethodInfo interfaceMethod = typeof(IDummy).GetMethod(nameof(IDummy.Compute));
-
-        public CreateExplitInterfaceMethodBuilder() =>
-            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), interfaces: [typeof(IDummy)]);
-
-        [Fact]
-        public void DefinesMethodNamedAfterDeclaringInterfaceAndMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
-            Assert.Equal($"{nameof(IDummy)}.{nameof(IDummy.Compute)}", method.Name);
-        }
-
-        [Fact]
-        public void DefinesPrivateHideBySigNewSlotVirtualFinalMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
-            Assert.True(method.IsPrivate);
-            Assert.True(method.IsHideBySig);
-            Assert.True((method.Attributes & MethodAttributes.NewSlot) == MethodAttributes.NewSlot);
-            Assert.True(method.IsVirtual);
-            Assert.True(method.IsFinal);
-        }
-
-        [Fact]
-        public void CopiesReturnTypeFromInterfaceMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
-            Assert.Same(interfaceMethod.ReturnType, method.ReturnType);
-        }
-
-        [Fact]
-        public void CopiesParameterTypesFromInterfaceMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
-            Assert.Equal(
-                interfaceMethod.GetParameters().Select(p => p.ParameterType),
-                method.GetParameters().Select(p => p.ParameterType));
         }
     }
 
@@ -367,28 +232,163 @@ public abstract class CodeBuilderUtilsTest
         }
     }
 
-    public sealed class AddDataMemberField : CodeBuilderUtilsTest
+    public sealed class CreateExplitInterfaceMethodBuilder : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder dcTypeBuilder;
+        readonly TypeBuilder typeBuilder;
+
+        // Method parameters
+        readonly MethodInfo interfaceMethod = typeof(IDummy).GetMethod(nameof(IDummy.Compute));
+
+        public CreateExplitInterfaceMethodBuilder() =>
+            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), interfaces: [typeof(IDummy)]);
+
+        [Fact]
+        public void DefinesMethodNamedAfterDeclaringInterfaceAndMethod()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+            Assert.Equal($"{nameof(IDummy)}.{nameof(IDummy.Compute)}", method.Name);
+        }
+
+        [Fact]
+        public void DefinesPrivateHideBySigNewSlotVirtualFinalMethod()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+            Assert.True(method.IsPrivate);
+            Assert.True(method.IsHideBySig);
+            Assert.True((method.Attributes & MethodAttributes.NewSlot) == MethodAttributes.NewSlot);
+            Assert.True(method.IsVirtual);
+            Assert.True(method.IsFinal);
+        }
+
+        [Fact]
+        public void CopiesReturnTypeFromInterfaceMethod()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+            Assert.Same(interfaceMethod.ReturnType, method.ReturnType);
+        }
+
+        [Fact]
+        public void CopiesParameterTypesFromInterfaceMethod()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+            Assert.Equal(
+                interfaceMethod.GetParameters().Select(p => p.ParameterType),
+                method.GetParameters().Select(p => p.ParameterType));
+        }
+    }
+
+    public sealed class CreateFieldBuilder : CodeBuilderUtilsTest
+    {
+        readonly TypeBuilder typeBuilder;
 
         // Method parameters
         readonly Type fieldType = typeof(int);
         readonly string fieldName = NewName();
 
-        public AddDataMemberField() =>
-            dcTypeBuilder = CodeBuilderUtils.CreateDataContractTypeBuilder(module, NewName(), NewName());
+        public CreateFieldBuilder() =>
+            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
 
         [Fact]
-        public void AddsPublicFieldWithGivenNameAndTypeMarkedWithNonRequiredDataMemberAttribute()
+        public void DefinesPublicFieldWithGivenNameAndType()
         {
-            CodeBuilderUtils.AddDataMemberField(dcTypeBuilder, fieldType, fieldName);
-            FieldInfo field = dcTypeBuilder.CreateType().GetField(fieldName);
-            Assert.NotNull(field);
+            FieldBuilder result = CodeBuilderUtils.CreateFieldBuilder(typeBuilder, fieldType, fieldName);
+            Assert.Equal(fieldName, result.Name);
+            Assert.Same(fieldType, result.FieldType);
+            FieldInfo field = typeBuilder.CreateType().GetField(fieldName);
             Assert.True(field.IsPublic);
-            Assert.Same(fieldType, field.FieldType);
-            DataMemberAttribute attribute = field.GetCustomAttribute<DataMemberAttribute>();
-            Assert.NotNull(attribute);
-            Assert.False(attribute.IsRequired);
+        }
+    }
+
+    public sealed class CreateModuleBuilder : CodeBuilderUtilsTest
+    {
+        // Method parameters
+        readonly AssemblyBuilder assemblyBuilder = CodeBuilderUtils.CreateAssemblyBuilder(NewName());
+        readonly string moduleName = NewName();
+        readonly bool saveOnDisk = fuzzy.Boolean();
+
+        [Fact]
+        public void ReturnsModuleBuilderInGivenAssemblyBuilder()
+        {
+            ModuleBuilder result = CodeBuilderUtils.CreateModuleBuilder(assemblyBuilder, moduleName, saveOnDisk);
+            Assert.Same(assemblyBuilder, result.Assembly);
+        }
+    }
+
+    public sealed class CreateProtectedMethodBuilder : CodeBuilderUtilsTest
+    {
+        readonly TypeBuilder typeBuilder;
+
+        // Method parameters
+        readonly string methodName = NewName();
+        readonly Type returnType = typeof(int);
+        readonly Type[] parameterTypes = [typeof(string)];
+
+        public CreateProtectedMethodBuilder() =>
+            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
+
+        [Fact]
+        public void DefinesProtectedHideBySigVirtualMethodWithGivenSignature()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateProtectedMethodBuilder(typeBuilder, methodName, returnType, parameterTypes);
+            MethodInfo method = Finalize(typeBuilder, result, returnType);
+            Assert.Equal(methodName, method.Name);
+            Assert.True(method.IsFamily);
+            Assert.True(method.IsHideBySig);
+            Assert.True(method.IsVirtual);
+            Assert.Same(returnType, method.ReturnType);
+            Assert.Equal(parameterTypes, method.GetParameters().Select(p => p.ParameterType));
+        }
+    }
+
+    public sealed class CreatePublicMethodBuilder_TypeBuilder_String : CodeBuilderUtilsTest
+    {
+        readonly TypeBuilder typeBuilder;
+
+        // Method parameters
+        readonly string methodName = NewName();
+
+        public CreatePublicMethodBuilder_TypeBuilder_String() =>
+            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
+
+        [Fact]
+        public void DefinesPublicHideBySigVirtualMethodWithGivenName()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreatePublicMethodBuilder(typeBuilder, methodName);
+            MethodInfo method = Finalize(typeBuilder, result, typeof(void));
+            Assert.Equal(methodName, method.Name);
+            Assert.True(method.IsPublic);
+            Assert.True(method.IsHideBySig);
+            Assert.True(method.IsVirtual);
+        }
+    }
+
+    public sealed class CreatePublicMethodBuilder_TypeBuilder_String_Type_TypeArray : CodeBuilderUtilsTest
+    {
+        readonly TypeBuilder typeBuilder;
+
+        // Method parameters
+        readonly string methodName = NewName();
+        readonly Type returnType = typeof(int);
+        readonly Type[] parameterTypes = [typeof(string), typeof(double)];
+
+        public CreatePublicMethodBuilder_TypeBuilder_String_Type_TypeArray() =>
+            typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), baseType: null);
+
+        [Fact]
+        public void DefinesPublicHideBySigVirtualMethodWithGivenSignature()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreatePublicMethodBuilder(typeBuilder, methodName, returnType, parameterTypes);
+            MethodInfo method = Finalize(typeBuilder, result, returnType);
+            Assert.Equal(methodName, method.Name);
+            Assert.True(method.IsPublic);
+            Assert.True(method.IsHideBySig);
+            Assert.True(method.IsVirtual);
+            Assert.Same(returnType, method.ReturnType);
+            Assert.Equal(parameterTypes, method.GetParameters().Select(p => p.ParameterType));
         }
     }
 
