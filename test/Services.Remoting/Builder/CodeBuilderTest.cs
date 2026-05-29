@@ -3,6 +3,7 @@
 
 using System;
 using System.Collections.Generic;
+using Fuzzy;
 using Inspector;
 using Moq;
 using Xunit;
@@ -14,6 +15,8 @@ public abstract class CodeBuilderTest
     readonly TestCodeBuilder sut;
 
     readonly ICodeBuilderNames codeBuilderNames = Mock.Of<ICodeBuilderNames>();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     CodeBuilderTest() =>
         sut = new TestCodeBuilder(codeBuilderNames);
@@ -29,7 +32,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
-        readonly Type interfaceType = typeof(IDisposable);
+        readonly Type interfaceType = fuzzy.Type();
 
         readonly MethodDispatcherBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
@@ -63,7 +66,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            var other = typeof(IComparable);
+            Type other = fuzzy.Type();
             var otherBuilt = new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
             base.sut.OnBuildMethodDispatcher = t => t == interfaceType ? built : otherBuilt;
 
@@ -77,7 +80,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
-        readonly Type interfaceType = typeof(IDisposable);
+        readonly Type interfaceType = fuzzy.Type();
 
         readonly MethodBodyTypesBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
@@ -111,7 +114,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            var other = typeof(IComparable);
+            Type other = fuzzy.Type();
             var otherBuilt = new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
             base.sut.OnBuildMethodBodyTypes = t => t == interfaceType ? built : otherBuilt;
 
@@ -125,7 +128,7 @@ public abstract class CodeBuilderTest
     {
         new readonly ICodeBuilder sut;
 
-        readonly Type interfaceType = typeof(IDisposable);
+        readonly Type interfaceType = fuzzy.Type();
 
         readonly ProxyGeneratorBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
@@ -159,7 +162,7 @@ public abstract class CodeBuilderTest
         [Fact]
         public void BuildsSeparateResultForEachInterfaceType()
         {
-            var other = typeof(IComparable);
+            Type other = fuzzy.Type();
             var otherBuilt = new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
             base.sut.OnBuildProxyGenerator = t => t == interfaceType ? built : otherBuilt;
 
