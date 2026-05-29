@@ -23,7 +23,7 @@ public abstract class ActorRemotingExceptionHandlerTest
         // Method parameters
         readonly OperationRetrySettings retrySettings;
 
-        readonly TimeSpan retryDelay = TimeSpan.FromMilliseconds(4242);
+        readonly TimeSpan retryDelay = fuzzy.TimeSpan();
 
         public TryHandleException()
         {
