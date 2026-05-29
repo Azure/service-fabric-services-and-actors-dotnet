@@ -106,19 +106,19 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     }
 
     [DataContract]
-    internal sealed class Payload
+    sealed class Payload
     {
         [DataMember]
-        internal string Value;
+        public string Value;
 
         [DataMember]
-        internal object Known;
+        public object Known;
     }
 
     [DataContract]
-    internal sealed class KnownPayload
+    sealed class KnownPayload
     {
         [DataMember]
-        internal string Name;
+        public string Name;
     }
 }
