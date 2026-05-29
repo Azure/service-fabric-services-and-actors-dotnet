@@ -34,6 +34,27 @@ public abstract class CodeBuilderAttributeTest
         public void ReturnsFalseWhenTypeIsNull() =>
             Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(type));
 
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Cannot substitute Assembly.GetEntryAssembly().
+        public void ReturnsTrueWhenEntryAssemblyHasAttributeWithEnableDebuggingTrue() =>
+            // The first branch reads the attribute from Assembly.GetEntryAssembly(), which is fixed by the host
+            // process. Verifying this branch would require SUT changes to make the entry assembly substitutable.
+            throw new NotImplementedException();
+
+        [Fact]
+        public void ReturnsTrueWhenTypeAssemblyHasAttributeWithEnableDebuggingTrue()
+        {
+            var assembly = new Mock<Assembly>();
+            Attribute[] attributes = [new CodeBuilderAttribute { EnableDebugging = true }];
+            _ = assembly
+                .Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), true))
+                .Returns(attributes);
+            var typeMock = new Mock<Type>();
+            _ = typeMock.Setup(_ => _.Assembly).Returns(assembly.Object);
+            type = typeMock.Object;
+
+            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
+        }
+
         [Fact]
         public void ReturnsFalseWhenTypeHasNoAttribute()
         {
@@ -59,27 +80,6 @@ public abstract class CodeBuilderAttributeTest
         public void ReturnsTrueWhenAttributeInheritedFromBaseTypeHasEnableDebuggingTrue()
         {
             type = typeof(DerivedFromWithDebuggingEnabled);
-            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
-        }
-
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Cannot substitute Assembly.GetEntryAssembly().
-        public void ReturnsTrueWhenEntryAssemblyHasAttributeWithEnableDebuggingTrue() =>
-            // The first branch reads the attribute from Assembly.GetEntryAssembly(), which is fixed by the host
-            // process. Verifying this branch would require SUT changes to make the entry assembly substitutable.
-            throw new NotImplementedException();
-
-        [Fact]
-        public void ReturnsTrueWhenTypeAssemblyHasAttributeWithEnableDebuggingTrue()
-        {
-            var assembly = new Mock<Assembly>();
-            Attribute[] attributes = [new CodeBuilderAttribute { EnableDebugging = true }];
-            _ = assembly
-                .Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), true))
-                .Returns(attributes);
-            var typeMock = new Mock<Type>();
-            _ = typeMock.Setup(_ => _.Assembly).Returns(assembly.Object);
-            type = typeMock.Object;
-
             Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
         }
 
