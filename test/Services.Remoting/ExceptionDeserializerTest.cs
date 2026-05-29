@@ -9,7 +9,6 @@ using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Microsoft.ServiceFabric.Services.Communication;
-using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Moq;
@@ -29,10 +28,6 @@ public abstract class ExceptionDeserializerTest
         new FabricExceptionConvertor(),
     ];
 
-    // Test fixture
-    static readonly V2.Runtime.ExceptionSerializer exceptionSerializer = V2.Runtime.ExceptionSerializer
-        .CreateDefault([], Mock.Of<V2.Runtime.IExceptionSerializerSettings>());
-
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     ExceptionDeserializerTest() => sut = new ExceptionDeserializer(convertors);
@@ -47,8 +42,7 @@ public abstract class ExceptionDeserializerTest
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out converted)).Returns(true);
             var sut = new ExceptionDeserializer([convertor.Object]);
-
-            RemoteException2 serialized = exceptionSerializer.BuildRemoteException(new UnknownException(fuzzy.String()));
+            var serialized = new RemoteException2 { Type = typeof(UnknownException).FullName, Message = fuzzy.String() };
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -213,7 +207,12 @@ public abstract class ExceptionDeserializerTest
             var sut = ExceptionDeserializer.CreateDefault([custom.Object]);
 
             // Default FabricExceptionConvertor would otherwise handle this type.
-            RemoteException2 serialized = exceptionSerializer.BuildRemoteException(new FabricInsufficientMaxLoadCapacityException(fuzzy.String()));
+            var serialized = new RemoteException2
+            {
+                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
+                Message = fuzzy.String(),
+                Data = FabricExceptionData(),
+            };
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -227,8 +226,12 @@ public abstract class ExceptionDeserializerTest
         public void UsesDefaultConvertorsWhenExceptionConvertorsIsNull()
         {
             // Arrange
-            var original = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
-            RemoteException2 serialized = exceptionSerializer.BuildRemoteException(original);
+            var serialized = new RemoteException2
+            {
+                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
+                Message = fuzzy.String(),
+                Data = FabricExceptionData(),
+            };
             var sut = ExceptionDeserializer.CreateDefault(null);
 
             // Act
@@ -237,7 +240,7 @@ public abstract class ExceptionDeserializerTest
             // Assert - default FabricExceptionConvertor reconstructs the original exception type.
             Exception inner = ((AggregateException)result).Flatten().InnerException;
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
-            Assert.Equal(original.Message, inner.Message);
+            Assert.Equal(serialized.Message, inner.Message);
         }
     }
 
