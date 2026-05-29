@@ -42,7 +42,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 
     interface INonVoidEvent : IActorEvents
     {
-        Task NotifyAsync();
+        Task Notify();
     }
 
     interface IGenericEvent<T> : IActorEvents
@@ -228,7 +228,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     {
         var exception = Assert.Throws<ArgumentException>(act);
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
-        Assert.Contains(nameof(INonVoidEvent.NotifyAsync), exception.Message);
+        Assert.Contains(nameof(INonVoidEvent.Notify), exception.Message);
         Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
         Assert.Contains(typeof(Task).FullName, exception.Message);
         Assert.Contains(typeof(void).ToString(), exception.Message);
