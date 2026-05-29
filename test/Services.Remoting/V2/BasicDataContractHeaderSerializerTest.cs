@@ -253,12 +253,14 @@ public abstract class BasicDataContractHeaderSerializerTest
             contractType,
             new DataContractSerializerSettings { KnownTypes = [knownType] });
         var stream = new MemoryStream();
-        using (var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false))
-        {
-            serializer.WriteObject(writer, header);
-        }
-
+        WriteObject(serializer, header, stream);
         return new OutgoingMessageHeader(new ArraySegment<byte>(stream.ToArray()));
+    }
+
+    static void WriteObject(DataContractSerializer serializer, object header, MemoryStream stream)
+    {
+        using var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false);
+        serializer.WriteObject(writer, header);
     }
 
     static IServiceRemotingRequestMessageHeader DeserializeRequest(IMessageHeader header) =>
