@@ -197,7 +197,7 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Contains(nameof(INonVoidEvent.Notify), exception.Message);
         Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
         Assert.Contains(typeof(Task).FullName, exception.Message);
-        Assert.Contains(typeof(void).ToString(), exception.Message);
+        Assert.Contains(typeof(void).FullName, exception.Message);
     }
 
     void AssertThrowsForInvalidEventMethod(Type invalidEventType)
