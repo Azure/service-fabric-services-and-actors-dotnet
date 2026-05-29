@@ -32,6 +32,7 @@
     <Compile Include="Remoting\ActorLogicalCallContextTest.cs" />
     <Compile Include="Remoting\ActorRemotingProviderAttributeTest.cs" />
     <Compile Include="Remoting\Client\ActorRemotingExceptionHandlerTest.cs" />
+    <Compile Include="Remoting\FabricTransport\FabricTransportActorRemotingProviderAttributeTest.cs" />
     <Compile Include="Remoting\Runtime\ActorServiceRemotingListenerTest.cs" />
     <Compile Include="Remoting\TestAssembly.cs" />
   </ItemGroup>
