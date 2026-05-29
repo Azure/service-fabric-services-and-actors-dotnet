@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Inspector;
 using Microsoft.ServiceFabric.Services.Remoting.Description;
 using Moq;
 using Xunit;
@@ -55,7 +56,10 @@ public abstract class CodeBuilderModuleTest
         public void ThrowsArgumentNullExceptionWhenInterfaceDescriptionIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => TestCodeBuilderModule.GetMethodNameMap(null));
-            Assert.Equal("interfaceDescription", exception.ParamName);
+            string expected = typeof(CodeBuilderModule)
+                .Method<Func<InterfaceDescription, IReadOnlyDictionary<int, string>>>()
+                .Parameter<InterfaceDescription>().Name;
+            Assert.Equal(expected, exception.ParamName);
         }
 
         interface IDummy : IService
