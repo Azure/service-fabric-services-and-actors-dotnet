@@ -56,7 +56,7 @@ public abstract class ActorInterfaceDescriptionTest
         [Fact]
         public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface()
         {
-            var derived = create(typeof(IDerivedActor));
+            ActorInterfaceDescription derived = create(typeof(IDerivedActor));
             Assert.Same(typeof(IDerivedActor), derived.InterfaceType);
             AssertSameMethodSet(typeof(IDerivedActor).GetMethods(), derived.Methods);
         }
@@ -64,7 +64,7 @@ public abstract class ActorInterfaceDescriptionTest
         [Fact]
         public void AcceptsActorInterfaceTypeImplementingActorEventPublisher()
         {
-            var description = create(typeof(IActorWithEventPublisher));
+            ActorInterfaceDescription description = create(typeof(IActorWithEventPublisher));
             Assert.Same(typeof(IActorWithEventPublisher), description.InterfaceType);
             AssertSameMethodSet(typeof(IActorWithEventPublisher).GetMethods(), description.Methods);
         }
@@ -148,7 +148,7 @@ public abstract class ActorInterfaceDescriptionTest
         [Fact]
         public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface()
         {
-            var derived = create(typeof(IDerivedActor));
+            ActorInterfaceDescription derived = create(typeof(IDerivedActor));
             Assert.Same(typeof(IDerivedActor), derived.InterfaceType);
             AssertSameMethodSet(typeof(IDerivedActor).GetMethods(), derived.Methods);
         }
@@ -156,7 +156,7 @@ public abstract class ActorInterfaceDescriptionTest
         [Fact]
         public void AcceptsActorInterfaceTypeImplementingActorEventPublisher()
         {
-            var description = create(typeof(IActorWithEventPublisher));
+            ActorInterfaceDescription description = create(typeof(IActorWithEventPublisher));
             Assert.Same(typeof(IActorWithEventPublisher), description.InterfaceType);
             AssertSameMethodSet(typeof(IActorWithEventPublisher).GetMethods(), description.Methods);
         }
@@ -216,7 +216,7 @@ public abstract class ActorInterfaceDescriptionTest
         static int ByToken(MethodInfo m) => m.MetadataToken;
         var expectedSorted = (MethodInfo[])expected.Clone();
         Array.Sort(expectedSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
-        var actualSorted = Array.ConvertAll(actual, d => d.MethodInfo);
+        MethodInfo[] actualSorted = Array.ConvertAll(actual, d => d.MethodInfo);
         Array.Sort(actualSorted, (a, b) => ByToken(a).CompareTo(ByToken(b)));
         Assert.Equal(expectedSorted, actualSorted);
     }
