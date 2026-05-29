@@ -280,7 +280,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         return new OutgoingMessageHeader(new ArraySegment<byte>(stream.ToArray()));
     }
 
-    static void WriteObject(DataContractSerializer serializer, object header, MemoryStream stream)
+    static void WriteObject(DataContractSerializer serializer, object header, Stream stream)
     {
         using var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false);
         serializer.WriteObject(writer, header);
