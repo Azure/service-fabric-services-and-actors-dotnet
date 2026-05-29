@@ -82,7 +82,7 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
-        public void UsesDefaultConvertorsWhenNullPassed()
+        public void UsesDefaultConvertorsWhenExceptionConvertorsIsNull()
         {
             // Arrange
             var original = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
@@ -102,7 +102,7 @@ public abstract class ExceptionDeserializerTest
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
         [Fact]
-        public void ReturnsOriginalExceptionIfItIsKnownExceptionType()
+        public void ReturnsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
         {
             // Arrange
             var serializedException = new RemoteException2
@@ -122,7 +122,7 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
-        public void ReturnsServiceExceptionForUnknownExceptions()
+        public void ReturnsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
         {
             // Arrange
             var serializedException = new RemoteException2
@@ -244,7 +244,7 @@ public abstract class ExceptionDeserializerTest
     public sealed class DeserializeRemoteExceptionAndThrowAsync : ExceptionDeserializerTest
     {
         [Fact]
-        public async Task ThrowsOriginalExceptionIfItIsKnownExceptionTypeAsync()
+        public async Task ThrowsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
         {
             // Arrange
             var remoteException = new RemoteException2
@@ -264,7 +264,7 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
-        public async Task ThrowsServiceExceptionForUnknownExceptions()
+        public async Task ThrowsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
         {
             // Arrange
             var remoteException = new RemoteException2
