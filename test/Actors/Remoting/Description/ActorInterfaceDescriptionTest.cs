@@ -54,12 +54,20 @@ public abstract class ActorInterfaceDescriptionTest
             Assert.All(sut.Methods, d => Assert.Equal(0, d.V1Id));
 
         [Fact]
-        public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface() =>
-            Assert.Same(typeof(IDerivedActor), create(typeof(IDerivedActor)).InterfaceType);
+        public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface()
+        {
+            var derived = create(typeof(IDerivedActor));
+            Assert.Same(typeof(IDerivedActor), derived.InterfaceType);
+            AssertSameMethodSet(typeof(IDerivedActor).GetMethods(), derived.Methods);
+        }
 
         [Fact]
-        public void AcceptsActorInterfaceTypeImplementingActorEventPublisher() =>
-            Assert.Same(typeof(IActorWithEventPublisher), create(typeof(IActorWithEventPublisher)).InterfaceType);
+        public void AcceptsActorInterfaceTypeImplementingActorEventPublisher()
+        {
+            var description = create(typeof(IActorWithEventPublisher));
+            Assert.Same(typeof(IActorWithEventPublisher), description.InterfaceType);
+            AssertSameMethodSet(typeof(IActorWithEventPublisher).GetMethods(), description.Methods);
+        }
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorInterfaceTypeIsNotAnInterface() =>
@@ -138,12 +146,20 @@ public abstract class ActorInterfaceDescriptionTest
             Assert.All(sut.Methods, d => Assert.Equal(IdUtil.ComputeId(d.MethodInfo), d.V1Id));
 
         [Fact]
-        public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface() =>
-            Assert.Same(typeof(IDerivedActor), create(typeof(IDerivedActor)).InterfaceType);
+        public void AcceptsActorInterfaceTypeDerivedFromAnotherActorInterface()
+        {
+            var derived = create(typeof(IDerivedActor));
+            Assert.Same(typeof(IDerivedActor), derived.InterfaceType);
+            AssertSameMethodSet(typeof(IDerivedActor).GetMethods(), derived.Methods);
+        }
 
         [Fact]
-        public void AcceptsActorInterfaceTypeImplementingActorEventPublisher() =>
-            Assert.Same(typeof(IActorWithEventPublisher), create(typeof(IActorWithEventPublisher)).InterfaceType);
+        public void AcceptsActorInterfaceTypeImplementingActorEventPublisher()
+        {
+            var description = create(typeof(IActorWithEventPublisher));
+            Assert.Same(typeof(IActorWithEventPublisher), description.InterfaceType);
+            AssertSameMethodSet(typeof(IActorWithEventPublisher).GetMethods(), description.Methods);
+        }
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorInterfaceTypeIsNotAnInterface() =>
