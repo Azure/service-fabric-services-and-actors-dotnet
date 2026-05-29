@@ -12,8 +12,6 @@ namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
 public abstract class CodeBuilderModuleTest
 {
     readonly TestCodeBuilderModule sut;
-
-    // Constructor parameters
     readonly ICodeBuilder codeBuilder = Mock.Of<ICodeBuilder>();
 
     CodeBuilderModuleTest() =>
