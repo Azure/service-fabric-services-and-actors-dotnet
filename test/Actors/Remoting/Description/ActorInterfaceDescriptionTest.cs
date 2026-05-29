@@ -27,10 +27,8 @@ public abstract class ActorInterfaceDescriptionTest
         sut = create(actorInterfaceType);
     }
 
-    public sealed class Create : ActorInterfaceDescriptionTest
+    public sealed class Create() : ActorInterfaceDescriptionTest(ActorInterfaceDescription.Create)
     {
-        public Create() : base(ActorInterfaceDescription.Create) { }
-
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
             Assert.Same(actorInterfaceType, sut.InterfaceType);
@@ -113,10 +111,8 @@ public abstract class ActorInterfaceDescriptionTest
         }
     }
 
-    public sealed class CreateUsingCRCId : ActorInterfaceDescriptionTest
+    public sealed class CreateUsingCRCId() : ActorInterfaceDescriptionTest(ActorInterfaceDescription.CreateUsingCRCId)
     {
-        public CreateUsingCRCId() : base(ActorInterfaceDescription.CreateUsingCRCId) { }
-
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
             Assert.Same(actorInterfaceType, sut.InterfaceType);
