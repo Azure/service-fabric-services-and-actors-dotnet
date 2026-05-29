@@ -96,18 +96,18 @@ public abstract class ActorInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorMethodIsGeneric() =>
-            AssertThrowsForInvalidActorMethod(typeof(IGenericMethodActor), nameof(IGenericMethodActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IGenericMethodActor), nameof(IGenericMethodActor.Do), "generics");
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorMethodIsOverloaded() =>
-            AssertThrowsForInvalidActorMethod(typeof(IOverloadedActor), nameof(IOverloadedActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IOverloadedActor), nameof(IOverloadedActor.Do), "overloaded");
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenActorMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidActorMethod(typeof(IVarArgsActor), nameof(IVarArgsActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IVarArgsActor), nameof(IVarArgsActor.Do), "variable argument list");
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorInterfaceType.
@@ -188,18 +188,18 @@ public abstract class ActorInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorMethodIsGeneric() =>
-            AssertThrowsForInvalidActorMethod(typeof(IGenericMethodActor), nameof(IGenericMethodActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IGenericMethodActor), nameof(IGenericMethodActor.Do), "generics");
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorMethodIsOverloaded() =>
-            AssertThrowsForInvalidActorMethod(typeof(IOverloadedActor), nameof(IOverloadedActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IOverloadedActor), nameof(IOverloadedActor.Do), "overloaded");
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenActorMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidActorMethod(typeof(IVarArgsActor), nameof(IVarArgsActor.Do));
+            AssertThrowsForInvalidActorMethod(typeof(IVarArgsActor), nameof(IVarArgsActor.Do), "variable argument list");
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorInterfaceType.
@@ -257,12 +257,13 @@ public abstract class ActorInterfaceDescriptionTest
         Assert.Contains("Task", exception.Message);
     }
 
-    void AssertThrowsForInvalidActorMethod(Type invalidActorType, string invalidMethodName)
+    void AssertThrowsForInvalidActorMethod(Type invalidActorType, string invalidMethodName, string expectedMessageFragment)
     {
         var exception = Assert.Throws<ArgumentException>(() => create(invalidActorType));
         Assert.Equal(nameof(actorInterfaceType), exception.ParamName);
         Assert.Contains(invalidMethodName, exception.Message);
         Assert.Contains(invalidActorType.FullName, exception.Message);
+        Assert.Contains(expectedMessageFragment, exception.Message);
     }
 
     interface IValidActor : IActor
