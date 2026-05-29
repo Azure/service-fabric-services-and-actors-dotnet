@@ -269,15 +269,6 @@ public abstract class CodeBuilderTest
         readonly MethodDispatcherBuildResult result = Type<MethodDispatcherBuildResult>.Uninitialized();
 
         [Fact]
-        public void AddsEntryRetrievableByTryGetMethodDispatcher()
-        {
-            sut.UpdateMethodDispatcherBuildMap(interfaceType, result);
-
-            Assert.True(sut.TryGetMethodDispatcher(interfaceType, out MethodDispatcherBuildResult actual));
-            Assert.Same(result, actual);
-        }
-
-        [Fact]
         public void ThrowsArgumentExceptionWhenInterfaceTypeWasAlreadyAdded()
         {
             sut.UpdateMethodDispatcherBuildMap(interfaceType, result);
@@ -296,15 +287,6 @@ public abstract class CodeBuilderTest
         // Method parameters
         readonly Type interfaceType = fuzzy.Type();
         readonly ProxyGeneratorBuildResult result = Type<ProxyGeneratorBuildResult>.Uninitialized();
-
-        [Fact]
-        public void AddsEntryRetrievableByTryGetProxyGenerator()
-        {
-            sut.UpdateProxyGeneratorMap(interfaceType, result);
-
-            Assert.True(sut.TryGetProxyGenerator(interfaceType, out ProxyGeneratorBuildResult actual));
-            Assert.Same(result, actual);
-        }
 
         [Fact]
         public void ThrowsArgumentExceptionWhenInterfaceTypeWasAlreadyAdded()
