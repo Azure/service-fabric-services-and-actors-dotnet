@@ -57,13 +57,13 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void UsesGivenSerializerForRequestHeaders()
         {
-            var headerRequestSerializer = new DataContractSerializer(
+            var customSerializer = new DataContractSerializer(
                 typeof(IServiceRemotingRequestMessageHeader),
                 new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
-            var sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
+            var customSut = new BasicDataContractHeaderSerializer(customSerializer);
             var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
 
-            IMessageHeader serialized = sut.SerializeRequestHeader(header);
+            IMessageHeader serialized = customSut.SerializeRequestHeader(header);
 
             var actual = (CustomHeader)Deserialize(serialized, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader));
             Assert.Equal(header.MethodId, actual.MethodId);
@@ -73,14 +73,14 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void UsesGivenSerializerForDeserializingRequestHeaders()
         {
-            var headerRequestSerializer = new DataContractSerializer(
+            var customSerializer = new DataContractSerializer(
                 typeof(IServiceRemotingRequestMessageHeader),
                 new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
-            var sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
+            var customSut = new BasicDataContractHeaderSerializer(customSerializer);
             var header = new CustomHeader { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
             IMessageHeader incoming = Incoming(Serialize(header, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader)));
 
-            var actual = (CustomHeader)sut.DeserializeRequestHeaders(incoming);
+            var actual = (CustomHeader)customSut.DeserializeRequestHeaders(incoming);
 
             Assert.Equal(header.MethodId, actual.MethodId);
             Assert.Equal(header.Custom, actual.Custom);
