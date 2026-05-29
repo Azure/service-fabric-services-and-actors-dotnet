@@ -38,7 +38,7 @@ public abstract class CodeBuilderUtilsTest
             Assert.NotNull(field);
             Assert.True(field.IsPublic);
             Assert.Same(fieldType, field.FieldType);
-            DataMemberAttribute attribute = field.GetCustomAttribute<DataMemberAttribute>();
+            var attribute = field.GetCustomAttribute<DataMemberAttribute>();
             Assert.NotNull(attribute);
             Assert.False(attribute.IsRequired);
         }
@@ -189,7 +189,7 @@ public abstract class CodeBuilderUtilsTest
         public void StampsDataContractAttributeWithoutNameOrNamespaceWhenBothAreNull()
         {
             TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName);
-            DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
+            var attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.NotNull(attribute);
             Assert.Null(attribute.Name);
             Assert.Null(attribute.Namespace);
@@ -201,7 +201,7 @@ public abstract class CodeBuilderUtilsTest
         public void StampsDataContractAttributeWithGivenNamespaceWhenDcNameIsNullOrEmpty(string dcName)
         {
             TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace, dcName);
-            DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
+            var attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.Equal(dcNamespace, attribute.Namespace);
             Assert.Null(attribute.Name);
         }
@@ -212,7 +212,7 @@ public abstract class CodeBuilderUtilsTest
         public void StampsDataContractAttributeWithGivenNameWhenDcNamespaceIsNullOrEmpty(string dcNamespace)
         {
             TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace, dcName);
-            DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
+            var attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.Equal(dcName, attribute.Name);
             Assert.Null(attribute.Namespace);
         }
@@ -221,7 +221,7 @@ public abstract class CodeBuilderUtilsTest
         public void StampsDataContractAttributeWithGivenNameAndNamespaceWhenBothAreProvided()
         {
             TypeBuilder result = CodeBuilderUtils.CreateDataContractTypeBuilder(module, ns, typeName, dcNamespace, dcName);
-            DataContractAttribute attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
+            var attribute = result.CreateType().GetCustomAttribute<DataContractAttribute>();
             Assert.Equal(dcNamespace, attribute.Namespace);
             Assert.Equal(dcName, attribute.Name);
         }
