@@ -47,7 +47,7 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
         readonly Dictionary<string, Func<ActorService, IServiceRemotingListener>> listeners = new();
 
         public CreateActorServiceRemotingListener() =>
-            provider.Setup(_ => _.CreateServiceRemotingListeners()).Returns(listeners);
+            _ = provider.Setup(_ => _.CreateServiceRemotingListeners()).Returns(listeners);
 
         [Fact]
         public void ReturnsListenerFromFirstFactoryReturnedByProvider()
