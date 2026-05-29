@@ -53,13 +53,15 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
         public void ReturnsListenerFromFirstFactoryReturnedByProvider()
         {
             ActorService forwarded = null;
+            bool secondInvoked = false;
             listeners["first"] = service => { forwarded = service; return expected; };
-            listeners["second"] = _ => Mock.Of<IServiceRemotingListener>();
+            listeners["second"] = _ => { secondInvoked = true; return Mock.Of<IServiceRemotingListener>(); };
 
             ICommunicationListener result = ActorServiceRemotingListener.CreateActorServiceRemotingListener(actorService);
 
             Assert.Same(actorService, forwarded);
             Assert.Same(expected, result);
+            Assert.False(secondInvoked);
         }
     }
 
