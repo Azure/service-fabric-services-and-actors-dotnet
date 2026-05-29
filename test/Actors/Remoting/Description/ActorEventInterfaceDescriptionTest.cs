@@ -14,10 +14,10 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
 public abstract class ActorEventInterfaceDescriptionTest
 {
     readonly ActorEventInterfaceDescription sut;
-    readonly Type type = typeof(IValidEvent);
+    readonly Type actorEventInterfaceType = typeof(IValidEvent);
 
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
-        sut = create(type);
+        sut = create(actorEventInterfaceType);
 
     interface IValidEvent : IActorEvents
     {
@@ -49,11 +49,11 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
-            Assert.Same(type, sut.InterfaceType);
+            Assert.Same(actorEventInterfaceType, sut.InterfaceType);
 
         [Fact]
         public void ReturnsDescriptionWithIdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(type), sut.Id);
+            Assert.Equal(IdUtil.ComputeId(actorEventInterfaceType), sut.Id);
 
         [Fact]
         public void ReturnsDescriptionWithoutV1Id() =>
@@ -96,15 +96,15 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithInterfaceType() =>
-            Assert.Same(type, sut.InterfaceType);
+            Assert.Same(actorEventInterfaceType, sut.InterfaceType);
 
         [Fact]
         public void ReturnsDescriptionWithIdComputedWithCRC() =>
-            Assert.Equal(IdUtil.ComputeIdWithCRC(type), sut.Id);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(actorEventInterfaceType), sut.Id);
 
         [Fact]
         public void ReturnsDescriptionWithV1IdComputedWithoutCRC() =>
-            Assert.Equal(IdUtil.ComputeId(type), sut.V1Id);
+            Assert.Equal(IdUtil.ComputeId(actorEventInterfaceType), sut.V1Id);
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
