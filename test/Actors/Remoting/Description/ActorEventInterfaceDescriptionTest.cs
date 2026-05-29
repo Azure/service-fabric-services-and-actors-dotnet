@@ -14,14 +14,18 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.Description;
 public abstract class ActorEventInterfaceDescriptionTest
 {
     readonly ActorEventInterfaceDescription sut;
+    readonly Func<Type, ActorEventInterfaceDescription> create;
 
     // Constructor parameters
     readonly Type actorEventInterfaceType = typeof(IValidEvent);
 
     readonly MethodInfo method = typeof(IValidEvent).GetMethod(nameof(IValidEvent.Notify));
 
-    ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create) =>
+    ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create)
+    {
+        this.create = create;
         sut = create(actorEventInterfaceType);
+    }
 
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
@@ -53,38 +57,38 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasNoBaseInterfaces() =>
-            AssertThrowsForInvalidInterface(typeof(INoBaseInterface), () => ActorEventInterfaceDescription.Create(typeof(INoBaseInterface)));
+            AssertThrowsForInvalidInterface(typeof(INoBaseInterface));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasMultipleBaseInterfaces() =>
-            AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces), () => ActorEventInterfaceDescription.Create(typeof(IMultipleBaseInterfaces)));
+            AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeDoesNotDeriveFromIActorEvents() =>
-            AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.Create(typeof(INonActorEventsBaseInterface)));
+            AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
-            AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.Create(typeof(INonVoidEvent)));
+            AssertThrowsForNonVoidEventMethod();
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeIsGeneric() =>
-            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
+            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
-            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent), () => ActorEventInterfaceDescription.Create(typeof(IGenericMethodEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
-            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent), () => ActorEventInterfaceDescription.Create(typeof(IOverloadedEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent));
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent), () => ActorEventInterfaceDescription.Create(typeof(IVarArgsEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorEventInterfaceType.
@@ -92,7 +96,7 @@ public abstract class ActorEventInterfaceDescriptionTest
         {
             // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
             // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
-            var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.Create(null));
+            var exception = Assert.Throws<ArgumentNullException>(() => create(null));
             Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
     }
@@ -127,38 +131,38 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasNoBaseInterfaces() =>
-            AssertThrowsForInvalidInterface(typeof(INoBaseInterface), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INoBaseInterface)));
+            AssertThrowsForInvalidInterface(typeof(INoBaseInterface));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasMultipleBaseInterfaces() =>
-            AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IMultipleBaseInterfaces)));
+            AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeDoesNotDeriveFromIActorEvents() =>
-            AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonActorEventsBaseInterface)));
+            AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodDoesNotReturnVoid() =>
-            AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonVoidEvent)));
+            AssertThrowsForNonVoidEventMethod();
 
         [Fact]
         public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeIsGeneric() =>
-            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
+            AssertThrowsForGenericInterface(typeof(IGenericEvent<int>));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsGeneric() =>
-            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericMethodEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IGenericMethodEvent));
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
-            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IOverloadedEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IOverloadedEvent));
 
         [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs equality check is flawed.
         public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList()
         {
             // EnsureNotVariableArgs compares CallingConvention with == instead of &, so the HasThis flag set on
             // instance methods prevents the equality from ever matching VarArgs.
-            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IVarArgsEvent)));
+            AssertThrowsForInvalidEventMethod(typeof(IVarArgsEvent));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorEventInterfaceType.
@@ -166,29 +170,29 @@ public abstract class ActorEventInterfaceDescriptionTest
         {
             // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
             // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
-            var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.CreateUsingCRCId(null));
+            var exception = Assert.Throws<ArgumentNullException>(() => create(null));
             Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
     }
 
-    static void AssertThrowsForInvalidInterface(Type invalidType, Action act)
+    void AssertThrowsForInvalidInterface(Type invalidType)
     {
-        var exception = Assert.Throws<ArgumentException>(act);
+        var exception = Assert.Throws<ArgumentException>(() => create(invalidType));
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(invalidType.FullName, exception.Message);
         Assert.Contains(typeof(IActorEvents).ToString(), exception.Message);
     }
 
-    static void AssertThrowsForGenericInterface(Type genericType, Action act)
+    void AssertThrowsForGenericInterface(Type genericType)
     {
-        var exception = Assert.Throws<ArgumentException>(act);
+        var exception = Assert.Throws<ArgumentException>(() => create(genericType));
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(genericType.FullName, exception.Message);
     }
 
-    static void AssertThrowsForNonVoidEventMethod(Action act)
+    void AssertThrowsForNonVoidEventMethod()
     {
-        var exception = Assert.Throws<ArgumentException>(act);
+        var exception = Assert.Throws<ArgumentException>(() => create(typeof(INonVoidEvent)));
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(INonVoidEvent.Notify), exception.Message);
         Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
@@ -196,9 +200,9 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Contains(typeof(void).ToString(), exception.Message);
     }
 
-    static void AssertThrowsForInvalidEventMethod(Type invalidEventType, Action act)
+    void AssertThrowsForInvalidEventMethod(Type invalidEventType)
     {
-        var exception = Assert.Throws<ArgumentException>(act);
+        var exception = Assert.Throws<ArgumentException>(() => create(invalidEventType));
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains("Notify", exception.Message);
         Assert.Contains(invalidEventType.FullName, exception.Message);
