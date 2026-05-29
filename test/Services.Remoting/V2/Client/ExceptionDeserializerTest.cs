@@ -313,6 +313,8 @@ public abstract class ExceptionDeserializerTest
             {
                 Type = typeof(UnknownException).FullName,
                 Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
             };
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
