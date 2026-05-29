@@ -52,15 +52,15 @@ public abstract class ActorEventInterfaceDescriptionTest
             Assert.Equal(0, Assert.Single(sut.Methods).V1Id);
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasNoBaseInterfaces() =>
             AssertThrowsForInvalidInterface(typeof(INoBaseInterface), () => ActorEventInterfaceDescription.Create(typeof(INoBaseInterface)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeHasMultipleBaseInterfaces() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasMultipleBaseInterfaces() =>
             AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces), () => ActorEventInterfaceDescription.Create(typeof(IMultipleBaseInterfaces)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeDoesNotDeriveFromIActorEvents() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeDoesNotDeriveFromIActorEvents() =>
             AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.Create(typeof(INonActorEventsBaseInterface)));
 
         [Fact]
@@ -68,7 +68,7 @@ public abstract class ActorEventInterfaceDescriptionTest
             AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.Create(typeof(INonVoidEvent)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
 
         [Fact]
@@ -126,15 +126,15 @@ public abstract class ActorEventInterfaceDescriptionTest
             Assert.Equal(IdUtil.ComputeId(method), Assert.Single(sut.Methods).V1Id);
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeHasNoBaseInterfaces() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasNoBaseInterfaces() =>
             AssertThrowsForInvalidInterface(typeof(INoBaseInterface), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INoBaseInterface)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeHasMultipleBaseInterfaces() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeHasMultipleBaseInterfaces() =>
             AssertThrowsForInvalidInterface(typeof(IMultipleBaseInterfaces), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IMultipleBaseInterfaces)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeDoesNotDeriveFromIActorEvents() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeDoesNotDeriveFromIActorEvents() =>
             AssertThrowsForInvalidInterface(typeof(INonActorEventsBaseInterface), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonActorEventsBaseInterface)));
 
         [Fact]
@@ -142,7 +142,7 @@ public abstract class ActorEventInterfaceDescriptionTest
             AssertThrowsForNonVoidEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(INonVoidEvent)));
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
+        public void ThrowsArgumentExceptionWhenActorEventInterfaceTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
 
         [Fact]
