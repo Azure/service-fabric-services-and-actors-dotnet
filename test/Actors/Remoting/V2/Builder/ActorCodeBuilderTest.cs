@@ -69,7 +69,7 @@ public abstract class ActorCodeBuilderTest
         public void ReturnsDispatcherWithInterfaceIdComputedWithCRC()
         {
             ActorMethodDispatcherBase dispatcher = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
-            Assert.Equal(1273345274, dispatcher.InterfaceId);
+            Assert.Equal(1273345274, dispatcher.InterfaceId); // CRC of "Microsoft.ServiceFabric.Actors.Remoting.V2.Builder.ActorCodeBuilderTest+GetOrCreateMethodDispatcher+IDispatcherTestActor"
         }
 
         [Fact]
