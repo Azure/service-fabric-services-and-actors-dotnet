@@ -62,6 +62,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         void Notify(int value);
     }
 
+    interface IVarArgsEvent : IActorEvents
+    {
+        void Notify(__arglist);
+    }
+
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
         public Create() : base(ActorEventInterfaceDescription.Create) { }
@@ -117,6 +122,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
             AssertThrowsForOverloadedEventMethod(() => ActorEventInterfaceDescription.Create(typeof(IOverloadedEvent)));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs compares CallingConvention with == instead of &,
+        // so the HasThis flag set on instance methods prevents the equality from ever matching VarArgs.
+        public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList() =>
+            AssertThrowsForVarArgsEventMethod(() => ActorEventInterfaceDescription.Create(typeof(IVarArgsEvent)));
 
         [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorEventInterfaceType.
         public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
@@ -184,6 +194,11 @@ public abstract class ActorEventInterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
             AssertThrowsForOverloadedEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IOverloadedEvent)));
 
+        [Fact(Explicit = true)] // TODO: SUT bug. EnsureNotVariableArgs compares CallingConvention with == instead of &,
+        // so the HasThis flag set on instance methods prevents the equality from ever matching VarArgs.
+        public void ThrowsArgumentExceptionWhenEventMethodHasVariableArgumentList() =>
+            AssertThrowsForVarArgsEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IVarArgsEvent)));
+
         [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorEventInterfaceType.
         public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
         {
@@ -233,5 +248,13 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Equal("actorEventInterfaceType", exception.ParamName);
         Assert.Contains(nameof(IGenericMethodEvent.Notify), exception.Message);
         Assert.Contains(typeof(IGenericMethodEvent).FullName, exception.Message);
+    }
+
+    static void AssertThrowsForVarArgsEventMethod(Action act)
+    {
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Contains(nameof(IVarArgsEvent.Notify), exception.Message);
+        Assert.Contains(typeof(IVarArgsEvent).FullName, exception.Message);
     }
 }
