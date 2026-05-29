@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Services.Remoting.Description;
@@ -36,6 +37,14 @@ public abstract class CodeBuilderModuleTest
             Assert.Equal(description.Methods.Length, map.Count);
             foreach (MethodDescription method in description.Methods)
                 Assert.Equal(method.Name, map[method.Id]);
+        }
+
+        // TODO: SUT bug. Missing argument validation
+        [Fact(Explicit = true)]
+        public void ThrowsArgumentNullExceptionWhenInterfaceDescriptionIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => TestCodeBuilderModule.GetMethodNameMap(null));
+            Assert.Equal("interfaceDescription", exception.ParamName);
         }
 
         interface IDummy : IService
