@@ -257,6 +257,8 @@ public abstract class ActorInterfaceDescriptionTest
         Task Do();
 
         Task Do2();
+
+        Task<int> DoT();
     }
 
     interface IDerivedActor : IValidActor
