@@ -19,15 +19,12 @@ public abstract class CodeBuilderModuleTest
     CodeBuilderModuleTest() =>
         sut = new TestCodeBuilderModule(codeBuilder);
 
-    public sealed class CodeBuilder : CodeBuilderModuleTest
-    {
-        [Fact]
-        public void ReturnsValuePassedToConstructor() =>
-            Assert.Same(codeBuilder, sut.CodeBuilder);
-    }
-
     public sealed class Constructor : CodeBuilderModuleTest
     {
+        [Fact]
+        public void InitializesProperties() =>
+            Assert.Same(codeBuilder, sut.CodeBuilder);
+
         // TODO: SUT bug. Missing argument validation
         [Fact(Explicit = true)]
         public void ThrowsArgumentNullExceptionWhenCodeBuilderIsNull()
