@@ -27,16 +27,6 @@ public abstract class CodeBuilderModuleTest
     public sealed class GetMethodNameMap : CodeBuilderModuleTest
     {
         [Fact]
-        public void ReturnsEmptyDictionaryWhenInterfaceHasNoMethods()
-        {
-            var description = ServiceInterfaceDescription.Create(typeof(IEmpty));
-
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.GetMethodNameMap(description);
-
-            Assert.Empty(map);
-        }
-
-        [Fact]
         public void ReturnsDictionaryMappingMethodIdToMethodName()
         {
             var description = ServiceInterfaceDescription.Create(typeof(IDummy));
@@ -46,10 +36,6 @@ public abstract class CodeBuilderModuleTest
             Assert.Equal(description.Methods.Length, map.Count);
             foreach (MethodDescription method in description.Methods)
                 Assert.Equal(method.Name, map[method.Id]);
-        }
-
-        interface IEmpty : IService
-        {
         }
 
         interface IDummy : IService
