@@ -50,6 +50,13 @@ public abstract class ActorEventInterfaceDescriptionTest
         void Notify(T value);
     }
 
+    interface IOverloadedEvent : IActorEvents
+    {
+        void Notify();
+
+        void Notify(int value);
+    }
+
     public sealed class Create : ActorEventInterfaceDescriptionTest
     {
         public Create() : base(ActorEventInterfaceDescription.Create) { }
@@ -97,6 +104,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
+            AssertThrowsForOverloadedEventMethod(() => ActorEventInterfaceDescription.Create(typeof(IOverloadedEvent)));
 
         [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorEventInterfaceType.
         public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
@@ -156,6 +167,10 @@ public abstract class ActorEventInterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
 
+        [Fact]
+        public void ThrowsArgumentExceptionWhenEventMethodIsOverloaded() =>
+            AssertThrowsForOverloadedEventMethod(() => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IOverloadedEvent)));
+
         [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorEventInterfaceType.
         public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
         {
@@ -189,5 +204,13 @@ public abstract class ActorEventInterfaceDescriptionTest
         Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
         Assert.Contains(typeof(Task).FullName, exception.Message);
         Assert.Contains(typeof(void).ToString(), exception.Message);
+    }
+
+    static void AssertThrowsForOverloadedEventMethod(Action act)
+    {
+        var exception = Assert.Throws<ArgumentException>(act);
+        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Contains(nameof(IOverloadedEvent.Notify), exception.Message);
+        Assert.Contains(typeof(IOverloadedEvent).FullName, exception.Message);
     }
 }
