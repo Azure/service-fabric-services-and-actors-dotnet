@@ -25,7 +25,7 @@ public abstract class ActorCodeBuilderNamesTest
         new readonly ActorCodeBuilderNames sut = new();
 
         [Fact]
-        public void InitializesBaseWithActorNamePrefix()
+        public void PassesActorAsNamePrefixToBase()
         {
             Type interfaceType = fuzzy.Type();
             Assert.Equal($"{interfaceType.FullName}_.actor.mt", sut.GetMethodBodyTypesAssemblyName(interfaceType));
