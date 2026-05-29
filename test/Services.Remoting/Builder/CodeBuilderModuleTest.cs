@@ -31,7 +31,7 @@ public abstract class CodeBuilderModuleTest
         {
             var description = ServiceInterfaceDescription.Create(typeof(IEmpty));
 
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(description);
+            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.GetMethodNameMap(description);
 
             Assert.Empty(map);
         }
@@ -41,7 +41,7 @@ public abstract class CodeBuilderModuleTest
         {
             var description = ServiceInterfaceDescription.Create(typeof(IDummy));
 
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(description);
+            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.GetMethodNameMap(description);
 
             Assert.Equal(description.Methods.Length, map.Count);
             foreach (MethodDescription method in description.Methods)
@@ -63,7 +63,7 @@ public abstract class CodeBuilderModuleTest
     {
         internal new ICodeBuilder CodeBuilder => base.CodeBuilder;
 
-        internal static IReadOnlyDictionary<int, string> InvokeGetMethodNameMap(InterfaceDescription interfaceDescription) =>
-            GetMethodNameMap(interfaceDescription);
+        internal static new IReadOnlyDictionary<int, string> GetMethodNameMap(InterfaceDescription interfaceDescription) =>
+            CodeBuilderModule.GetMethodNameMap(interfaceDescription);
     }
 }
