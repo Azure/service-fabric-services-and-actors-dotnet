@@ -22,7 +22,7 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
 {
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    readonly Mock<ActorRemotingProviderAttribute> provider = new() { CallBase = true };
+    readonly Mock<ActorRemotingProviderAttribute> provider = new();
     readonly Assembly originalEntryAssembly;
 
     ActorServiceRemotingListenerTest()
