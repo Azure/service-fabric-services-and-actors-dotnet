@@ -250,8 +250,13 @@ public abstract class BasicDataContractHeaderSerializerTest
         }
 
         [Fact]
-        public void ReturnsNullWhenServiceRemotingResponseMessageHeaderIsEmpty() =>
-            Assert.Null(sut.SerializeResponseHeader(serviceRemotingResponseMessageHeader));
+        public void ReturnsNullWhenServiceRemotingResponseMessageHeaderIsEmpty()
+        {
+            Mock<IServiceRemotingResponseMessageHeader> header = new();
+            _ = header.Setup(_ => _.CheckIfItsEmpty()).Returns(true);
+
+            Assert.Null(sut.SerializeResponseHeader(header.Object));
+        }
 
         [Fact]
         public void ReturnsNullWhenServiceRemotingResponseMessageHeaderIsNull() =>
