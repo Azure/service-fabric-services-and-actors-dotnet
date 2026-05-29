@@ -2,8 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System.Collections.Generic;
-using System.Reflection;
-using Inspector;
+using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Services.Remoting.Description;
 using Moq;
 using Xunit;
@@ -29,14 +28,12 @@ public abstract class CodeBuilderModuleTest
 
     public sealed class GetMethodNameMap : CodeBuilderModuleTest
     {
-        readonly InterfaceDescription interfaceDescription = Type<ServiceInterfaceDescription>.Uninitialized();
-
         [Fact]
         public void ReturnsEmptyDictionaryWhenInterfaceHasNoMethods()
         {
-            SetMethods();
+            var description = ServiceInterfaceDescription.Create(typeof(IEmpty));
 
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(interfaceDescription);
+            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(description);
 
             Assert.Empty(map);
         }
@@ -44,32 +41,23 @@ public abstract class CodeBuilderModuleTest
         [Fact]
         public void ReturnsDictionaryMappingMethodIdToMethodName()
         {
-            MethodInfo first = typeof(IDummy).GetMethod(nameof(IDummy.First));
-            MethodInfo second = typeof(IDummy).GetMethod(nameof(IDummy.Second));
-            SetMethods(NewMethod(first, 1), NewMethod(second, 2));
+            var description = ServiceInterfaceDescription.Create(typeof(IDummy));
 
-            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(interfaceDescription);
+            IReadOnlyDictionary<int, string> map = TestCodeBuilderModule.InvokeGetMethodNameMap(description);
 
-            Assert.Equal(2, map.Count);
-            Assert.Equal(first.Name, map[1]);
-            Assert.Equal(second.Name, map[2]);
+            Assert.Equal(description.Methods.Length, map.Count);
+            foreach (MethodDescription method in description.Methods)
+                Assert.Equal(method.Name, map[method.Id]);
         }
 
-        void SetMethods(params MethodDescription[] methods) =>
-            interfaceDescription.Field<MethodDescription[]>().Set(methods);
-
-        static MethodDescription NewMethod(MethodInfo methodInfo, int id)
+        interface IEmpty : IService
         {
-            MethodDescription method = Type<MethodDescription>.Uninitialized();
-            method.Field<MethodInfo>().Set(methodInfo);
-            method.Field<int>("methodId").Set(id);
-            return method;
         }
 
-        interface IDummy
+        interface IDummy : IService
         {
-            void First();
-            void Second();
+            Task First();
+            Task Second();
         }
     }
 
