@@ -77,7 +77,7 @@ public abstract class CodeBuilderUtilsTest
         public void AddsGivenInterfacesToType()
         {
             TypeBuilder result = CodeBuilderUtils.CreateClassBuilder(module, ns, className, interfaces);
-            Assert.Contains(typeof(IMarker), result.CreateType().GetInterfaces());
+            Assert.Single(result.CreateType().GetInterfaces(), typeof(IMarker));
         }
 
         [Fact]
