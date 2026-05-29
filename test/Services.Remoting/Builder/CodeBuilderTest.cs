@@ -67,7 +67,9 @@ public abstract class CodeBuilderTest
 
             Assert.Same(built, sut.GetOrBuilderMethodDispatcher(interfaceType));
             Assert.Same(otherBuilt, sut.GetOrBuilderMethodDispatcher(other));
-            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodDispatcherCalls);
+            Assert.Collection(base.sut.BuildMethodDispatcherCalls,
+                x => Assert.Same(interfaceType, x),
+                x => Assert.Same(other, x));
         }
 
         [Fact]
@@ -120,7 +122,9 @@ public abstract class CodeBuilderTest
 
             Assert.Same(built, sut.GetOrBuildMethodBodyTypes(interfaceType));
             Assert.Same(otherBuilt, sut.GetOrBuildMethodBodyTypes(other));
-            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodBodyTypesCalls);
+            Assert.Collection(base.sut.BuildMethodBodyTypesCalls,
+                x => Assert.Same(interfaceType, x),
+                x => Assert.Same(other, x));
         }
 
         [Fact]
@@ -173,7 +177,9 @@ public abstract class CodeBuilderTest
 
             Assert.Same(built, sut.GetOrBuildProxyGenerator(interfaceType));
             Assert.Same(otherBuilt, sut.GetOrBuildProxyGenerator(other));
-            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildProxyGeneratorCalls);
+            Assert.Collection(base.sut.BuildProxyGeneratorCalls,
+                x => Assert.Same(interfaceType, x),
+                x => Assert.Same(other, x));
         }
 
         [Fact]
