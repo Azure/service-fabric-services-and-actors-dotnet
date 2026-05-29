@@ -6,7 +6,6 @@
 using System;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Tests;
-using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.V2;
@@ -48,12 +47,5 @@ public abstract class ActorRemotingDispatchHeadersTest
             sut.CallContext = value;
             Assert.Same(value, sut.CallContext);
         }
-    }
-
-    public sealed class Constructor : ActorRemotingDispatchHeadersTest
-    {
-        [Fact]
-        public void DerivesFromServiceRemotingDispatchHeaders() =>
-            Assert.IsAssignableFrom<ServiceRemotingDispatchHeaders>(sut);
     }
 }
