@@ -23,7 +23,6 @@ public abstract class BufferPoolManagerTest
 
     public sealed class ReturnBuffer : BufferPoolManagerTest
     {
-        // Method parameters
         readonly IPooledBuffer buffer;
 
         public ReturnBuffer() =>
