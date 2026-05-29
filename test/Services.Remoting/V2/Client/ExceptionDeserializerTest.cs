@@ -203,7 +203,8 @@ public abstract class ExceptionDeserializerTest
 
             // Assert
             Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
-            Assert.False(string.IsNullOrEmpty(result.Message));
+            Assert.NotNull(result.Message);
+            Assert.NotEmpty(result.Message);
         }
 
         [Fact]
@@ -311,8 +312,10 @@ public abstract class ExceptionDeserializerTest
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(new MemoryStream(garbage)));
 
-            Assert.False(string.IsNullOrEmpty(svcEx.ActualExceptionType));
-            Assert.False(string.IsNullOrEmpty(svcEx.Message));
+            Assert.NotNull(svcEx.ActualExceptionType);
+            Assert.NotEmpty(svcEx.ActualExceptionType);
+            Assert.NotNull(svcEx.Message);
+            Assert.NotEmpty(svcEx.Message);
         }
 
         static Stream SerializeRemoteException(RemoteException2 serialized)
