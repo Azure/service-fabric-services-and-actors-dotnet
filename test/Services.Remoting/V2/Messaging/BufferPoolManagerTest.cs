@@ -45,9 +45,12 @@ public abstract class BufferPoolManagerTest
             Assert.False(sut.ReturnBuffer(buffer));
         }
 
-        [Fact(Explicit = true)] // TODO: SUT bug. ReturnBuffer doesn't validate buffer; null causes NullReferenceException in bufferPool.Return.
+        [Fact(Explicit = true)] // TODO: SUT bug. ReturnBuffer doesn't reject null; bufferPool.Return throws ArgumentNullException without ParamName "buffer".
         public void ThrowsArgumentNullExceptionWhenBufferIsNull()
         {
+            // ReturnBuffer should validate its own argument and throw ArgumentNullException(nameof(buffer)).
+            // Instead, the null is cast to PooledBuffer (which succeeds for reference types) and passed to
+            // SynchronizedPool<T>.Return, which throws ArgumentNullException with a different ParamName.
             var exception = Assert.Throws<ArgumentNullException>(() => sut.ReturnBuffer(null));
             Assert.Equal(nameof(buffer), exception.ParamName);
         }
@@ -55,6 +58,9 @@ public abstract class BufferPoolManagerTest
         [Fact(Explicit = true)] // TODO: SUT bug. ReturnBuffer doesn't validate buffer type; incompatible IPooledBuffer causes InvalidCastException.
         public void ThrowsArgumentExceptionWhenBufferIsIncompatibleType()
         {
+            // ReturnBuffer should reject IPooledBuffer implementations it cannot handle by throwing
+            // ArgumentException(nameof(buffer)). Instead, the unconditional cast to PooledBuffer throws
+            // InvalidCastException, leaking an implementation detail to the caller.
             var incompatible = Mock.Of<IPooledBuffer>();
             var exception = Assert.Throws<ArgumentException>(() => sut.ReturnBuffer(incompatible));
             Assert.Equal(nameof(buffer), exception.ParamName);
