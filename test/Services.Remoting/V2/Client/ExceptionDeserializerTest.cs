@@ -30,12 +30,12 @@ public abstract class ExceptionDeserializerTest
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
         [Fact]
-        public void ReturnsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
+        public void ReturnsOriginalServiceExceptionWhenNoConvertorHandlesIt()
         {
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
             };
 
@@ -56,7 +56,7 @@ public abstract class ExceptionDeserializerTest
             Exception converted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -82,7 +82,7 @@ public abstract class ExceptionDeserializerTest
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -90,7 +90,7 @@ public abstract class ExceptionDeserializerTest
                 [
                     new RemoteException2
                     {
-                        Type = typeof(UnknownException).FullName,
+                        Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
                         Data = Data(),
@@ -119,7 +119,7 @@ public abstract class ExceptionDeserializerTest
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -127,14 +127,14 @@ public abstract class ExceptionDeserializerTest
                 [
                     new RemoteException2
                     {
-                        Type = typeof(UnknownException).FullName,
+                        Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
                         Data = Data(),
                     },
                     new RemoteException2
                     {
-                        Type = typeof(UnknownException).FullName,
+                        Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
                         Data = Data(),
@@ -164,7 +164,7 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -185,7 +185,7 @@ public abstract class ExceptionDeserializerTest
             // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null.
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 InnerExceptions = [null],
             };
@@ -204,7 +204,7 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -231,7 +231,7 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -310,7 +310,7 @@ public abstract class ExceptionDeserializerTest
             // Arrange
             var serialized = new RemoteException2
             {
-                Type = typeof(UnknownException).FullName,
+                Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
@@ -383,6 +383,4 @@ public abstract class ExceptionDeserializerTest
             if (!Matches(a[i], b[i])) return false;
         return true;
     }
-
-    sealed class UnknownException(string message) : Exception(message) { }
 }
