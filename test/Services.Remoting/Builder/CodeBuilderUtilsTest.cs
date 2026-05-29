@@ -232,22 +232,22 @@ public abstract class CodeBuilderUtilsTest
         readonly TypeBuilder typeBuilder;
         readonly MethodInfo interfaceMethod = typeof(IDummy).GetMethod(nameof(IDummy.Compute));
 
-        public CreateExplitInterfaceMethodBuilder() =>
+        readonly MethodInfo method;
+
+        public CreateExplitInterfaceMethodBuilder()
+        {
             typeBuilder = CodeBuilderUtils.CreateClassBuilder(module, NewName(), NewName(), interfaces: [typeof(IDummy)]);
+            MethodBuilder builder = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            method = Finalize(typeBuilder, builder, interfaceMethod.ReturnType);
+        }
 
         [Fact]
-        public void DefinesMethodNamedAfterDeclaringInterfaceAndMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+        public void DefinesMethodNamedAfterDeclaringInterfaceAndMethod() =>
             Assert.Equal($"{nameof(IDummy)}.{nameof(IDummy.Compute)}", method.Name);
-        }
 
         [Fact]
         public void DefinesPrivateHideBySigNewSlotVirtualFinalMethod()
         {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
             Assert.True(method.IsPrivate);
             Assert.True(method.IsHideBySig);
             Assert.True((method.Attributes & MethodAttributes.NewSlot) == MethodAttributes.NewSlot);
@@ -256,28 +256,18 @@ public abstract class CodeBuilderUtilsTest
         }
 
         [Fact]
-        public void CopiesReturnTypeFromInterfaceMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+        public void CopiesReturnTypeFromInterfaceMethod() =>
             Assert.Same(interfaceMethod.ReturnType, method.ReturnType);
-        }
 
         [Fact]
-        public void CopiesParameterTypesFromInterfaceMethod()
-        {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+        public void CopiesParameterTypesFromInterfaceMethod() =>
             Assert.Equal(
                 interfaceMethod.GetParameters().Select(p => p.ParameterType),
                 method.GetParameters().Select(p => p.ParameterType));
-        }
 
         [Fact]
         public void RegistersMethodAsExplicitOverrideOfInterfaceMethod()
         {
-            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
-            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
             InterfaceMapping mapping = method.DeclaringType.GetInterfaceMap(typeof(IDummy));
             int index = Array.IndexOf(mapping.InterfaceMethods, interfaceMethod);
             Assert.Equal(method, mapping.TargetMethods[index]);
