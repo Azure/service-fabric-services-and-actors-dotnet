@@ -103,7 +103,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class DeserializeRequestHeaders : BasicDataContractHeaderSerializerTest
     {
-        // Method parameter
+        // Method parameters
         readonly IMessageHeader messageHeader;
 
         readonly ServiceRemotingRequestMessageHeader expected = new()
@@ -155,7 +155,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class DeserializeResponseHeaders : BasicDataContractHeaderSerializerTest
     {
-        // Method parameter
+        // Method parameters
         readonly IMessageHeader messageHeader;
 
         readonly string headerName = fuzzy.String();
@@ -195,6 +195,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class SerializeRequestHeader : BasicDataContractHeaderSerializerTest
     {
+        // Method parameters
         readonly ServiceRemotingRequestMessageHeader serviceRemotingRequestMessageHeader = new() // SUT parameter name
         {
             MethodId = fuzzy.Int32(),
@@ -203,6 +204,7 @@ public abstract class BasicDataContractHeaderSerializerTest
             MethodName = fuzzy.String(),
             InvocationId = fuzzy.String(),
         };
+
         readonly string headerName = fuzzy.String();
         readonly byte[] headerValue = fuzzy.Array(fuzzy.Byte);
 
