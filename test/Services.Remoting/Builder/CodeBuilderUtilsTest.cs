@@ -21,9 +21,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class AddDataMemberField : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder dcTypeBuilder;
-
         // Method parameters
+        readonly TypeBuilder dcTypeBuilder;
         readonly Type fieldType = typeof(int);
         readonly string fieldName = NewName();
 
@@ -229,9 +228,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class CreateExplitInterfaceMethodBuilder : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder typeBuilder;
-
         // Method parameters
+        readonly TypeBuilder typeBuilder;
         readonly MethodInfo interfaceMethod = typeof(IDummy).GetMethod(nameof(IDummy.Compute));
 
         public CreateExplitInterfaceMethodBuilder() =>
@@ -288,9 +286,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class CreateFieldBuilder : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder typeBuilder;
-
         // Method parameters
+        readonly TypeBuilder typeBuilder;
         readonly Type fieldType = typeof(int);
         readonly string fieldName = NewName();
 
@@ -326,9 +323,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class CreateProtectedMethodBuilder : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder typeBuilder;
-
         // Method parameters
+        readonly TypeBuilder typeBuilder;
         readonly string methodName = NewName();
         readonly Type returnType = typeof(int);
         readonly Type[] parameterTypes = [typeof(string)];
@@ -352,9 +348,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class CreatePublicMethodBuilder_TypeBuilder_String : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder typeBuilder;
-
         // Method parameters
+        readonly TypeBuilder typeBuilder;
         readonly string methodName = NewName();
 
         public CreatePublicMethodBuilder_TypeBuilder_String() =>
@@ -375,9 +370,8 @@ public abstract class CodeBuilderUtilsTest
 
     public sealed class CreatePublicMethodBuilder_TypeBuilder_String_Type_TypeArray : CodeBuilderUtilsTest
     {
-        readonly TypeBuilder typeBuilder;
-
         // Method parameters
+        readonly TypeBuilder typeBuilder;
         readonly string methodName = NewName();
         readonly Type returnType = typeof(int);
         readonly Type[] parameterTypes = [typeof(string), typeof(double)];
