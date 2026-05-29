@@ -16,8 +16,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2;
 
 public abstract class ActorRemotingDataContractSerializationProviderTest
 {
-    readonly IBufferPoolManager bodyBufferPoolManager = Mock.Of<IBufferPoolManager>();
     readonly ActorRemotingDataContractSerializationProvider sut;
+    readonly IBufferPoolManager bodyBufferPoolManager = Mock.Of<IBufferPoolManager>();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
@@ -113,16 +113,16 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     sealed class Payload
     {
         [DataMember]
-        public string Value { get; set; }
+        internal string Value { get; set; }
 
         [DataMember]
-        public object Known { get; set; }
+        internal object Known { get; set; }
     }
 
     [DataContract]
     sealed class KnownPayload
     {
         [DataMember]
-        public string Name { get; set; }
+        internal string Name { get; set; }
     }
 }
