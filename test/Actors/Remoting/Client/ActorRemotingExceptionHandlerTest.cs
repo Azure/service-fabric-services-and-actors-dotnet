@@ -24,6 +24,8 @@ public abstract class ActorRemotingExceptionHandlerTest
         readonly OperationRetrySettings retrySettings;
 
         readonly TimeSpan retryDelay = fuzzy.TimeSpan();
+        readonly TimeSpan nextRetryDelay = fuzzy.TimeSpan();
+        readonly int retryAttempt = fuzzy.Int32().Minimum(1);
         readonly int maxRetryCount = fuzzy.Int32().Minimum(1);
 
         public TryHandleException()
@@ -32,6 +34,7 @@ public abstract class ActorRemotingExceptionHandlerTest
 
             var retryPolicy = new Mock<IRetryPolicy>();
             _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && p.IsTransient))).Returns(retryDelay);
+            _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == retryAttempt && p.IsTransient))).Returns(nextRetryDelay);
             _ = retryPolicy.Setup(_ => _.TotalNumberOfRetries).Returns(maxRetryCount);
             retrySettings = new OperationRetrySettings(retryPolicy.Object);
         }
@@ -63,6 +66,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.Equal(typeof(ActorConcurrencyLockTimeoutException).FullName, retry.ExceptionId);
             Assert.Equal(maxRetryCount, retry.MaxRetryCount);
             Assert.Equal(retryDelay, retry.RetryDelay);
+            Assert.Equal(nextRetryDelay, retry.GetRetryDelay(retryAttempt));
         }
 
         [Fact]
@@ -92,6 +96,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             Assert.Equal(typeof(DuplicateMessageException).FullName, retry.ExceptionId);
             Assert.Equal(int.MaxValue, retry.MaxRetryCount);
             Assert.Equal(retryDelay, retry.RetryDelay);
+            Assert.Equal(nextRetryDelay, retry.GetRetryDelay(retryAttempt));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. TryHandleException doesn't validate exceptionInformation.
