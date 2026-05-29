@@ -311,7 +311,6 @@ public abstract class CodeBuilderUtilsTest
     public sealed class CreateModuleBuilder : CodeBuilderUtilsTest
     {
         // Method parameters
-        readonly AssemblyBuilder assemblyBuilder = CodeBuilderUtils.CreateAssemblyBuilder(NewName());
         readonly string moduleName = NewName();
 
         [Theory]
@@ -319,6 +318,7 @@ public abstract class CodeBuilderUtilsTest
         [InlineData(false)]
         public void ReturnsModuleBuilderInGivenAssemblyBuilder(bool saveOnDisk)
         {
+            AssemblyBuilder assemblyBuilder = CodeBuilderUtils.CreateAssemblyBuilder(NewName(), saveOnDisk);
             ModuleBuilder result = CodeBuilderUtils.CreateModuleBuilder(assemblyBuilder, moduleName, saveOnDisk);
             Assert.Same(assemblyBuilder, result.Assembly);
         }
