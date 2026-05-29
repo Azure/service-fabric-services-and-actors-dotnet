@@ -30,26 +30,6 @@ public abstract class ExceptionDeserializerTest
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
         [Fact]
-        public void ReturnsOriginalServiceExceptionWhenNoConvertorHandlesIt()
-        {
-            // Arrange
-            var serialized = new RemoteException2
-            {
-                Type = fuzzy.String(),
-                Message = fuzzy.String(),
-            };
-
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
-
-            // Assert
-            Exception inner = ((AggregateException)result).InnerException;
-            var svcEx = (ServiceException)inner;
-            Assert.Equal(serialized.Message, svcEx.Message);
-            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
-        }
-
-        [Fact]
         public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsEmpty()
         {
             // Arrange
@@ -156,6 +136,26 @@ public abstract class ExceptionDeserializerTest
             Exception ignored;
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Exactly(2));
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Once);
+        }
+
+        [Fact]
+        public void ReturnsOriginalServiceExceptionWhenNoConvertorHandlesIt()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+            };
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Exception inner = ((AggregateException)result).InnerException;
+            var svcEx = (ServiceException)inner;
+            Assert.Equal(serialized.Message, svcEx.Message);
+            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
         }
 
         [Fact]
