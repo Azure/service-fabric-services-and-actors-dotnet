@@ -28,7 +28,6 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
 
     public sealed class CreateRemotingRequestMessageBodyDataContractSerializer : ActorRemotingDataContractSerializationProviderTest
     {
-        // Method parameters
         readonly Type remotingRequestType = typeof(Payload);
         readonly IEnumerable<Type> knownTypes = [typeof(KnownPayload)];
 
@@ -61,7 +60,6 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
 
     public sealed class CreateRemotingResponseMessageBodyDataContractSerializer : ActorRemotingDataContractSerializationProviderTest
     {
-        // Method parameters
         readonly Type remotingResponseType = typeof(Payload);
         readonly IEnumerable<Type> knownTypes = [typeof(KnownPayload)];
 
