@@ -115,28 +115,28 @@ public abstract class CodeBuilderNamesTest
     public sealed class InterfaceId : CodeBuilderNamesTest
     {
         [Fact]
-        public void ReturnsConstantParameterName() =>
+        public void ReturnsConstantName() =>
             Assert.Equal("interfaceId", sut.InterfaceId);
     }
 
     public sealed class MethodId : CodeBuilderNamesTest
     {
         [Fact]
-        public void ReturnsConstantParameterName() =>
+        public void ReturnsConstantName() =>
             Assert.Equal("methodId", sut.MethodId);
     }
 
     public sealed class RequestBody : CodeBuilderNamesTest
     {
         [Fact]
-        public void ReturnsConstantParameterName() =>
+        public void ReturnsConstantName() =>
             Assert.Equal("requestBody", sut.RequestBody);
     }
 
     public sealed class RetVal : CodeBuilderNamesTest
     {
         [Fact]
-        public void ReturnsConstantVariableName() =>
+        public void ReturnsConstantName() =>
             Assert.Equal("retVal", sut.RetVal);
     }
 
