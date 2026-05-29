@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using Fuzzy;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
@@ -46,6 +47,21 @@ public abstract class BufferPoolManagerTest
                 _ = sut.ReturnBuffer(extra);
 
             Assert.False(sut.ReturnBuffer(buffer));
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. ReturnBuffer doesn't validate buffer; null causes NullReferenceException in bufferPool.Return.
+        public void ThrowsArgumentNullExceptionWhenBufferIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => sut.ReturnBuffer(null));
+            Assert.Equal(nameof(buffer), exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. ReturnBuffer doesn't validate buffer type; incompatible IPooledBuffer causes InvalidCastException.
+        public void ThrowsArgumentExceptionWhenBufferIsIncompatibleType()
+        {
+            var incompatible = Mock.Of<IPooledBuffer>();
+            var exception = Assert.Throws<ArgumentException>(() => sut.ReturnBuffer(incompatible));
+            Assert.Equal(nameof(buffer), exception.ParamName);
         }
     }
 
