@@ -24,6 +24,7 @@ public abstract class ActorRemotingExceptionHandlerTest
         readonly OperationRetrySettings retrySettings;
 
         readonly TimeSpan retryDelay = fuzzy.TimeSpan();
+        readonly int maxRetryCount = fuzzy.Int32().Minimum(1);
 
         public TryHandleException()
         {
@@ -31,6 +32,7 @@ public abstract class ActorRemotingExceptionHandlerTest
 
             var retryPolicy = new Mock<IRetryPolicy>();
             _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>())).Returns(retryDelay);
+            _ = retryPolicy.Setup(_ => _.TotalNumberOfRetries).Returns(maxRetryCount);
             retrySettings = new OperationRetrySettings(retryPolicy.Object);
         }
 
@@ -59,7 +61,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             var retry = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.True(retry.IsTransient);
             Assert.Equal(typeof(ActorConcurrencyLockTimeoutException).FullName, retry.ExceptionId);
-            Assert.Equal(retrySettings.DefaultMaxRetryCountForTransientErrors, retry.MaxRetryCount);
+            Assert.Equal(maxRetryCount, retry.MaxRetryCount);
             Assert.Equal(retryDelay, retry.RetryDelay);
         }
 
