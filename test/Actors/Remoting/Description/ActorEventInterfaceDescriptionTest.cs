@@ -19,11 +19,12 @@ public abstract class ActorEventInterfaceDescriptionTest
     // Constructor parameters
     readonly Type actorEventInterfaceType = typeof(IValidEvent);
 
-    readonly MethodInfo[] methods = typeof(IValidEvent).GetMethods();
+    readonly MethodInfo[] methods;
 
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create)
     {
         this.create = create;
+        methods = actorEventInterfaceType.GetMethods();
         sut = create(actorEventInterfaceType);
     }
 
