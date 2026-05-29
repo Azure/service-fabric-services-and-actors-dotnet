@@ -14,9 +14,15 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2;
 
 public abstract class BasicDataContractHeaderSerializerTest
 {
-    readonly IServiceRemotingMessageHeaderSerializer sut = new BasicDataContractHeaderSerializer();
+    readonly IServiceRemotingMessageHeaderSerializer sut;
+    readonly DataContractSerializer headerRequestSerializer = new(
+        typeof(IServiceRemotingRequestMessageHeader),
+        new DataContractSerializerSettings { KnownTypes = [typeof(ServiceRemotingRequestMessageHeader)] });
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    BasicDataContractHeaderSerializerTest() =>
+        sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
 
     public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
     {
