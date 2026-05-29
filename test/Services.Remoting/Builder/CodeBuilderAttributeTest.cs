@@ -28,25 +28,39 @@ public abstract class CodeBuilderAttributeTest
 
     public sealed class IsDebuggingEnabled : CodeBuilderAttributeTest
     {
+        Type type;
+
         [Fact]
         public void ReturnsFalseWhenTypeIsNull() =>
-            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(null));
+            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(type));
 
         [Fact]
-        public void ReturnsFalseWhenTypeHasNoAttribute() =>
-            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(typeof(WithoutAttribute)));
+        public void ReturnsFalseWhenTypeHasNoAttribute()
+        {
+            type = typeof(WithoutAttribute);
+            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(type));
+        }
 
         [Fact]
-        public void ReturnsFalseWhenAttributeOnTypeHasEnableDebuggingFalse() =>
-            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(typeof(WithDebuggingDisabled)));
+        public void ReturnsFalseWhenAttributeOnTypeHasEnableDebuggingFalse()
+        {
+            type = typeof(WithDebuggingDisabled);
+            Assert.False(CodeBuilderAttribute.IsDebuggingEnabled(type));
+        }
 
         [Fact]
-        public void ReturnsTrueWhenAttributeOnTypeHasEnableDebuggingTrue() =>
-            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(typeof(WithDebuggingEnabled)));
+        public void ReturnsTrueWhenAttributeOnTypeHasEnableDebuggingTrue()
+        {
+            type = typeof(WithDebuggingEnabled);
+            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
+        }
 
         [Fact]
-        public void ReturnsTrueWhenAttributeInheritedFromBaseTypeHasEnableDebuggingTrue() =>
-            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(typeof(DerivedFromWithDebuggingEnabled)));
+        public void ReturnsTrueWhenAttributeInheritedFromBaseTypeHasEnableDebuggingTrue()
+        {
+            type = typeof(DerivedFromWithDebuggingEnabled);
+            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
+        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Cannot substitute Assembly.GetEntryAssembly().
         public void ReturnsTrueWhenEntryAssemblyHasAttributeWithEnableDebuggingTrue() =>
@@ -62,10 +76,11 @@ public abstract class CodeBuilderAttributeTest
             _ = assembly
                 .Setup(_ => _.GetCustomAttributes(typeof(CodeBuilderAttribute), true))
                 .Returns(attributes);
-            var type = new Mock<Type>();
-            _ = type.Setup(_ => _.Assembly).Returns(assembly.Object);
+            var typeMock = new Mock<Type>();
+            _ = typeMock.Setup(_ => _.Assembly).Returns(assembly.Object);
+            type = typeMock.Object;
 
-            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type.Object));
+            Assert.True(CodeBuilderAttribute.IsDebuggingEnabled(type));
         }
 
         sealed class WithoutAttribute
