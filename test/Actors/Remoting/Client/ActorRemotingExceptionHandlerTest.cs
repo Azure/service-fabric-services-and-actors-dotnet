@@ -31,7 +31,7 @@ public abstract class ActorRemotingExceptionHandlerTest
             ActorLogicalCallContext.Clear();
 
             var retryPolicy = new Mock<IRetryPolicy>();
-            _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>())).Returns(retryDelay);
+            _ = retryPolicy.Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && p.IsTransient))).Returns(retryDelay);
             _ = retryPolicy.Setup(_ => _.TotalNumberOfRetries).Returns(maxRetryCount);
             retrySettings = new OperationRetrySettings(retryPolicy.Object);
         }
