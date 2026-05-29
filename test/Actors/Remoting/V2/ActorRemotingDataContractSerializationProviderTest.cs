@@ -107,7 +107,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     }
 
     [DataContract]
-    public class Payload
+    sealed class Payload
     {
         [DataMember]
         public string Value { get; set; }
@@ -117,7 +117,7 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     }
 
     [DataContract]
-    public class KnownPayload
+    sealed class KnownPayload
     {
         [DataMember]
         public string Name { get; set; }
