@@ -43,7 +43,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
             IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
-            var actual = (ServiceRemotingRequestMessageHeader)sut.DeserializeRequestHeaders(Incoming(serialized));
+            var actual = (ServiceRemotingRequestMessageHeader)DeserializeRequest(serialized);
             Assert.Equal(header.MethodId, actual.MethodId);
             Assert.Equal(header.InterfaceId, actual.InterfaceId);
             Assert.Equal(header.RequestId, actual.RequestId);
@@ -65,7 +65,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
             IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
-            var actual = (CustomHeader)sut.DeserializeRequestHeaders(Incoming(serialized));
+            var actual = (CustomHeader)Deserialize(serialized, typeof(IServiceRemotingRequestMessageHeader), typeof(CustomHeader));
             Assert.Equal(header.MethodId, actual.MethodId);
             Assert.Equal(header.Custom, actual.Custom);
         }
