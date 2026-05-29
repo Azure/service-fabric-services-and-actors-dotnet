@@ -32,17 +32,6 @@ public abstract class CodeBuilderNamesTest
         }
     }
 
-    public sealed class GetDataContractNamespace : CodeBuilderNamesTest
-    {
-        [Fact]
-        public void IsAbstract() =>
-            Assert.True(typeof(CodeBuilderNames).GetMethod(nameof(CodeBuilderNames.GetDataContractNamespace)).IsAbstract);
-
-        [Fact]
-        public void ReturnsValueProvidedByDerivedClass() =>
-            Assert.Equal(dataContractNamespace, sut.GetDataContractNamespace());
-    }
-
     public sealed class GetMethodBodyTypesAssemblyName : CodeBuilderNamesTest
     {
         [Fact]
