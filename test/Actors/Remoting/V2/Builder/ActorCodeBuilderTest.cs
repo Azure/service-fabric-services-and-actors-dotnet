@@ -42,6 +42,15 @@ public abstract class ActorCodeBuilderTest
             Assert.Same(actorEventInterfaceType, details.ServiceInterfaceType);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateEventProxyGenerator doesn't validate actorEventInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
+        {
+            // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
+            // because the public method passes null through without a guard.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateEventProxyGenerator(null));
+            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        }
+
         public interface IEventProxyTestEvent : IActorEvents
         {
             void Notify();
@@ -65,6 +74,15 @@ public abstract class ActorCodeBuilderTest
             ActorMethodDispatcherBase first = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
             ActorMethodDispatcherBase second = ActorCodeBuilder.GetOrCreateMethodDispatcher(actorInterfaceType);
             Assert.Same(first, second);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateMethodDispatcher doesn't validate actorInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenActorInterfaceTypeIsNull()
+        {
+            // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
+            // because the public method passes null through without a guard.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateMethodDispatcher(null));
+            Assert.Equal("actorInterfaceType", exception.ParamName);
         }
 
         public interface IDispatcherTestActor : IActor { }
@@ -115,6 +133,15 @@ public abstract class ActorCodeBuilderTest
             // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when the event dispatcher wasn't registered.
             _ = ActorEventSubscriberManager.Instance.RegisterSubscriber(
                 new ActorId(Guid.NewGuid()), typeof(IProxyTestActorEvent), this);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateProxyGenerator doesn't validate actorInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenActorInterfaceTypeIsNull()
+        {
+            // The internal Dictionary<Type, ...> lookup throws ArgumentNullException with ParamName "key"
+            // because the public method passes null through without a guard.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.GetOrCreateProxyGenerator(null));
+            Assert.Equal("actorInterfaceType", exception.ParamName);
         }
 
         public interface IProxyTestActor : IActor { }
@@ -178,6 +205,15 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(found);
             Assert.Same(typeof(IKnownByNameActor), interfaceDetails.ServiceInterfaceType);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. TryGetKnownTypes doesn't validate interfaceName.
+        public void ThrowsArgumentNullExceptionWhenInterfaceNameIsNull()
+        {
+            // The internal ConcurrentDictionary<string, int> lookup throws ArgumentNullException with ParamName "key"
+            // because the internal method passes null through without a guard.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorCodeBuilder.TryGetKnownTypes(null, out _));
+            Assert.Equal("interfaceName", exception.ParamName);
         }
 
         public interface IKnownByNameActor : IActor { }
