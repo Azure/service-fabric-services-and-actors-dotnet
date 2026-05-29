@@ -78,6 +78,13 @@ namespace Microsoft.ServiceFabric
             return mock.Object;
         }
 
+        public static Type Type(this IFuzz fuzzy, Type other)
+        {
+            Type result;
+            do { result = fuzzy.Type(); } while (result == other);
+            return result;
+        }
+
         public static double Double(this IFuzz fuzzy, int minValue, int maxValue)
         {
             var integer = fuzzy.Int64().Minimum(minValue).Maximum(maxValue - 1);
