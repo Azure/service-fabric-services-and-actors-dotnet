@@ -51,16 +51,13 @@ public abstract class FabricTransportActorRemotingProviderAttributeTest
 
     public sealed class CreateServiceRemotingListeners : FabricTransportActorRemotingProviderAttributeTest
     {
-        readonly Dictionary<string, Func<ActorService, IServiceRemotingListener>> result;
-
-        public CreateServiceRemotingListeners() =>
-            result = sut.CreateServiceRemotingListeners();
-
         [Fact]
         public void ReturnsDictionaryWithDefaultV2ListenerWhenRemotingListenerVersionIsV2()
         {
             // sut.RemotingListenerVersion is V2 by default
-            string key = Assert.Single(result.Keys);
+            Dictionary<string, Func<ActorService, IServiceRemotingListener>> actual = sut.CreateServiceRemotingListeners();
+
+            string key = Assert.Single(actual.Keys);
             Assert.Equal(ServiceRemotingProviderAttribute.DefaultV2listenerName, key);
         }
 
