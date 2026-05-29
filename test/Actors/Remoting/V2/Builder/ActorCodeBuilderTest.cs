@@ -45,6 +45,7 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(actorEventInterfaceType.FullName, out InterfaceDetails details));
             Assert.Same(actorEventInterfaceType, details.ServiceInterfaceType);
+            Assert.Contains(nameof(IEventProxyTestEvent.Notify), details.MethodNames.Keys);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateEventProxyGenerator doesn't validate actorEventInterfaceType.
