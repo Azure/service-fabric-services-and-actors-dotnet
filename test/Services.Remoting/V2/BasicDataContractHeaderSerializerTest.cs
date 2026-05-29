@@ -41,8 +41,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
             IMessageHeader serialized = sut.SerializeRequestHeader(header);
 
-            IServiceRemotingRequestMessageHeader actual = sut.DeserializeRequestHeaders(Incoming(serialized));
-            _ = Assert.IsType<ServiceRemotingRequestMessageHeader>(actual);
+            var actual = (ServiceRemotingRequestMessageHeader)sut.DeserializeRequestHeaders(Incoming(serialized));
             Assert.Equal(header.MethodId, actual.MethodId);
             Assert.Equal(header.InterfaceId, actual.InterfaceId);
             Assert.Equal(header.RequestId, actual.RequestId);
