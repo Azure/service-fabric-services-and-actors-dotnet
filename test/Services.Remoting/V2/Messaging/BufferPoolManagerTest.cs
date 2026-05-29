@@ -57,5 +57,18 @@ public abstract class BufferPoolManagerTest
             IPooledBuffer result = sut.TakeBuffer();
             Assert.Equal(segmentSize, result.Value.Count);
         }
+
+        [Fact]
+        public void ReturnsBufferReturnedToPool()
+        {
+            IPooledBuffer expected = sut.TakeBuffer();
+            expected.ContentLength = fuzzy.Int32().Between(1, expected.Value.Count);
+            Assert.True(sut.ReturnBuffer(expected));
+
+            IPooledBuffer actual = sut.TakeBuffer();
+
+            Assert.Same(expected, actual);
+            Assert.Equal(0, actual.ContentLength);
+        }
     }
 }
