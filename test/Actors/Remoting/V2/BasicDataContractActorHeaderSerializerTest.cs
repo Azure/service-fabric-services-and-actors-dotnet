@@ -46,7 +46,7 @@ public abstract class BasicDataContractActorHeaderSerializerTest
             using IMessageHeader incoming = new IncomingMessageHeader(new MemoryStream(buffer.Array, buffer.Offset, buffer.Count));
             IServiceRemotingRequestMessageHeader deserialized = sut.DeserializeRequestHeaders(incoming);
 
-            ActorRemotingMessageHeaders actual = (ActorRemotingMessageHeaders)deserialized;
+            ActorRemotingMessageHeaders actual = Assert.IsType<ActorRemotingMessageHeaders>(deserialized);
             Assert.Equal(expected.ActorId, actual.ActorId);
             Assert.Equal(expected.CallContext, actual.CallContext);
             Assert.Equal(expected.InterfaceId, actual.InterfaceId);
