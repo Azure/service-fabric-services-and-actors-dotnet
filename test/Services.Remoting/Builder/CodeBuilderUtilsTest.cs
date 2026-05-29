@@ -30,13 +30,20 @@ public abstract class CodeBuilderUtilsTest
             dcTypeBuilder = CodeBuilderUtils.CreateDataContractTypeBuilder(module, NewName(), NewName());
 
         [Fact]
-        public void AddsPublicFieldWithGivenNameAndTypeMarkedWithNonRequiredDataMemberAttribute()
+        public void AddsPublicFieldWithGivenNameAndType()
         {
             CodeBuilderUtils.AddDataMemberField(dcTypeBuilder, fieldType, fieldName);
             FieldInfo field = dcTypeBuilder.CreateType().GetField(fieldName);
             Assert.NotNull(field);
             Assert.True(field.IsPublic);
             Assert.Same(fieldType, field.FieldType);
+        }
+
+        [Fact]
+        public void MarksFieldWithNonRequiredDataMemberAttribute()
+        {
+            CodeBuilderUtils.AddDataMemberField(dcTypeBuilder, fieldType, fieldName);
+            FieldInfo field = dcTypeBuilder.CreateType().GetField(fieldName);
             var attribute = field.GetCustomAttribute<DataMemberAttribute>();
             Assert.NotNull(attribute);
             Assert.False(attribute.IsRequired);
