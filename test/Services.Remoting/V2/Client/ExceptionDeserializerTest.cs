@@ -200,6 +200,33 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public void TriesNextConvertorWhenPreviousReturnsFalse()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = typeof(UnknownException).FullName,
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
+            var declining = new Mock<IExceptionConvertor>();
+            Exception unused;
+            _ = declining.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused)).Returns(false);
+            var succeeding = new Mock<IExceptionConvertor>();
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([declining.Object, succeeding.Object]);
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(converted, ((AggregateException)result).InnerException);
+            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+        }
+
+        [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
             // Arrange
