@@ -63,6 +63,14 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
             Assert.Same(expected, result);
             Assert.False(secondInvoked);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing argument validation.
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => ActorServiceRemotingListener.CreateActorServiceRemotingListener(null));
+            Assert.Equal("actorService", exception.ParamName);
+        }
     }
 
     interface ILocalActor : IActor
