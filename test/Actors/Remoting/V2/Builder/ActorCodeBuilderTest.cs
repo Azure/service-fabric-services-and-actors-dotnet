@@ -4,8 +4,10 @@
 // ------------------------------------------------------------
 
 using System;
+using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
+using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
 using Xunit;
@@ -14,6 +16,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 
 public abstract class ActorCodeBuilderTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     public sealed class GetOrCreateEventProxyGenerator : ActorCodeBuilderTest
     {
         readonly Type actorEventInterfaceType = typeof(IEventProxyTestEvent);
@@ -132,7 +136,7 @@ public abstract class ActorCodeBuilderTest
 
             // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when the event dispatcher wasn't registered.
             _ = ActorEventSubscriberManager.Instance.RegisterSubscriber(
-                new ActorId(Guid.NewGuid()), typeof(IProxyTestActorEvent), this);
+                fuzzy.ActorId(), typeof(IProxyTestActorEvent), this);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateProxyGenerator doesn't validate actorInterfaceType.
