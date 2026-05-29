@@ -10,15 +10,12 @@ public abstract class CodeBuilderAttributeTest
 {
     readonly CodeBuilderAttribute sut = new();
 
-    public sealed class Constructor : CodeBuilderAttributeTest
-    {
-        [Fact]
-        public void InitializesEnableDebuggingToFalse() =>
-            Assert.False(sut.EnableDebugging);
-    }
-
     public sealed class EnableDebugging : CodeBuilderAttributeTest
     {
+        [Fact]
+        public void ReturnsFalseByDefault() =>
+            Assert.False(sut.EnableDebugging);
+
         [Theory, InlineData(true), InlineData(false)]
         public void IsSetToGivenValue(bool value)
         {
