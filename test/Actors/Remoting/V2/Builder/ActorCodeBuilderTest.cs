@@ -121,6 +121,15 @@ public abstract class ActorCodeBuilderTest
         }
 
         [Fact]
+        public void RegistersDerivedActorInterfaceAsKnownType()
+        {
+            _ = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
+
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(IDerivedProxyTestActor).FullName, out InterfaceDetails details));
+            Assert.Same(typeof(IDerivedProxyTestActor), details.ServiceInterfaceType);
+        }
+
+        [Fact]
         public void RegistersBaseActorInterfaceAsKnownTypeForDerivedActorInterface()
         {
             _ = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
