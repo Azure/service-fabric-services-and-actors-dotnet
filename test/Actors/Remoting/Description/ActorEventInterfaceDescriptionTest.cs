@@ -20,12 +20,10 @@ public abstract class ActorEventInterfaceDescriptionTest
     readonly Type actorEventInterfaceType = typeof(IValidEvent);
 
     readonly Func<Type, ActorEventInterfaceDescription> create;
-    readonly MethodInfo[] methods;
 
     ActorEventInterfaceDescriptionTest(Func<Type, ActorEventInterfaceDescription> create)
     {
         this.create = create;
-        methods = actorEventInterfaceType.GetMethods();
         sut = create(actorEventInterfaceType);
     }
 
@@ -47,7 +45,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            AssertSameMethodSet(methods, sut.Methods);
+            AssertSameMethodSet(actorEventInterfaceType.GetMethods(), sut.Methods);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithoutCRC() =>
@@ -121,7 +119,7 @@ public abstract class ActorEventInterfaceDescriptionTest
 
         [Fact]
         public void ReturnsDescriptionWithMethodDescriptionForEachInterfaceMethod() =>
-            AssertSameMethodSet(methods, sut.Methods);
+            AssertSameMethodSet(actorEventInterfaceType.GetMethods(), sut.Methods);
 
         [Fact]
         public void ReturnsDescriptionWithMethodIdComputedWithCRC() =>
