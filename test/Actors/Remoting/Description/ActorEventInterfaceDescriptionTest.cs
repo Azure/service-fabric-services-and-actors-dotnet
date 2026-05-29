@@ -134,7 +134,7 @@ public abstract class ActorEventInterfaceDescriptionTest
             // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
             // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
             var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.Create(null));
-            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
     }
 
@@ -205,14 +205,14 @@ public abstract class ActorEventInterfaceDescriptionTest
             // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
             // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
             var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.CreateUsingCRCId(null));
-            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         }
     }
 
     static void AssertThrowsForInvalidInterface(Type invalidType, Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(invalidType.FullName, exception.Message);
         Assert.Contains(typeof(IActorEvents).ToString(), exception.Message);
     }
@@ -220,14 +220,14 @@ public abstract class ActorEventInterfaceDescriptionTest
     static void AssertThrowsForGenericInterface(Type genericType, Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(genericType.FullName, exception.Message);
     }
 
     static void AssertThrowsForNonVoidEventMethod(Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(INonVoidEvent.NotifyAsync), exception.Message);
         Assert.Contains(typeof(INonVoidEvent).FullName, exception.Message);
         Assert.Contains(typeof(Task).FullName, exception.Message);
@@ -237,7 +237,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     static void AssertThrowsForOverloadedEventMethod(Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(IOverloadedEvent.Notify), exception.Message);
         Assert.Contains(typeof(IOverloadedEvent).FullName, exception.Message);
     }
@@ -245,7 +245,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     static void AssertThrowsForGenericEventMethod(Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(IGenericMethodEvent.Notify), exception.Message);
         Assert.Contains(typeof(IGenericMethodEvent).FullName, exception.Message);
     }
@@ -253,7 +253,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     static void AssertThrowsForVarArgsEventMethod(Action act)
     {
         var exception = Assert.Throws<ArgumentException>(act);
-        Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
         Assert.Contains(nameof(IVarArgsEvent.Notify), exception.Message);
         Assert.Contains(typeof(IVarArgsEvent).FullName, exception.Message);
     }
