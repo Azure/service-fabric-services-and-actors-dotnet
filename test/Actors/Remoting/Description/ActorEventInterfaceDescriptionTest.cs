@@ -200,7 +200,7 @@ public abstract class ActorEventInterfaceDescriptionTest
     {
         var exception = Assert.Throws<ArgumentException>(act);
         Assert.Equal(nameof(actorEventInterfaceType), exception.ParamName);
-        Assert.Contains(nameof(IValidEvent.Notify), exception.Message);
+        Assert.Contains("Notify", exception.Message);
         Assert.Contains(invalidEventType.FullName, exception.Message);
     }
 
