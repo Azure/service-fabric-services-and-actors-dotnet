@@ -223,6 +223,7 @@ public abstract class ExceptionDeserializerTest
 
             // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
+            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
         }
     }
 
