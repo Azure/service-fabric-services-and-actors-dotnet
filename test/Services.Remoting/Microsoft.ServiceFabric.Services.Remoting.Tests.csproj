@@ -22,5 +22,6 @@
     <Compile Include="ServiceRemotingProviderAttributeTest.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Builder\CodeBuilderUtilsTest.cs" />
+    <Compile Include="DeprecationMessageTest.cs" />
   </ItemGroup>
 </Project>
