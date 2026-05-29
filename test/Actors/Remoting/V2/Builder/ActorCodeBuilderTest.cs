@@ -45,7 +45,13 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(actorEventInterfaceType.FullName, out InterfaceDetails details));
             Assert.Same(actorEventInterfaceType, details.ServiceInterfaceType);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(actorEventInterfaceType), details.Id); // CRC of the interface full name
             Assert.Contains(nameof(IEventProxyTestEvent.Notify), details.MethodNames.Keys);
+            // Notify() is parameterless and void, so MethodBodyTypesBuilder creates no request/response bodies.
+            Assert.Empty(details.RequestKnownTypes);
+            Assert.Empty(details.ResponseKnownTypes);
+            Assert.Empty(details.RequestWrappedKnownTypes);
+            Assert.Empty(details.ResponseWrappedKnownTypes);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateEventProxyGenerator doesn't validate actorEventInterfaceType.
