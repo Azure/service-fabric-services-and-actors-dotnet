@@ -72,7 +72,7 @@ public abstract class CodeBuilderAttributeTest
         {
         }
 
-        [CodeBuilder]
+        [CodeBuilder(EnableDebugging = false)]
         sealed class WithDebuggingDisabled
         {
         }
