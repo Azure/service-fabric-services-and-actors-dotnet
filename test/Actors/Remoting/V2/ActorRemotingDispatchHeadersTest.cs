@@ -19,7 +19,7 @@ public abstract class ActorRemotingDispatchHeadersTest
     public sealed class ActorId : ActorRemotingDispatchHeadersTest
     {
         [Fact]
-        public void GetReturnsValueAssigned()
+        public void IsSetToGivenValue()
         {
             Actors.ActorId value = fuzzy.ActorId();
             sut.ActorId = value;
@@ -30,7 +30,7 @@ public abstract class ActorRemotingDispatchHeadersTest
     public sealed class ActorInterfaceName : ActorRemotingDispatchHeadersTest
     {
         [Fact]
-        public void GetReturnsValueAssigned()
+        public void IsSetToGivenValue()
         {
             string value = fuzzy.String();
             sut.ActorInterfaceName = value;
@@ -41,7 +41,7 @@ public abstract class ActorRemotingDispatchHeadersTest
     public sealed class CallContext : ActorRemotingDispatchHeadersTest
     {
         [Fact]
-        public void GetReturnsValueAssigned()
+        public void IsSetToGivenValue()
         {
             string value = fuzzy.String();
             sut.CallContext = value;
