@@ -15,7 +15,9 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2;
 public abstract class BasicDataContractHeaderSerializerTest
 {
     readonly IServiceRemotingMessageHeaderSerializer sut;
-    readonly DataContractSerializer headerRequestSerializer = new(
+
+    // Constructor parameters
+    readonly DataContractSerializer headerRequestSerializer = new( // SUT parameter name
         typeof(IServiceRemotingRequestMessageHeader),
         new DataContractSerializerSettings { KnownTypes = [typeof(ServiceRemotingRequestMessageHeader)] });
 
@@ -170,7 +172,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class SerializeRequestHeader : BasicDataContractHeaderSerializerTest
     {
-        readonly IServiceRemotingRequestMessageHeader serviceRemotingRequestMessageHeader = new ServiceRemotingRequestMessageHeader
+        readonly IServiceRemotingRequestMessageHeader serviceRemotingRequestMessageHeader = new ServiceRemotingRequestMessageHeader // SUT parameter name
         {
             MethodId = fuzzy.Int32(),
             InterfaceId = fuzzy.Int32(),
@@ -200,7 +202,7 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class SerializeResponseHeader : BasicDataContractHeaderSerializerTest
     {
-        readonly ServiceRemotingResponseMessageHeader serviceRemotingResponseMessageHeader = new();
+        readonly ServiceRemotingResponseMessageHeader serviceRemotingResponseMessageHeader = new(); // SUT parameter name
 
         [Fact]
         public void ReturnsMessageHeaderContainingSerializedBytesWhenHeadersAreNotEmpty()
