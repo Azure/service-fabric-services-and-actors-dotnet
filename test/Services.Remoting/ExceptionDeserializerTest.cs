@@ -30,7 +30,7 @@ public abstract class ExceptionDeserializerTest
     ];
 
     // Test fixture
-    readonly V2.Runtime.ExceptionSerializer exceptionSerializer = V2.Runtime.ExceptionSerializer
+    static readonly V2.Runtime.ExceptionSerializer exceptionSerializer = V2.Runtime.ExceptionSerializer
         .CreateDefault([], Mock.Of<V2.Runtime.IExceptionSerializerSettings>());
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
