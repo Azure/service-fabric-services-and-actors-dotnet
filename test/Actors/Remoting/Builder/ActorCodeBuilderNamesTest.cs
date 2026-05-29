@@ -13,6 +13,7 @@ public abstract class ActorCodeBuilderNamesTest
 {
     readonly ActorCodeBuilderNames sut;
 
+    // Constructor parameters
     readonly string prefix = fuzzy.String();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
