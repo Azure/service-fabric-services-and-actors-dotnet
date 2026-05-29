@@ -72,6 +72,7 @@ public abstract class BufferPoolManagerTest
         {
             IPooledBuffer result = sut.TakeBuffer();
             Assert.Equal(segmentSize, result.Value.Count);
+            Assert.Equal(0, result.ContentLength);
         }
 
         [Fact]
