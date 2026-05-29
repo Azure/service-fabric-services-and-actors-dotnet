@@ -65,14 +65,14 @@ public abstract class ActorServiceRemotingListenerTest : IDisposable
 
     interface ILocalActor : IActor
     {
-        Task LocalMethodAsync();
+        Task LocalMethod();
     }
 
     sealed class LocalActor : Actor, ILocalActor
     {
-        public LocalActor(ActorService actorService, ActorId actorId) : base(actorService, actorId) { }
+        LocalActor(ActorService actorService, ActorId actorId) : base(actorService, actorId) { }
 
-        Task ILocalActor.LocalMethodAsync() => Task.CompletedTask;
+        Task ILocalActor.LocalMethod() => Task.CompletedTask;
     }
 }
 #endif
