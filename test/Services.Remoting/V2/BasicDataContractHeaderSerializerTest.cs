@@ -222,15 +222,13 @@ public abstract class BasicDataContractHeaderSerializerTest
             InvocationId = fuzzy.String(),
         };
 
-        readonly string headerName = fuzzy.String();
-        readonly byte[] headerValue = fuzzy.Array(fuzzy.Byte);
-
-        public SerializeRequestHeader() =>
-            serviceRemotingRequestMessageHeader.AddHeader(headerName, headerValue);
-
         [Fact]
         public void ReturnsMessageHeaderContainingSerializedBytes()
         {
+            string name = fuzzy.String();
+            byte[] value = fuzzy.Array(fuzzy.Byte);
+            serviceRemotingRequestMessageHeader.AddHeader(name, value);
+
             IMessageHeader result = sut.SerializeRequestHeader(serviceRemotingRequestMessageHeader);
 
             Assert.NotNull(result);
@@ -240,8 +238,8 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Equal(serviceRemotingRequestMessageHeader.RequestId, actual.RequestId);
             Assert.Equal(serviceRemotingRequestMessageHeader.MethodName, actual.MethodName);
             Assert.Equal(serviceRemotingRequestMessageHeader.InvocationId, actual.InvocationId);
-            Assert.True(actual.TryGetHeaderValue(headerName, out byte[] value));
-            Assert.Equal(headerValue, value);
+            Assert.True(actual.TryGetHeaderValue(name, out byte[] actualValue));
+            Assert.Equal(value, actualValue);
         }
 
         [Fact]
