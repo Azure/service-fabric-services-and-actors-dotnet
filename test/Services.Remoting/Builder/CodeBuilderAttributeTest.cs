@@ -19,11 +19,11 @@ public abstract class CodeBuilderAttributeTest
 
     public sealed class EnableDebugging : CodeBuilderAttributeTest
     {
-        [Fact]
-        public void IsSetToGivenValue()
+        [Theory, InlineData(true), InlineData(false)]
+        public void IsSetToGivenValue(bool value)
         {
-            sut.EnableDebugging = true;
-            Assert.True(sut.EnableDebugging);
+            sut.EnableDebugging = value;
+            Assert.Equal(value, sut.EnableDebugging);
         }
     }
 
