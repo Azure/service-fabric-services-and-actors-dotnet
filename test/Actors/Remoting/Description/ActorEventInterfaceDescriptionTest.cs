@@ -94,6 +94,15 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.Create(typeof(IGenericEvent<int>)));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Create doesn't validate actorEventInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
+        {
+            // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
+            // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.Create(null));
+            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        }
     }
 
     public sealed class CreateUsingCRCId : ActorEventInterfaceDescriptionTest
@@ -143,6 +152,15 @@ public abstract class ActorEventInterfaceDescriptionTest
         [Fact]
         public void ThrowsArgumentExceptionWhenTypeIsGeneric() =>
             AssertThrowsForGenericInterface(typeof(IGenericEvent<int>), () => ActorEventInterfaceDescription.CreateUsingCRCId(typeof(IGenericEvent<int>)));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. CreateUsingCRCId doesn't validate actorEventInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenActorEventInterfaceTypeIsNull()
+        {
+            // EnsureActorEventInterface dereferences actorEventInterfaceType.GetInterfaces() without a null
+            // guard, surfacing the defect as a NullReferenceException instead of ArgumentNullException.
+            var exception = Assert.Throws<ArgumentNullException>(() => ActorEventInterfaceDescription.CreateUsingCRCId(null));
+            Assert.Equal("actorEventInterfaceType", exception.ParamName);
+        }
     }
 
     static void AssertThrowsForInvalidInterface(Type invalidType, Action act)
