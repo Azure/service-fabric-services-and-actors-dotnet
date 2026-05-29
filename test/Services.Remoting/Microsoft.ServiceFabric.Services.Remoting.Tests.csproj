@@ -21,5 +21,6 @@
     <Compile Remove="**\*.cs" />
     <Compile Include="ServiceRemotingProviderAttributeTest.cs" />
     <Compile Include="AssemblyInfo.cs" />
+    <Compile Include="Builder\CodeBuilderUtilsTest.cs" />
   </ItemGroup>
 </Project>
