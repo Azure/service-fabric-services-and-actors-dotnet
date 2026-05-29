@@ -32,6 +32,15 @@ public abstract class ActorCodeBuilderTest
             Assert.Same(first, second);
         }
 
+        [Fact]
+        public void RegistersKnownTypesForActorEventInterface()
+        {
+            _ = ActorCodeBuilder.GetOrCreateEventProxyGenerator(actorEventInterfaceType);
+
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(actorEventInterfaceType.FullName, out InterfaceDetails details));
+            Assert.Same(actorEventInterfaceType, details.ServiceInterfaceType);
+        }
+
         public interface IEventProxyTestEvent : IActorEvents
         {
             void Notify();
