@@ -55,11 +55,17 @@ public abstract class BasicDataContractHeaderSerializerTest
 
     public sealed class Constructor_DataContractSerializer : BasicDataContractHeaderSerializerTest
     {
-        new readonly IServiceRemotingMessageHeaderSerializer sut = new BasicDataContractHeaderSerializer(
-            new DataContractSerializer(
-                typeof(IServiceRemotingRequestMessageHeader),
-                new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] }));
+        new readonly IServiceRemotingMessageHeaderSerializer sut;
+
+        // Constructor parameters
+        new readonly DataContractSerializer headerRequestSerializer = new( // SUT parameter name
+            typeof(IServiceRemotingRequestMessageHeader),
+            new DataContractSerializerSettings { KnownTypes = [typeof(CustomHeader)] });
+
         readonly CustomHeader header = new() { MethodId = fuzzy.Int32(), Custom = fuzzy.String() };
+
+        public Constructor_DataContractSerializer() =>
+            sut = new BasicDataContractHeaderSerializer(headerRequestSerializer);
 
         [Fact]
         public void UsesGivenSerializerToSerializeRequestHeaders()
