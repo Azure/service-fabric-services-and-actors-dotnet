@@ -13,21 +13,20 @@ public abstract class CodeBuilderNamesTest
 
     // Constructor parameters
     readonly string namePrefix = fuzzy.String();
-    readonly string dataContractNamespace = fuzzy.String();
 
     readonly Type interfaceType = typeof(IDummy);
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     CodeBuilderNamesTest() =>
-        sut = new TestCodeBuilderNames(namePrefix, dataContractNamespace);
+        sut = new TestCodeBuilderNames(namePrefix);
 
     public sealed class Constructor : CodeBuilderNamesTest
     {
         [Fact]
         public void DefaultsNamePrefixToGen()
         {
-            var defaultSut = new TestCodeBuilderNames(dataContractNamespace);
+            var defaultSut = new TestCodeBuilderNames();
             Assert.Equal($"{interfaceType.Name}genProxy", defaultSut.GetProxyClassName(interfaceType));
         }
     }
@@ -145,15 +144,10 @@ public abstract class CodeBuilderNamesTest
 
     sealed class TestCodeBuilderNames : CodeBuilderNames
     {
-        readonly string dataContractNamespace;
+        internal TestCodeBuilderNames() { }
 
-        internal TestCodeBuilderNames(string dataContractNamespace) =>
-            this.dataContractNamespace = dataContractNamespace;
+        internal TestCodeBuilderNames(string namePrefix) : base(namePrefix) { }
 
-        internal TestCodeBuilderNames(string namePrefix, string dataContractNamespace)
-            : base(namePrefix) =>
-            this.dataContractNamespace = dataContractNamespace;
-
-        public override string GetDataContractNamespace() => dataContractNamespace;
+        public override string GetDataContractNamespace() => null;
     }
 }
