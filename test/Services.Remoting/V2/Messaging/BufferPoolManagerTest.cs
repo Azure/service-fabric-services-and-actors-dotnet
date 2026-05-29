@@ -1,54 +1,61 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
+using System;
 using System.Collections.Generic;
+using Fuzzy;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
 
-public class BufferPoolManagerTest
+public abstract class BufferPoolManagerTest
 {
-    [Fact]
-    public void TestReleaseBufferFromManager()
-    {
-        var bufferManager = new BufferPoolManager(100, 5);
-        var pooledBuffers = new List<IPooledBuffer>();
+    readonly IBufferPoolManager sut;
 
-        // Use Max Buffer
-        for (int i = 0; i < 5; i++)
+    // Constructor parameters
+    readonly int segmentSize = fuzzy.Int32().Between(1, 4096);
+    readonly int bufferLimit = fuzzy.Int32().Between(1, 8);
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    BufferPoolManagerTest() =>
+        sut = new BufferPoolManager(segmentSize, bufferLimit);
+
+    public sealed class ReturnBuffer : BufferPoolManagerTest
+    {
+        // Method parameters
+        readonly IPooledBuffer buffer;
+
+        readonly List<IPooledBuffer> extras = [];
+
+        public ReturnBuffer()
         {
-            IPooledBuffer buffer = bufferManager.TakeBuffer();
-            Assert.True(buffer != null);
-            pooledBuffers.Add(buffer);
+            buffer = sut.TakeBuffer();
+            for (int i = 0; i < bufferLimit; i++)
+                extras.Add(sut.TakeBuffer());
         }
 
-        IPooledBuffer buffer1 = bufferManager.TakeBuffer();
+        [Fact]
+        public void ReturnsTrueWhenBufferLimitIsNotReached() =>
+            Assert.True(sut.ReturnBuffer(buffer));
 
-        // ReleaseBuffer
-        foreach (IPooledBuffer pooledBuff in pooledBuffers)
+        [Fact]
+        public void ReturnsFalseWhenBufferLimitIsReached()
         {
-            Assert.True(pooledBuff.Release());
+            foreach (IPooledBuffer extra in extras)
+                Assert.True(sut.ReturnBuffer(extra));
+
+            Assert.False(sut.ReturnBuffer(buffer));
         }
-
-        Assert.False(buffer1.Release());
     }
 
-    [Fact]
-    public void TestOutLimitBufferPoolSize()
+    public sealed class TakeBuffer : BufferPoolManagerTest
     {
-        var bufferManager = new BufferPoolManager(100, 1);
-        var buffer = bufferManager.TakeBuffer();
-        var buffer1 = bufferManager.TakeBuffer();
-        Assert.True(buffer.Release());
-        Assert.False(buffer1.Release(), "Limit is reached , so it return false");
-    }
-
-    [Fact]
-    public void TestBufferSegmentSize()
-    {
-        var bufferManager = new BufferPoolManager(100, 1);
-        var buffer = bufferManager.TakeBuffer();
-        Assert.True(buffer.Value.Count == 100);
-        _ = buffer.Release();
+        [Fact]
+        public void ReturnsBufferWithSegmentOfGivenSize()
+        {
+            IPooledBuffer result = sut.TakeBuffer();
+            Assert.Equal(segmentSize, result.Value.Count);
+        }
     }
 }
