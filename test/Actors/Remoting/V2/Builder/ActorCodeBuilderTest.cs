@@ -173,12 +173,10 @@ public abstract class ActorCodeBuilderTest
 
     public sealed class TryGetKnownTypes_Int32_InterfaceDetails : ActorCodeBuilderTest
     {
-        readonly int interfaceId = fuzzy.Int32();
-
         [Fact]
         public void ReturnsFalseWhenInterfaceIdIsNotRegistered()
         {
-            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceId, out InterfaceDetails interfaceDetails);
+            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.Int32(), out InterfaceDetails interfaceDetails);
 
             Assert.False(found);
             Assert.Null(interfaceDetails);
@@ -210,12 +208,10 @@ public abstract class ActorCodeBuilderTest
 
     public sealed class TryGetKnownTypes_String_InterfaceDetails : ActorCodeBuilderTest
     {
-        readonly string interfaceName = fuzzy.String();
-
         [Fact]
         public void ReturnsFalseWhenInterfaceNameIsNotRegistered()
         {
-            bool found = ActorCodeBuilder.TryGetKnownTypes(interfaceName, out InterfaceDetails interfaceDetails);
+            bool found = ActorCodeBuilder.TryGetKnownTypes(fuzzy.String(), out InterfaceDetails interfaceDetails);
             Assert.False(found);
             Assert.Null(interfaceDetails);
         }
