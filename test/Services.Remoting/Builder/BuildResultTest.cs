@@ -1,7 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
-using System.Runtime.CompilerServices;
+using Inspector;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
@@ -9,7 +9,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
 public abstract class BuildResultTest
 {
     readonly BuildResult sut;
-    readonly CodeBuilderContext buildContext = (CodeBuilderContext)RuntimeHelpers.GetUninitializedObject(typeof(CodeBuilderContext));
+    readonly CodeBuilderContext buildContext = Type<CodeBuilderContext>.Uninitialized();
 
     BuildResultTest() => sut = new TestBuildResult(buildContext);
 
