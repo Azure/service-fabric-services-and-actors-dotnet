@@ -274,6 +274,16 @@ public abstract class CodeBuilderUtilsTest
                 interfaceMethod.GetParameters().Select(p => p.ParameterType),
                 method.GetParameters().Select(p => p.ParameterType));
         }
+
+        [Fact]
+        public void RegistersMethodAsExplicitOverrideOfInterfaceMethod()
+        {
+            MethodBuilder result = CodeBuilderUtils.CreateExplitInterfaceMethodBuilder(typeBuilder, interfaceMethod);
+            MethodInfo method = Finalize(typeBuilder, result, interfaceMethod.ReturnType);
+            InterfaceMapping mapping = method.DeclaringType.GetInterfaceMap(typeof(IDummy));
+            int index = Array.IndexOf(mapping.InterfaceMethods, interfaceMethod);
+            Assert.Equal(method, mapping.TargetMethods[index]);
+        }
     }
 
     public sealed class CreateFieldBuilder : CodeBuilderUtilsTest
