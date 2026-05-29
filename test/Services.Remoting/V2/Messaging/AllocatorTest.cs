@@ -22,7 +22,7 @@ public abstract class AllocatorTest
     public sealed class GetSegment : AllocatorTest
     {
         [Fact]
-        public void ReturnsArraySegmentBackedByNewArrayOfGivenSegmentSize()
+        public void ReturnsArraySegmentOfGivenSegmentSize()
         {
             ArraySegment<byte> result = sut.GetSegment();
 
