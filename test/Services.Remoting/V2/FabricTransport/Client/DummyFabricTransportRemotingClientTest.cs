@@ -29,6 +29,18 @@ public abstract class DummyFabricTransportRemotingClientTest
             var actual = await Assert.ThrowsAsync<ArgumentException>(() => sut.RequestResponseAsync(requestRequestMessage));
             Assert.Equal(SR.Error_InvalidOperation, actual.Message);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. new-hiding RequestResponseAsync is unreachable via the base type consumers use.
+        public async Task ThrowsArgumentExceptionWhenCalledViaBaseType()
+        {
+            // FabricTransportRemotingClientEventHandler stores the client as FabricTransportServiceRemotingClient,
+            // so consumer calls bind to the base RequestResponseAsync (which performs real serialization/transport),
+            // not the dummy's ArgumentException-throwing override. The `new` keyword should be `override`, but the
+            // base method isn't virtual — so the dummy's hidden member is dead code from a consumer's perspective.
+            FabricTransportServiceRemotingClient baseSut = sut;
+            var actual = await Assert.ThrowsAsync<ArgumentException>(() => baseSut.RequestResponseAsync(requestRequestMessage));
+            Assert.Equal(SR.Error_InvalidOperation, actual.Message);
+        }
     }
 
     public sealed class SendOneWay : DummyFabricTransportRemotingClientTest
@@ -39,6 +51,18 @@ public abstract class DummyFabricTransportRemotingClientTest
         public void ThrowsArgumentException()
         {
             var actual = Assert.Throws<ArgumentException>(() => sut.SendOneWay(requestMessage));
+            Assert.Equal(SR.Error_InvalidOperation, actual.Message);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. new-hiding SendOneWay is unreachable via the base type consumers use.
+        public void ThrowsArgumentExceptionWhenCalledViaBaseType()
+        {
+            // FabricTransportRemotingClientEventHandler stores the client as FabricTransportServiceRemotingClient,
+            // so consumer calls bind to the base SendOneWay (throw new NotImplementedException), not the dummy's
+            // ArgumentException-throwing override. The `new` keyword should be `override`, but the base method isn't
+            // virtual — so the dummy's hidden member is dead code from a consumer's perspective.
+            FabricTransportServiceRemotingClient baseSut = sut;
+            var actual = Assert.Throws<ArgumentException>(() => baseSut.SendOneWay(requestMessage));
             Assert.Equal(SR.Error_InvalidOperation, actual.Message);
         }
     }
