@@ -146,9 +146,10 @@ public abstract class ActorCodeBuilderTest
             _ = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
 
             // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when the event dispatcher wasn't registered.
+            // TryUnregisterSubscriber returns true only when it removes the subscription registered above.
             ActorId actorId = fuzzy.ActorId();
             _ = ActorEventSubscriberManager.Instance.RegisterSubscriber(actorId, typeof(IProxyTestActorEvent), this);
-            _ = ActorEventSubscriberManager.Instance.TryUnregisterSubscriber(actorId, typeof(IProxyTestActorEvent), this, out _);
+            Assert.True(ActorEventSubscriberManager.Instance.TryUnregisterSubscriber(actorId, typeof(IProxyTestActorEvent), this, out _));
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetOrCreateProxyGenerator doesn't validate actorInterfaceType.
