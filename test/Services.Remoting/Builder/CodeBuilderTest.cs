@@ -47,6 +47,10 @@ public abstract class CodeBuilderTest
         }
 
         [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuilderMethodDispatcher(null));
+
+        [Fact]
         public void CachesResultByInterfaceType()
         {
             MethodDispatcherBuildResult first = sut.GetOrBuilderMethodDispatcher(interfaceType);
@@ -71,10 +75,6 @@ public abstract class CodeBuilderTest
                 x => Assert.Same(interfaceType, x),
                 x => Assert.Same(other, x));
         }
-
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
-            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuilderMethodDispatcher(null));
     }
 
     public sealed class GetOrBuildMethodBodyTypes : CodeBuilderTest
@@ -102,6 +102,10 @@ public abstract class CodeBuilderTest
         }
 
         [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildMethodBodyTypes(null));
+
+        [Fact]
         public void CachesResultByInterfaceType()
         {
             MethodBodyTypesBuildResult first = sut.GetOrBuildMethodBodyTypes(interfaceType);
@@ -126,10 +130,6 @@ public abstract class CodeBuilderTest
                 x => Assert.Same(interfaceType, x),
                 x => Assert.Same(other, x));
         }
-
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
-            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildMethodBodyTypes(null));
     }
 
     public sealed class GetOrBuildProxyGenerator : CodeBuilderTest
@@ -157,6 +157,10 @@ public abstract class CodeBuilderTest
         }
 
         [Fact]
+        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
+            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildProxyGenerator(null));
+
+        [Fact]
         public void CachesResultByInterfaceType()
         {
             ProxyGeneratorBuildResult first = sut.GetOrBuildProxyGenerator(interfaceType);
@@ -181,10 +185,6 @@ public abstract class CodeBuilderTest
                 x => Assert.Same(interfaceType, x),
                 x => Assert.Same(other, x));
         }
-
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenInterfaceTypeIsNull() =>
-            Assert.Throws<ArgumentNullException>(() => sut.GetOrBuildProxyGenerator(null));
     }
 
     public sealed class Names : CodeBuilderTest
