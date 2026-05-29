@@ -16,7 +16,7 @@ public abstract class DummyFabricTransportRemotingClientTest
     readonly ServiceRemotingMessageSerializersManager serializersManager = null;
     readonly FabricTransportClient fabricTransportClient = null;
 
-    protected DummyFabricTransportRemotingClientTest() =>
+    DummyFabricTransportRemotingClientTest() =>
         sut = new(serializersManager, fabricTransportClient);
 
     public sealed class RequestResponseAsync : DummyFabricTransportRemotingClientTest
