@@ -299,7 +299,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         var serializer = new DataContractSerializer(
             contractType,
             new DataContractSerializerSettings { KnownTypes = [knownType] });
-        var stream = new MemoryStream();
+        using var stream = new MemoryStream();
         WriteObject(serializer, header, stream);
         return new OutgoingMessageHeader(new ArraySegment<byte>(stream.ToArray()));
     }
