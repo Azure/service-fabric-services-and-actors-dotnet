@@ -195,7 +195,6 @@ public abstract class ExceptionDeserializerTest
 
             // Assert
             Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
-            Assert.NotNull(result.Message);
             Assert.NotEmpty(result.Message);
         }
 
@@ -336,7 +335,6 @@ public abstract class ExceptionDeserializerTest
 
             Assert.NotNull(svcEx.ActualExceptionType);
             Assert.NotEmpty(svcEx.ActualExceptionType);
-            Assert.NotNull(svcEx.Message);
             Assert.NotEmpty(svcEx.Message);
         }
 
