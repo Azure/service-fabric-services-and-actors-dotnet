@@ -22,7 +22,7 @@ public abstract class CodeBuilderModuleTest
     public sealed class Constructor : CodeBuilderModuleTest
     {
         [Fact]
-        public void InitializesProperties() =>
+        public void InitializesCodeBuilder() =>
             Assert.Same(codeBuilder, sut.CodeBuilder);
 
         // TODO: SUT bug. Missing argument validation
