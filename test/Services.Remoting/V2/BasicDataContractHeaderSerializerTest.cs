@@ -31,7 +31,7 @@ public abstract class BasicDataContractHeaderSerializerTest
         [Fact]
         public void WiresDefaultRequestSerializerWithServiceRemotingRequestMessageHeaderKnownType()
         {
-            var sut = new BasicDataContractHeaderSerializer();
+            var defaultSut = new BasicDataContractHeaderSerializer();
             var header = new ServiceRemotingRequestMessageHeader
             {
                 MethodId = fuzzy.Int32(),
@@ -41,7 +41,7 @@ public abstract class BasicDataContractHeaderSerializerTest
                 InvocationId = fuzzy.String(),
             };
 
-            IMessageHeader serialized = sut.SerializeRequestHeader(header);
+            IMessageHeader serialized = defaultSut.SerializeRequestHeader(header);
 
             var actual = (ServiceRemotingRequestMessageHeader)DeserializeRequest(serialized);
             Assert.Equal(header.MethodId, actual.MethodId);
