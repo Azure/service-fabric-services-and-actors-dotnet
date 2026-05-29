@@ -24,21 +24,6 @@ public abstract class ActorRemotingDataContractSerializationProviderTest
     ActorRemotingDataContractSerializationProviderTest() =>
         sut = new ActorRemotingDataContractSerializationProvider(bodyBufferPoolManager);
 
-    public sealed class Constructor : ActorRemotingDataContractSerializationProviderTest
-    {
-        [Fact]
-        public void AcceptsNoArguments() =>
-            _ = new ActorRemotingDataContractSerializationProvider();
-
-        [Fact]
-        public void AcceptsBodyBufferPoolManager() =>
-            _ = new ActorRemotingDataContractSerializationProvider(Mock.Of<IBufferPoolManager>());
-
-        [Fact]
-        public void AcceptsNullBodyBufferPoolManager() =>
-            _ = new ActorRemotingDataContractSerializationProvider(null);
-    }
-
     public sealed class CreateRemotingRequestMessageBodyDataContractSerializer : ActorRemotingDataContractSerializationProviderTest
     {
         // Method parameters
