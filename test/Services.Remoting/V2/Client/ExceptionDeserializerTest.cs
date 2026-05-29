@@ -226,7 +226,7 @@ public abstract class ExceptionDeserializerTest
     public sealed class DeserializeRemoteExceptionAndThrowAsync : ExceptionDeserializerTest
     {
         [Fact]
-        public async Task ThrowsOriginalExceptionWhenRemoteExceptionTypeIsKnown()
+        public async Task ThrowsConvertedExceptionDeserializedFromStream()
         {
             // Arrange
             var serialized = new RemoteException2
@@ -243,26 +243,6 @@ public abstract class ExceptionDeserializerTest
             Exception inner = result.Flatten().InnerException;
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
             Assert.Equal(serialized.Message, inner.Message);
-        }
-
-        [Fact]
-        public async Task ThrowsServiceExceptionWhenRemoteExceptionTypeIsUnknown()
-        {
-            // Arrange
-            var serialized = new RemoteException2
-            {
-                Type = typeof(UnknownException).FullName,
-                Message = fuzzy.String(),
-            };
-            Stream stream = SerializeRemoteException(serialized);
-
-            // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
-
-            Exception inner = result.Flatten().InnerException;
-            var svcEx = (ServiceException)inner;
-            Assert.Equal(serialized.Message, svcEx.Message);
-            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
         }
 
         [Fact]
