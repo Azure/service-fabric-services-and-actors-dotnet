@@ -23,5 +23,6 @@
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Builder\CodeBuilderUtilsTest.cs" />
     <Compile Include="DeprecationMessageTest.cs" />
+    <Compile Include="V2\Messaging\DisposableStreamTest.cs" />
   </ItemGroup>
 </Project>
