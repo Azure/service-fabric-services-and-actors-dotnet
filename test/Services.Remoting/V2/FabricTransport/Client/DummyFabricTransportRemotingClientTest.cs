@@ -3,6 +3,8 @@
 
 using System;
 using System.Threading.Tasks;
+using Microsoft.ServiceFabric.FabricTransport.Client;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Moq;
 using Xunit;
 
@@ -10,7 +12,12 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Client;
 
 public abstract class DummyFabricTransportRemotingClientTest
 {
-    readonly DummyFabricTransportRemotingClient sut = new(null, null);
+    readonly DummyFabricTransportRemotingClient sut;
+    readonly ServiceRemotingMessageSerializersManager serializersManager = null;
+    readonly FabricTransportClient fabricTransportClient = null;
+
+    protected DummyFabricTransportRemotingClientTest() =>
+        sut = new(serializersManager, fabricTransportClient);
 
     public sealed class RequestResponseAsync : DummyFabricTransportRemotingClientTest
     {
