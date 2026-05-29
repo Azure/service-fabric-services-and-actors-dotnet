@@ -37,5 +37,6 @@
     <Compile Include="Remoting\TestAssembly.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDispatchHeadersTest.cs" />
+    <Compile Include="Remoting\V2\ActorRemotingMessageHeaderSerializerTest.cs" />
   </ItemGroup>
 </Project>
