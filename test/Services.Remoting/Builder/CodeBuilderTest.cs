@@ -12,51 +12,52 @@ namespace Microsoft.ServiceFabric.Services.Remoting.Builder;
 public abstract class CodeBuilderTest
 {
     readonly TestCodeBuilder sut;
-    readonly ICodeBuilder it;
 
     readonly ICodeBuilderNames codeBuilderNames = Mock.Of<ICodeBuilderNames>();
 
-    CodeBuilderTest()
-    {
+    CodeBuilderTest() =>
         sut = new TestCodeBuilder(codeBuilderNames);
-        it = sut;
-    }
 
     public sealed class Names : CodeBuilderTest
     {
         [Fact]
         public void ReturnsValuePassedToConstructor() =>
-            Assert.Same(codeBuilderNames, it.Names);
+            Assert.Same(codeBuilderNames, ((ICodeBuilder)sut).Names);
     }
 
     public sealed class GetOrBuilderMethodDispatcher : CodeBuilderTest
     {
+        new readonly ICodeBuilder sut;
+
         readonly Type interfaceType = typeof(IDisposable);
 
         readonly MethodDispatcherBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
-        public GetOrBuilderMethodDispatcher() =>
-            sut.OnBuildMethodDispatcher = _ => built;
+        public GetOrBuilderMethodDispatcher()
+        {
+            sut = base.sut;
+            base.sut.OnBuildMethodDispatcher = _ => built;
+        }
 
         [Fact]
         public void ReturnsResultBuiltForGivenInterfaceType()
         {
-            MethodDispatcherBuildResult actual = it.GetOrBuilderMethodDispatcher(interfaceType);
+            MethodDispatcherBuildResult actual = sut.GetOrBuilderMethodDispatcher(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, sut.BuildMethodDispatcherCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodDispatcherCalls);
         }
 
         [Fact]
         public void CachesResultByInterfaceType()
         {
-            MethodDispatcherBuildResult first = it.GetOrBuilderMethodDispatcher(interfaceType);
-            sut.OnBuildMethodDispatcher = _ => new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            MethodDispatcherBuildResult first = sut.GetOrBuilderMethodDispatcher(interfaceType);
+            base.sut.OnBuildMethodDispatcher = _ => new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
 
-            MethodDispatcherBuildResult second = it.GetOrBuilderMethodDispatcher(interfaceType);
+            MethodDispatcherBuildResult second = sut.GetOrBuilderMethodDispatcher(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, sut.BuildMethodDispatcherCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodDispatcherCalls);
         }
 
         [Fact]
@@ -64,42 +65,47 @@ public abstract class CodeBuilderTest
         {
             var other = typeof(IComparable);
             var otherBuilt = new MethodDispatcherBuildResult(Type<CodeBuilderContext>.Uninitialized());
-            sut.OnBuildMethodDispatcher = t => t == interfaceType ? built : otherBuilt;
+            base.sut.OnBuildMethodDispatcher = t => t == interfaceType ? built : otherBuilt;
 
-            Assert.Same(built, it.GetOrBuilderMethodDispatcher(interfaceType));
-            Assert.Same(otherBuilt, it.GetOrBuilderMethodDispatcher(other));
-            Assert.Equal(new[] { interfaceType, other }, sut.BuildMethodDispatcherCalls);
+            Assert.Same(built, sut.GetOrBuilderMethodDispatcher(interfaceType));
+            Assert.Same(otherBuilt, sut.GetOrBuilderMethodDispatcher(other));
+            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodDispatcherCalls);
         }
     }
 
     public sealed class GetOrBuildMethodBodyTypes : CodeBuilderTest
     {
+        new readonly ICodeBuilder sut;
+
         readonly Type interfaceType = typeof(IDisposable);
 
         readonly MethodBodyTypesBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
-        public GetOrBuildMethodBodyTypes() =>
-            sut.OnBuildMethodBodyTypes = _ => built;
+        public GetOrBuildMethodBodyTypes()
+        {
+            sut = base.sut;
+            base.sut.OnBuildMethodBodyTypes = _ => built;
+        }
 
         [Fact]
         public void ReturnsResultBuiltForGivenInterfaceType()
         {
-            MethodBodyTypesBuildResult actual = it.GetOrBuildMethodBodyTypes(interfaceType);
+            MethodBodyTypesBuildResult actual = sut.GetOrBuildMethodBodyTypes(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, sut.BuildMethodBodyTypesCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodBodyTypesCalls);
         }
 
         [Fact]
         public void CachesResultByInterfaceType()
         {
-            MethodBodyTypesBuildResult first = it.GetOrBuildMethodBodyTypes(interfaceType);
-            sut.OnBuildMethodBodyTypes = _ => new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            MethodBodyTypesBuildResult first = sut.GetOrBuildMethodBodyTypes(interfaceType);
+            base.sut.OnBuildMethodBodyTypes = _ => new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
 
-            MethodBodyTypesBuildResult second = it.GetOrBuildMethodBodyTypes(interfaceType);
+            MethodBodyTypesBuildResult second = sut.GetOrBuildMethodBodyTypes(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, sut.BuildMethodBodyTypesCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildMethodBodyTypesCalls);
         }
 
         [Fact]
@@ -107,42 +113,47 @@ public abstract class CodeBuilderTest
         {
             var other = typeof(IComparable);
             var otherBuilt = new MethodBodyTypesBuildResult(Type<CodeBuilderContext>.Uninitialized());
-            sut.OnBuildMethodBodyTypes = t => t == interfaceType ? built : otherBuilt;
+            base.sut.OnBuildMethodBodyTypes = t => t == interfaceType ? built : otherBuilt;
 
-            Assert.Same(built, it.GetOrBuildMethodBodyTypes(interfaceType));
-            Assert.Same(otherBuilt, it.GetOrBuildMethodBodyTypes(other));
-            Assert.Equal(new[] { interfaceType, other }, sut.BuildMethodBodyTypesCalls);
+            Assert.Same(built, sut.GetOrBuildMethodBodyTypes(interfaceType));
+            Assert.Same(otherBuilt, sut.GetOrBuildMethodBodyTypes(other));
+            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildMethodBodyTypesCalls);
         }
     }
 
     public sealed class GetOrBuildProxyGenerator : CodeBuilderTest
     {
+        new readonly ICodeBuilder sut;
+
         readonly Type interfaceType = typeof(IDisposable);
 
         readonly ProxyGeneratorBuildResult built = new(Type<CodeBuilderContext>.Uninitialized());
 
-        public GetOrBuildProxyGenerator() =>
-            sut.OnBuildProxyGenerator = _ => built;
+        public GetOrBuildProxyGenerator()
+        {
+            sut = base.sut;
+            base.sut.OnBuildProxyGenerator = _ => built;
+        }
 
         [Fact]
         public void ReturnsResultBuiltForGivenInterfaceType()
         {
-            ProxyGeneratorBuildResult actual = it.GetOrBuildProxyGenerator(interfaceType);
+            ProxyGeneratorBuildResult actual = sut.GetOrBuildProxyGenerator(interfaceType);
 
             Assert.Same(built, actual);
-            Assert.Equal(new[] { interfaceType }, sut.BuildProxyGeneratorCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildProxyGeneratorCalls);
         }
 
         [Fact]
         public void CachesResultByInterfaceType()
         {
-            ProxyGeneratorBuildResult first = it.GetOrBuildProxyGenerator(interfaceType);
-            sut.OnBuildProxyGenerator = _ => new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
+            ProxyGeneratorBuildResult first = sut.GetOrBuildProxyGenerator(interfaceType);
+            base.sut.OnBuildProxyGenerator = _ => new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
 
-            ProxyGeneratorBuildResult second = it.GetOrBuildProxyGenerator(interfaceType);
+            ProxyGeneratorBuildResult second = sut.GetOrBuildProxyGenerator(interfaceType);
 
             Assert.Same(first, second);
-            Assert.Equal(new[] { interfaceType }, sut.BuildProxyGeneratorCalls);
+            Assert.Equal(new[] { interfaceType }, base.sut.BuildProxyGeneratorCalls);
         }
 
         [Fact]
@@ -150,11 +161,11 @@ public abstract class CodeBuilderTest
         {
             var other = typeof(IComparable);
             var otherBuilt = new ProxyGeneratorBuildResult(Type<CodeBuilderContext>.Uninitialized());
-            sut.OnBuildProxyGenerator = t => t == interfaceType ? built : otherBuilt;
+            base.sut.OnBuildProxyGenerator = t => t == interfaceType ? built : otherBuilt;
 
-            Assert.Same(built, it.GetOrBuildProxyGenerator(interfaceType));
-            Assert.Same(otherBuilt, it.GetOrBuildProxyGenerator(other));
-            Assert.Equal(new[] { interfaceType, other }, sut.BuildProxyGeneratorCalls);
+            Assert.Same(built, sut.GetOrBuildProxyGenerator(interfaceType));
+            Assert.Same(otherBuilt, sut.GetOrBuildProxyGenerator(other));
+            Assert.Equal(new[] { interfaceType, other }, base.sut.BuildProxyGeneratorCalls);
         }
     }
 
