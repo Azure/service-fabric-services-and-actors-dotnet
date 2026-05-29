@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
 using Xunit;
@@ -83,6 +84,16 @@ public abstract class ActorCodeBuilderTest
         {
             ActorProxyGenerator generator = ActorCodeBuilder.GetOrCreateProxyGenerator(typeof(IDerivedProxyTestActor));
             Assert.Same(typeof(IDerivedProxyTestActor), generator.ProxyInterfaceType);
+
+            // The inherited actor interface was registered as a known type while building the proxy.
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(IBaseProxyTestActor).FullName, out InterfaceDetails baseDetails));
+            Assert.Same(typeof(IBaseProxyTestActor), baseDetails.ServiceInterfaceType);
+
+            // The event interface dispatcher was registered with ActorEventSubscriberManager;
+            // RegisterSubscriber throws ArgumentException via GetAndEnsureEventId when it wasn't.
+            var info = ActorEventSubscriberManager.Instance.RegisterSubscriber(
+                new ActorId(Guid.NewGuid()), typeof(IProxyTestActorEvent), this);
+            Assert.NotNull(info);
         }
 
         public interface IProxyTestActor : IActor { }
