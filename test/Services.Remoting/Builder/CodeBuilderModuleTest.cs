@@ -25,6 +25,17 @@ public abstract class CodeBuilderModuleTest
             Assert.Same(codeBuilder, sut.CodeBuilder);
     }
 
+    public sealed class Constructor : CodeBuilderModuleTest
+    {
+        // TODO: SUT bug. Missing argument validation
+        [Fact(Explicit = true)]
+        public void ThrowsArgumentNullExceptionWhenCodeBuilderIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new TestCodeBuilderModule(null));
+            Assert.Equal("codeBuilder", exception.ParamName);
+        }
+    }
+
     public sealed class GetMethodNameMap : CodeBuilderModuleTest
     {
         [Fact]
