@@ -171,7 +171,10 @@ public abstract class ExceptionDeserializerTest
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[0])), out firstConverted)).Returns(true);
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[1])), out secondConverted)).Returns(true);
-            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), It.IsAny<Exception[]>(), out outerConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                It.Is<Exception[]>(a => a.Length == 2 && a[0] == firstConverted && a[1] == secondConverted),
+                out outerConverted)).Returns(true);
             var sut = new ExceptionDeserializer([convertor.Object]);
 
             // Act
@@ -181,7 +184,7 @@ public abstract class ExceptionDeserializerTest
             Assert.Same(outerConverted, ((AggregateException)result).Flatten().InnerException);
             Exception ignored;
             convertor.Verify(
-                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.Is<Exception[]>(a => a.Length == 2 && a[0] == firstConverted && a[1] == secondConverted), out ignored),
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
                 Times.Once);
         }
 
