@@ -140,14 +140,20 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Null(sut.DeserializeRequestHeaders(null));
 
         [Fact]
-        public void ReturnsNullWhenReceivedBufferIsNull() =>
-            Assert.Null(sut.DeserializeRequestHeaders(Mock.Of<IMessageHeader>()));
+        public void ReturnsNullWhenReceivedBufferIsNull()
+        {
+            Mock<IMessageHeader> messageHeader = new();
+            _ = messageHeader.Setup(_ => _.GetReceivedBuffer()).Returns((Stream)null);
+            Assert.Null(sut.DeserializeRequestHeaders(messageHeader.Object));
+        }
 
         [Fact]
         public void ReturnsNullWhenReceivedBufferIsEmpty()
         {
-            using var empty = new IncomingMessageHeader(new MemoryStream([]));
-            Assert.Null(sut.DeserializeRequestHeaders(empty));
+            Mock<IMessageHeader> messageHeader = new();
+            using var stream = new MemoryStream([]);
+            _ = messageHeader.Setup(_ => _.GetReceivedBuffer()).Returns(stream);
+            Assert.Null(sut.DeserializeRequestHeaders(messageHeader.Object));
         }
     }
 
@@ -180,14 +186,20 @@ public abstract class BasicDataContractHeaderSerializerTest
             Assert.Null(sut.DeserializeResponseHeaders(null));
 
         [Fact]
-        public void ReturnsNullWhenReceivedBufferIsNull() =>
-            Assert.Null(sut.DeserializeResponseHeaders(Mock.Of<IMessageHeader>()));
+        public void ReturnsNullWhenReceivedBufferIsNull()
+        {
+            Mock<IMessageHeader> messageHeader = new();
+            _ = messageHeader.Setup(_ => _.GetReceivedBuffer()).Returns((Stream)null);
+            Assert.Null(sut.DeserializeResponseHeaders(messageHeader.Object));
+        }
 
         [Fact]
         public void ReturnsNullWhenReceivedBufferIsEmpty()
         {
-            using var empty = new IncomingMessageHeader(new MemoryStream([]));
-            Assert.Null(sut.DeserializeResponseHeaders(empty));
+            Mock<IMessageHeader> messageHeader = new();
+            using var stream = new MemoryStream([]);
+            _ = messageHeader.Setup(_ => _.GetReceivedBuffer()).Returns(stream);
+            Assert.Null(sut.DeserializeResponseHeaders(messageHeader.Object));
         }
     }
 
