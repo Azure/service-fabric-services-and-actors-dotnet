@@ -48,7 +48,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            Exception inner = ((AggregateException)result).InnerException;
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
             Assert.Equal(serialized.Message, inner.Message);
         }
@@ -67,7 +67,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            Exception inner = ((AggregateException)result).InnerException;
             var svcEx = (ServiceException)inner;
             Assert.Equal(serialized.Message, svcEx.Message);
             Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
@@ -93,7 +93,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Same(converted, ((AggregateException)result).Flatten().InnerException);
+            Assert.Same(converted, ((AggregateException)result).InnerException);
             Exception ignored;
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored), Times.Never);
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Never);
@@ -131,7 +131,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Same(outerConverted, ((AggregateException)result).Flatten().InnerException);
+            Assert.Same(outerConverted, ((AggregateException)result).InnerException);
             Exception ignored;
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), innerConverted, out ignored), Times.Once);
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Never);
@@ -181,7 +181,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Same(outerConverted, ((AggregateException)result).Flatten().InnerException);
+            Assert.Same(outerConverted, ((AggregateException)result).InnerException);
             Exception ignored;
             convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
@@ -253,7 +253,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Same(converted, ((AggregateException)result).Flatten().InnerException);
+            Assert.Same(converted, ((AggregateException)result).InnerException);
         }
     }
 
@@ -280,7 +280,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert
-            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            Exception inner = ((AggregateException)result).InnerException;
             Assert.Same(converted, inner);
         }
 
@@ -300,7 +300,7 @@ public abstract class ExceptionDeserializerTest
             Exception result = sut.ConvertRemoteException(serialized);
 
             // Assert - default FabricExceptionConvertor reconstructs the original exception type.
-            Exception inner = ((AggregateException)result).Flatten().InnerException;
+            Exception inner = ((AggregateException)result).InnerException;
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
             Assert.Equal(serialized.Message, inner.Message);
         }
@@ -323,7 +323,7 @@ public abstract class ExceptionDeserializerTest
             // Act & Assert
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Exception inner = result.Flatten().InnerException;
+            Exception inner = result.InnerException;
             _ = (FabricInsufficientMaxLoadCapacityException)inner;
             Assert.Equal(serialized.Message, inner.Message);
         }
