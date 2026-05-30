@@ -303,6 +303,23 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 exceptionConvertors: exceptionConvertors));
             Assert.Equal(nameof(actorService), exception.ParamName);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate messageHandler.
+        public void ThrowsArgumentNullExceptionWhenMessageHandlerIsNull()
+        {
+            // The 5-arg constructor forwards messageHandler directly to the base
+            // FabricTransportServiceRemotingListener constructor, which does not validate it and passes it into
+            // new FabricTransportMessageHandler(...). The null reference surfaces as NullReferenceException
+            // instead of ArgumentNullException. A non-null actorService isolates the messageHandler validation
+            // path so the assertion does not surface unrelated actorService validation if the SUT is fixed.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: actorService,
+                messageHandler: null,
+                listenerSettings: listenerSettings,
+                serializationProvider: serializationProvider,
+                exceptionConvertors: exceptionConvertors));
+            Assert.Equal(nameof(messageHandler), exception.ParamName);
+        }
     }
 
     public sealed class Constructor_ActorService_IServiceRemotingMessageSerializationProvider_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor
