@@ -228,6 +228,21 @@ public abstract class ActorEventSubscriberManagerTest
         }
 
         [Fact]
+        public void ReturnsFalseAndLeavesOriginalRegistrationIntactWhenInstanceDiffers()
+        {
+            SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
+
+            bool result = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, new object(), out SubscriptionInfo info);
+
+            Assert.False(result);
+            Assert.Null(info);
+            Assert.True(expected.IsActive);
+
+            Assert.True(sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out SubscriptionInfo removed));
+            Assert.Same(expected, removed);
+        }
+
+        [Fact]
         public void RemovesSubscriberSoSecondCallReturnsFalse()
         {
             _ = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
