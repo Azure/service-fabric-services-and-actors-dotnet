@@ -62,6 +62,7 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenInterfaceIdHasNoRegisteredDispatcher()
         {
+            // Arrange
             // RegisterSubscriber rejects event types with no registered dispatcher, so inject the subscription
             // directly to arrange a state where the later guards (subscription lookup, EventId vs InterfaceId)
             // would not stop dispatch — leaving the dispatcher-lookup early-return as the sole protection.
@@ -73,8 +74,10 @@ public abstract class ActorEventSubscriberManagerTest
             headers.ActorId = new ActorId(eventBInfo.Id);
             headers.InterfaceId = eventBId;
 
+            // Act
             sut.HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(0, dispatcher.OnDispatchCount);
             requestMessage.Verify(_ => _.GetBody(), Times.Never);
         }
@@ -95,14 +98,17 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenSubscriberEventIdDiffersFromHeaderInterfaceId()
         {
+            // Arrange
             base.sut.RegisterEventDispatchers([NewDispatcher(typeof(IEventB))]);
             SubscriptionInfo otherInfo = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
 
             // Route to the IEventB subscription via its id, but keep header InterfaceId == eventA.
             ((IActorRemotingMessageHeaders)requestMessage.Object.GetHeader()).ActorId = new ActorId(otherInfo.Id);
 
+            // Act
             sut.HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(0, dispatcher.OnDispatchCount);
             requestMessage.Verify(_ => _.GetBody(), Times.Never);
         }
@@ -146,6 +152,7 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNotReplaceExistingDispatcherWhenSameInterfaceIdRegisteredTwice()
         {
+            // Arrange
             FakeDispatcher first = NewDispatcher(typeof(IEventA));
             FakeDispatcher second = NewDispatcher(typeof(IEventA));
 
@@ -155,8 +162,10 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
             Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, typeof(IEventA), out _, out _);
 
+            // Act
             sut.HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(1, first.OnDispatchCount);
             Assert.Equal(0, second.OnDispatchCount);
         }
@@ -247,10 +256,13 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void ReturnsFalseAndLeavesOriginalRegistrationIntactWhenInstanceDiffers()
         {
+            // Arrange
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
+            // Act
             bool result = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, new object(), out SubscriptionInfo info);
 
+            // Assert
             Assert.False(result);
             Assert.Null(info);
             Assert.True(expected.IsActive);
@@ -262,11 +274,15 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void ReturnsFalseAndLeavesOriginalRegistrationIntactWhenActorIdDiffers()
         {
+            // Arrange
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             var otherActorId = new ActorId(actorId.ToString() + fuzzy.String());
+
+            // Act
             bool result = sut.TryUnregisterSubscriber(otherActorId, eventInterfaceType, instance, out SubscriptionInfo info);
 
+            // Assert
             Assert.False(result);
             Assert.Null(info);
             Assert.True(expected.IsActive);
@@ -289,14 +305,17 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void RemovesSubscriberSoHandleOneWayMessageNoLongerDispatches()
         {
+            // Arrange
             SubscriptionInfo info = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
 
             Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, eventInterfaceType, out _, out _);
 
+            // Act
             sut.HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(0, dispatcher.OnDispatchCount);
         }
 
