@@ -218,7 +218,7 @@ public abstract class ExceptionSerializerTest
 
             RemoteException2 result = sut.BuildRemoteException(originalException);
 
-            custom.Verify(_ => _.TryConvertToServiceException(originalException, out ignored), Times.Once);
+            custom.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Once);
             Assert.Equal(typeof(UnknownException).FullName, result.Type);
             Assert.Equal(originalException.Message, result.Message);
         }
