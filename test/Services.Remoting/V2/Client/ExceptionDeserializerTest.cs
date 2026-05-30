@@ -38,7 +38,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
@@ -69,7 +69,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
                 InnerExceptions = [],
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
@@ -102,7 +102,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
                 InnerExceptions =
                 [
                     new RemoteException2
@@ -110,7 +110,7 @@ public abstract class ExceptionDeserializerTest
                         Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
-                        Data = Data(),
+                        Data = FuzzyData(),
                     },
                 ],
             };
@@ -149,7 +149,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
                 InnerExceptions =
                 [
                     new RemoteException2
@@ -157,14 +157,14 @@ public abstract class ExceptionDeserializerTest
                         Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
-                        Data = Data(),
+                        Data = FuzzyData(),
                     },
                     new RemoteException2
                     {
                         Type = fuzzy.String(),
                         Message = fuzzy.String(),
                         StackTrace = fuzzy.String(),
-                        Data = Data(),
+                        Data = FuzzyData(),
                     },
                 ],
             };
@@ -203,7 +203,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
 
             // Act
@@ -229,7 +229,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             Exception converted = new AggregateException(new InvalidOperationException(fuzzy.String()));
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
@@ -273,7 +273,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             var declining = new Mock<IExceptionConvertor>();
             Exception unused;
@@ -308,7 +308,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             var faulting = new Mock<IExceptionConvertor>();
             Exception unused;
@@ -376,7 +376,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
@@ -402,7 +402,7 @@ public abstract class ExceptionDeserializerTest
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
-                Data = Data(),
+                Data = FuzzyData(),
             };
             Exception converted = new AggregateException(new InvalidOperationException(fuzzy.String()));
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
@@ -443,7 +443,7 @@ public abstract class ExceptionDeserializerTest
         }
     }
 
-    static Dictionary<string, string> Data() => new() { [fuzzy.String()] = fuzzy.String() };
+    static Dictionary<string, string> FuzzyData() => new() { [fuzzy.String()] = fuzzy.String() };
 
     static bool Matches(ServiceException e, RemoteException2 r) =>
         e.ActualExceptionType == r.Type
