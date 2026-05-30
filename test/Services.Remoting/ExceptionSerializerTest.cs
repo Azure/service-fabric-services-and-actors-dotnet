@@ -169,7 +169,6 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
         {
-            var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
             var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
             Assert.Equal(sut.Constructor().Parameter<IExceptionSerializerSettings>().Name, thrown.ParamName);
         }
