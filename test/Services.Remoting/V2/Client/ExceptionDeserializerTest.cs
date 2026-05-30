@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
@@ -356,11 +355,11 @@ public abstract class ExceptionDeserializerTest
 
             var sut = ExceptionDeserializer.CreateDefault([custom]);
 
-            var convertors = sut.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
-            Assert.Equal(3, convertors.Count);
-            Assert.Same(custom, convertors[0]);
-            _ = (SystemExceptionConvertor)convertors[1];
-            _ = (FabricExceptionConvertor)convertors[2];
+            Assert.Collection(
+                sut.Field<IEnumerable<IExceptionConvertor>>().Value,
+                c => Assert.Same(custom, c),
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c);
         }
 
         [Fact]
@@ -368,10 +367,10 @@ public abstract class ExceptionDeserializerTest
         {
             var sut = ExceptionDeserializer.CreateDefault(null);
 
-            var convertors = sut.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
-            Assert.Equal(2, convertors.Count);
-            _ = (SystemExceptionConvertor)convertors[0];
-            _ = (FabricExceptionConvertor)convertors[1];
+            Assert.Collection(
+                sut.Field<IEnumerable<IExceptionConvertor>>().Value,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c);
         }
     }
 
