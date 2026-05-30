@@ -133,7 +133,6 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
     {
-        // Method parameters
         readonly IEnumerable<ActorMethodDispatcherBase> eventDispatchers = [NewDispatcher(typeof(IEventA)), NewDispatcher(typeof(IEventB))];
 
         [Fact]
