@@ -42,6 +42,14 @@ public abstract class FabricExceptionConvertorTest
             Assert.False(result);
             Assert.Null(actualException);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Does not validate serviceException; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenServiceExceptionIsNull() =>
+            // This overload forwards to the (ServiceException, Exception[]) overload, which dereferences
+            // serviceException.ActualExceptionType without validation. Fixing the SUT to throw
+            // ArgumentNullException is out of scope.
+            Assert.Throws<NullReferenceException>(() =>
+                sut.TryConvertFromServiceException(null, out _));
     }
 
     public sealed class TryConvertFromServiceException_ServiceException_Exception : FabricExceptionConvertorTest
@@ -71,6 +79,14 @@ public abstract class FabricExceptionConvertorTest
             Assert.False(result);
             Assert.Null(actualException);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Does not validate serviceException; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenServiceExceptionIsNull() =>
+            // This overload forwards to the (ServiceException, Exception[]) overload, which dereferences
+            // serviceException.ActualExceptionType without validation. Fixing the SUT to throw
+            // ArgumentNullException is out of scope.
+            Assert.Throws<NullReferenceException>(() =>
+                sut.TryConvertFromServiceException(null, innerException, out _));
     }
 
     public sealed class TryConvertFromServiceException_ServiceException_ExceptionArray : FabricExceptionConvertorTest
