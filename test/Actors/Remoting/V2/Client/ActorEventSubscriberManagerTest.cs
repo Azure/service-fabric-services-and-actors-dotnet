@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
@@ -63,7 +64,15 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenInterfaceIdHasNoRegisteredDispatcher()
         {
-            headers.Object.InterfaceId = IdUtil.ComputeIdWithCRC(typeof(IEventB));
+            // RegisterSubscriber rejects event types with no registered dispatcher, so inject the subscription
+            // directly to arrange a state where the later guards (subscription lookup, EventId vs InterfaceId)
+            // would not stop dispatch — leaving the dispatcher-lookup early-return as the sole protection.
+            int eventBId = IdUtil.ComputeIdWithCRC(typeof(IEventB));
+            SubscriptionInfo eventBInfo = new(new Subscriber(fuzzy.ActorId(), eventBId, new object()));
+            sut.Field<ConcurrentDictionary<Guid, SubscriptionInfo>>().Value[eventBInfo.Id] = eventBInfo;
+
+            headers.Object.ActorId = new ActorId(eventBInfo.Id);
+            headers.Object.InterfaceId = eventBId;
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
