@@ -27,6 +27,12 @@ public abstract class ExceptionSerializerTest
     // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
     delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
 
+    public class DefaultRemotingExceptionDepth : ExceptionSerializerTest
+    {
+        [Fact]
+        public void IsTwo() => Assert.Equal(2, ExceptionSerializer.DefaultRemotingExceptionDepth);
+    }
+
     public class Constructor : ExceptionSerializerTest
     {
         [Fact]
@@ -62,11 +68,12 @@ public abstract class ExceptionSerializerTest
 
             // Assert
             IEnumerable<IExceptionConvertor> actualConvertors = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
-            Assert.Equal(4, actualConvertors.Count());
-            _ = Assert.IsType<FabricExceptionConvertor>(actualConvertors.ElementAt(0)); // custom
-            _ = Assert.IsType<SystemExceptionConvertor>(actualConvertors.ElementAt(1)); // default
-            _ = Assert.IsType<FabricExceptionConvertor>(actualConvertors.ElementAt(2)); // default
-            _ = Assert.IsType<DefaultExceptionConvertor>(actualConvertors.ElementAt(3)); // default
+            Assert.Collection(
+                actualConvertors,
+                c => Assert.Same(customConvertors[0], c),
+                c => Assert.Equal(typeof(SystemExceptionConvertor), c.GetType()),
+                c => Assert.Equal(typeof(FabricExceptionConvertor), c.GetType()),
+                c => Assert.Equal(typeof(DefaultExceptionConvertor), c.GetType()));
         }
 
         [Fact]
