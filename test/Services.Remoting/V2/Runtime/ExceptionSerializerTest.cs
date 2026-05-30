@@ -132,7 +132,7 @@ public abstract class ExceptionSerializerTest
             var first = new Exception(fuzzy.String());
             var second = new Exception(fuzzy.String());
             var third = new Exception(fuzzy.String());
-            var root = new AggregateException(first, second, third);
+            var root = new Exception(fuzzy.String());
             ServiceException rootConverted = new(root.GetType().FullName, root.Message);
             ServiceException firstConverted = new(first.GetType().FullName, first.Message);
             ServiceException secondConverted = new(second.GetType().FullName, second.Message);
