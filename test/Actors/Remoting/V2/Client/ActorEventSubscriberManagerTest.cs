@@ -41,12 +41,12 @@ public abstract class ActorEventSubscriberManagerTest
             sut.RegisterEventDispatchers(new[] { dispatcher });
             info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), instance);
 
-            headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
-            headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
-            headers.SetupProperty(_ => _.MethodId, methodId);
+            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
+            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
+            _ = headers.SetupProperty(_ => _.MethodId, methodId);
 
-            requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            requestMessage.Setup(_ => _.GetBody()).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(body);
         }
 
         [Fact]
@@ -218,12 +218,12 @@ public abstract class ActorEventSubscriberManagerTest
             _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
 
             var headers = new Mock<IActorRemotingMessageHeaders>();
-            headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
-            headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(eventInterfaceType));
-            headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
+            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(eventInterfaceType));
+            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
             var requestMessage = new Mock<IServiceRemotingRequestMessage>();
-            requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
