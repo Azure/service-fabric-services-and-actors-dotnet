@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
@@ -46,6 +47,20 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
         }
 
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // CreateActorRemotingDispatcher is the first argument evaluated when chaining to the 5-arg constructor
+            // and instantiates ActorServiceRemotingDispatcher, whose constructor calls
+            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
+            // be instantiated.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal("actorService", exception.ParamName);
+        }
+
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue()
         {
@@ -69,6 +84,24 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportListener. FabricTransportListener allocates native Service Fabric transport resources
             // that are not present in unit tests.
             throw new NotImplementedException();
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // The chained constructor evaluates new ActorServiceRemotingDispatcher(actorService,
+            // serializationProvider.CreateMessageBodyFactory()) first, and the dispatcher constructor calls
+            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
+            // be instantiated. A mocked serializationProvider supplies a non-null message body factory so
+            // execution reaches the actorService validation.
+            var serializationProvider = new Mock<IServiceRemotingMessageSerializationProvider>();
+            serializationProvider.Setup(p => p.CreateMessageBodyFactory()).Returns(Mock.Of<IServiceRemotingMessageBodyFactory>());
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                serializationProvider: serializationProvider.Object,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal("actorService", exception.ParamName);
         }
     }
 
