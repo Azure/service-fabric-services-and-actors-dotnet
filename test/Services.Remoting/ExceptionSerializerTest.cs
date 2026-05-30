@@ -39,6 +39,14 @@ public abstract class ExceptionSerializerTest
             // Assert
             Assert.Same(customConvertors, serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
         }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
+        {
+            var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
+            var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
+            Assert.Equal("settings", thrown.ParamName);
+        }
     }
 
     public class CreateDefault : ExceptionSerializerTest
