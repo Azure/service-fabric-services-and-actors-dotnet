@@ -435,7 +435,6 @@ public abstract class ExceptionDeserializerTest
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(new MemoryStream(garbage)));
 
-            Assert.NotNull(svcEx.ActualExceptionType);
             Assert.NotEmpty(svcEx.ActualExceptionType);
             Assert.NotEmpty(svcEx.Message);
         }
