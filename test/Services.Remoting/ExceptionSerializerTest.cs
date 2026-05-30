@@ -51,6 +51,7 @@ public abstract class ExceptionSerializerTest
             Assert.Equal(converted.Message, result.Message);
             Assert.Equal(converted.ActualExceptionStackTrace, result.StackTrace);
             Assert.Same(converted.ActualExceptionData, result.Data);
+            convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
         [Fact]
@@ -73,6 +74,8 @@ public abstract class ExceptionSerializerTest
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
+            declining.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out declined), Times.Once);
+            succeeding.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
         [Fact]
@@ -95,6 +98,8 @@ public abstract class ExceptionSerializerTest
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
+            faulting.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Once);
+            succeeding.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
         [Fact]
@@ -162,6 +167,7 @@ public abstract class ExceptionSerializerTest
             RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Null(result.InnerExceptions);
+            convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
         // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
@@ -195,6 +201,7 @@ public abstract class ExceptionSerializerTest
             RemoteException2 result = sut.BuildRemoteException(originalException);
 
             custom.Verify(_ => _.TryConvertToServiceException(originalException, out ignored), Times.Once);
+            custom.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Once);
             Assert.Equal(typeof(UnknownException).FullName, result.Type);
             Assert.Equal(originalException.Message, result.Message);
         }
@@ -252,6 +259,7 @@ public abstract class ExceptionSerializerTest
             RemoteException2 actual = Deserialize(segment);
             Assert.Equal(converted.ActualExceptionType, actual.Type);
             Assert.Equal(converted.Message, actual.Message);
+            convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
         static RemoteException2 Deserialize(ArraySegment<byte> segment)
