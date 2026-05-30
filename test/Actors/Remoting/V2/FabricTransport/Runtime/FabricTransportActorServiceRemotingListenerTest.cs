@@ -47,6 +47,16 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
         }
 
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
+        public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue()
+        {
+            // CreateActorRemotingDispatcher returns ActorServiceRemotingDispatcher with WrappedRequestMessageFactory
+            // when listenerSettings.UseWrappedMessage is true. The resulting dispatcher is forwarded to the chained
+            // constructor and stored in the base FabricTransportMessageHandler, which is constructed by the base
+            // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
+            throw new NotImplementedException();
+        }
+
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
@@ -59,16 +69,6 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 listenerSettings: null,
                 exceptionConvertors: null));
             Assert.Equal("actorService", exception.ParamName);
-        }
-
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue()
-        {
-            // CreateActorRemotingDispatcher returns ActorServiceRemotingDispatcher with WrappedRequestMessageFactory
-            // when listenerSettings.UseWrappedMessage is true. The resulting dispatcher is forwarded to the chained
-            // constructor and stored in the base FabricTransportMessageHandler, which is constructed by the base
-            // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
-            throw new NotImplementedException();
         }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
