@@ -45,7 +45,7 @@ public abstract class ActorCodeBuilderTest
 
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(actorEventInterfaceType.FullName, out InterfaceDetails details));
             Assert.Same(actorEventInterfaceType, details.ServiceInterfaceType);
-            Assert.Equal(IdUtil.ComputeIdWithCRC(actorEventInterfaceType), details.Id); // CRC of the interface full name
+            Assert.Equal(-532617487, details.Id); // CRC of "Microsoft.ServiceFabric.Actors.Remoting.V2.Builder.ActorCodeBuilderTest+GetOrCreateEventProxyGenerator+IEventProxyTestEvent"
             Assert.Contains(nameof(IEventProxyTestEvent.Notify), details.MethodNames.Keys);
             // Notify() is parameterless and void, so MethodBodyTypesBuilder creates no request/response bodies.
             Assert.Empty(details.RequestKnownTypes);
