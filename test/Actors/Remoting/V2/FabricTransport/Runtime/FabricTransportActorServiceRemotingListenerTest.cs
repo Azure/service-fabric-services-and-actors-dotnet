@@ -309,37 +309,6 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
         }
 
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
-        {
-            // The chained constructor evaluates new ActorServiceRemotingDispatcher(actorService,
-            // serializationProvider.CreateMessageBodyFactory()) first, and the dispatcher constructor calls
-            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
-            // be instantiated. A mocked serializationProvider supplies a non-null message body factory so
-            // execution reaches the actorService validation.
-            _ = Mock.Get(serializationProvider).Setup(_ => _.CreateMessageBodyFactory()).Returns(Mock.Of<IServiceRemotingMessageBodyFactory>());
-            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
-                actorService: null,
-                serializationProvider: serializationProvider,
-                listenerSettings: null,
-                exceptionConvertors: null));
-            Assert.Equal(nameof(actorService), exception.ParamName);
-        }
-
-        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializationProvider.
-        public void ThrowsArgumentNullExceptionWhenSerializationProviderIsNull()
-        {
-            // The chained constructor evaluates serializationProvider.CreateMessageBodyFactory() left-to-right
-            // before forwarding to this(...), so passing null throws NullReferenceException instead of
-            // ArgumentNullException.
-            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
-                actorService: null,
-                serializationProvider: null,
-                listenerSettings: null,
-                exceptionConvertors: null));
-            Assert.Equal(nameof(serializationProvider), exception.ParamName);
-        }
-
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void PassesActorRemotingSerializationManagerToBase()
         {
@@ -427,6 +396,37 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // The chained constructor evaluates new ActorServiceRemotingDispatcher(actorService,
+            // serializationProvider.CreateMessageBodyFactory()) first, and the dispatcher constructor calls
+            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
+            // be instantiated. A mocked serializationProvider supplies a non-null message body factory so
+            // execution reaches the actorService validation.
+            _ = Mock.Get(serializationProvider).Setup(_ => _.CreateMessageBodyFactory()).Returns(Mock.Of<IServiceRemotingMessageBodyFactory>());
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                serializationProvider: serializationProvider,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal(nameof(actorService), exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializationProvider.
+        public void ThrowsArgumentNullExceptionWhenSerializationProviderIsNull()
+        {
+            // The chained constructor evaluates serializationProvider.CreateMessageBodyFactory() left-to-right
+            // before forwarding to this(...), so passing null throws NullReferenceException instead of
+            // ArgumentNullException.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                serializationProvider: null,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal(nameof(serializationProvider), exception.ParamName);
         }
     }
 }
