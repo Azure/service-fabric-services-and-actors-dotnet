@@ -40,17 +40,6 @@ public abstract class ExceptionHandlerTest
         }
 
         [Fact]
-        public void ReturnsFalseWhenFabricExceptionIsNotRetriable()
-        {
-            var exceptionInformation = new ExceptionInformation(new FabricException(fuzzy.String(), FabricErrorCode.Unknown));
-
-            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
-
-            Assert.False(handled);
-            Assert.Null(result);
-        }
-
-        [Fact]
         public void ReturnsNonTransientRetryResultWhenExceptionIsFabricCannotConnectException()
         {
             var exception = new FabricCannotConnectException(fuzzy.String());
@@ -100,6 +89,17 @@ public abstract class ExceptionHandlerTest
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(int.MaxValue, retryResult.MaxRetryCount);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
+        }
+
+        [Fact]
+        public void ReturnsFalseWhenFabricExceptionIsNotRetriable()
+        {
+            var exceptionInformation = new ExceptionInformation(new FabricException(fuzzy.String(), FabricErrorCode.Unknown));
+
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+
+            Assert.False(handled);
+            Assert.Null(result);
         }
     }
 }
