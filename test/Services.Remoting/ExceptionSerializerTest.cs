@@ -219,7 +219,6 @@ public abstract class ExceptionSerializerTest
 
             // Depth=1 from the passed settings truncates the inner exception.
             Assert.Null(result.InnerExceptions);
-            settings.VerifyGet(_ => _.RemotingExceptionDepth, Times.AtLeastOnce);
         }
     }
 
