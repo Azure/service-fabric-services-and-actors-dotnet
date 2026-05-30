@@ -67,8 +67,8 @@ public abstract class ActorMethodDispatcherMapTest
         public void ReturnsDispatcherForEachInterfaceImplementedByActor()
         {
             var multiSut = new ActorMethodDispatcherMap(ActorTypeInformation.Get(typeof(MultiInterfaceActor)));
-            var first = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorFirst));
-            var second = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorSecond));
+            ActorMethodDispatcherBase first = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorFirst));
+            ActorMethodDispatcherBase second = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorSecond));
 
             Assert.Same(first, multiSut.GetDispatcher(first.InterfaceId, methodId));
             Assert.Same(second, multiSut.GetDispatcher(second.InterfaceId, methodId));
