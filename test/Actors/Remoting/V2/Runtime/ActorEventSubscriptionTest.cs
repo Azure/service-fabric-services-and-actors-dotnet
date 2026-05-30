@@ -9,7 +9,7 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 
 public abstract class ActorEventSubscriptionTest
 {
-    public sealed class TypeInitializer : ActorEventSubscriptionTest
+    public sealed class StaticConstructor : ActorEventSubscriptionTest
     {
         [Fact]
         public void InitializesFields()
