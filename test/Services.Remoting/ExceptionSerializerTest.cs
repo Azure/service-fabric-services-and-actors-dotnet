@@ -87,13 +87,14 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void LeavesInnerExceptionsNullWhenConvertorReturnsEmptyInnerExceptionsArray()
         {
+            var original = new Exception(fuzzy.String());
             var convertor = new Mock<IExceptionConvertor>();
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted)).Returns(true);
-            _ = convertor.Setup(_ => _.GetInnerExceptions(It.IsAny<Exception>())).Returns([]);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.GetInnerExceptions(original)).Returns([]);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Null(result.InnerExceptions);
         }
@@ -106,11 +107,12 @@ public abstract class ExceptionSerializerTest
                 ActualExceptionStackTrace = fuzzy.String(),
                 ActualExceptionData = new Dictionary<string, string> { [fuzzy.String()] = fuzzy.String() },
             };
+            var original = new Exception(fuzzy.String());
             var convertor = new Mock<IExceptionConvertor>();
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
@@ -121,19 +123,20 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
+            var original = new Exception(fuzzy.String());
             var faulting = new Mock<IExceptionConvertor>();
             ServiceException ignored;
-            _ = faulting.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored))
+            _ = faulting.Setup(_ => _.TryConvertToServiceException(original, out ignored))
                 .Throws(new InvalidOperationException(fuzzy.String()));
             var succeeding = new Mock<IExceptionConvertor>();
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
-            _ = succeeding.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted))
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(original, out converted))
                 .Returns(true);
             var sut = new ExceptionSerializer(
                 [faulting.Object, succeeding.Object],
                 new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
@@ -142,19 +145,20 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void TriesNextConvertorWhenPreviousReturnsFalse()
         {
+            var original = new Exception(fuzzy.String());
             var declining = new Mock<IExceptionConvertor>();
             ServiceException declined = null;
-            _ = declining.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out declined))
+            _ = declining.Setup(_ => _.TryConvertToServiceException(original, out declined))
                 .Returns(false);
             var succeeding = new Mock<IExceptionConvertor>();
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
-            _ = succeeding.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted))
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(original, out converted))
                 .Returns(true);
             var sut = new ExceptionSerializer(
                 [declining.Object, succeeding.Object],
                 new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
@@ -233,12 +237,13 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void ReturnsSingleSegmentDeserializableAsRemoteException2()
         {
+            var original = new Exception(fuzzy.String());
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
             var convertor = new Mock<IExceptionConvertor>();
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(new Exception(fuzzy.String()));
+            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(original);
 
             ArraySegment<byte> segment = Assert.Single(segments);
             Assert.NotEqual(0, segment.Count);
