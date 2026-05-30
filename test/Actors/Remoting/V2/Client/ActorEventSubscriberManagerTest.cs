@@ -24,31 +24,6 @@ public abstract class ActorEventSubscriberManagerTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    public sealed class Instance_ : ActorEventSubscriberManagerTest
-    {
-        [Fact]
-        public void IsSingleton() =>
-            Assert.Same(ActorEventSubscriberManager.Instance, ActorEventSubscriberManager.Instance);
-    }
-
-    public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
-    {
-        [Fact]
-        public void DoesNothingWhenEventDispatchersIsNull() =>
-            sut.RegisterEventDispatchers(null);
-
-        [Fact]
-        public void EnablesSubscriberRegistrationForRegisteredEventType()
-        {
-            FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
-
-            sut.RegisterEventDispatchers(new[] { dispatcher });
-
-            SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
-            Assert.NotNull(info);
-        }
-    }
-
     public sealed class HandleOneWayMessage : ActorEventSubscriberManagerTest
     {
         // Method parameters
@@ -129,6 +104,31 @@ public abstract class ActorEventSubscriberManagerTest
             sut.HandleOneWayMessage(requestMessage.Object);
 
             Assert.Equal(1, dispatcher.OnDispatchCount);
+        }
+    }
+
+    public sealed class Instance_ : ActorEventSubscriberManagerTest
+    {
+        [Fact]
+        public void IsSingleton() =>
+            Assert.Same(ActorEventSubscriberManager.Instance, ActorEventSubscriberManager.Instance);
+    }
+
+    public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
+    {
+        [Fact]
+        public void DoesNothingWhenEventDispatchersIsNull() =>
+            sut.RegisterEventDispatchers(null);
+
+        [Fact]
+        public void EnablesSubscriberRegistrationForRegisteredEventType()
+        {
+            FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
+
+            sut.RegisterEventDispatchers(new[] { dispatcher });
+
+            SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
+            Assert.NotNull(info);
         }
     }
 
