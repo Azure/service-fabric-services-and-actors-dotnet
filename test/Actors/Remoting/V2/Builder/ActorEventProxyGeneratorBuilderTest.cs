@@ -31,6 +31,16 @@ public abstract class ActorEventProxyGeneratorBuilderTest
     ActorEventProxyGeneratorBuilderTest() =>
         sut = new ActorEventProxyGeneratorBuilder(codeBuilder);
 
+    public interface ITestEvent : IActorEvents
+    {
+        void Notify();
+    }
+
+    public interface ITestEventWithArg : IActorEvents
+    {
+        void NotifyWithArg(int value);
+    }
+
     public sealed class AddInterfaceImplementations : ActorEventProxyGeneratorBuilderTest
     {
         readonly Type proxyInterfaceType = typeof(ITestEvent);
@@ -65,16 +75,6 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             MethodInfo target = mapping.TargetMethods[Array.IndexOf(mapping.InterfaceMethods, typeof(ITestEventWithArg).GetMethod(nameof(ITestEventWithArg.NotifyWithArg)))];
             Assert.Equal(typeof(int), target.GetParameters().Single().ParameterType);
         }
-
-        public interface ITestEvent : IActorEvents
-        {
-            void Notify();
-        }
-
-        public interface ITestEventWithArg : IActorEvents
-        {
-            void NotifyWithArg(int value);
-        }
     }
 
     public sealed class CreateProxyGenerator : ActorEventProxyGeneratorBuilderTest
@@ -99,11 +99,6 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             var generator = (ActorEventProxyGenerator)result.ProxyGenerator;
             ActorEventProxy proxy = generator.CreateActorEventProxy();
             Assert.Equal(result.ProxyType, proxy.GetType());
-        }
-
-        public interface ITestEvent : IActorEvents
-        {
-            void Notify();
         }
     }
 
@@ -148,11 +143,6 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             subscriber.Verify(
                 _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
                 Times.Once);
-        }
-
-        public interface ITestEventWithArg : IActorEvents
-        {
-            void NotifyWithArg(int value);
         }
     }
 
