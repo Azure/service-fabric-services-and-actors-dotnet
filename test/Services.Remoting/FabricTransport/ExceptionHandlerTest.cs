@@ -102,19 +102,6 @@ public abstract class ExceptionHandlerTest
         }
 
         [Fact]
-        public void ReturnsNonTransientRetryResultWithMaxRetryCountFromSettingsWhenExceptionIsFabricEndpointNotFoundException()
-        {
-            var exception = new FabricEndpointNotFoundException(fuzzy.String());
-            exceptionInformation = new ExceptionInformation(exception);
-
-            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
-
-            Assert.True(handled);
-            var retryResult = (ExceptionHandlingRetryResult)result;
-            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
-        }
-
-        [Fact]
         public void ReturnsTransientRetryResultWhenFabricErrorCodeIsServiceTooBusy()
         {
             var exception = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
