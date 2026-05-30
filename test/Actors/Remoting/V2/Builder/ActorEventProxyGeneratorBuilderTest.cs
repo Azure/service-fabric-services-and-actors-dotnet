@@ -34,16 +34,6 @@ public abstract class ActorEventProxyGeneratorBuilderTest
     ActorEventProxyGeneratorBuilderTest() =>
         sut = new ActorEventProxyGeneratorBuilder(codeBuilder);
 
-    public interface ITestEvent : IActorEvents
-    {
-        void Notify();
-    }
-
-    public interface ITestEventWithArg : IActorEvents
-    {
-        void NotifyWithArg(int value);
-    }
-
     public sealed class AddInterfaceImplementations : ActorEventProxyGeneratorBuilderTest
     {
         readonly Type proxyInterfaceType = typeof(ITestEvent);
@@ -155,6 +145,16 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             ActorEventProxy proxy = generator.CreateActorEventProxy();
             Assert.Same(result.ProxyType, proxy.GetType());
         }
+    }
+
+    public interface ITestEvent : IActorEvents
+    {
+        void Notify();
+    }
+
+    public interface ITestEventWithArg : IActorEvents
+    {
+        void NotifyWithArg(int value);
     }
 
     sealed class TestActorEventCodeBuilder : CodeBuilder
