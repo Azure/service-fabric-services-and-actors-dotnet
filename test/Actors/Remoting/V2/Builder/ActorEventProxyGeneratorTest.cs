@@ -28,7 +28,7 @@ public abstract class ActorEventProxyGeneratorTest
     public sealed class Constructor : ActorEventProxyGeneratorTest
     {
         [Fact]
-        public void PassesProxyInterfaceTypeToBase() =>
+        public void InitializesProxyInterfaceType() =>
             Assert.Same(proxyInterfaceType, sut.ProxyInterfaceType);
 
         [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for proxyActivator.
