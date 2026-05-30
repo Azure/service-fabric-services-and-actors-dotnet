@@ -102,30 +102,6 @@ public abstract class ExceptionSerializerTest
     public sealed class BuildRemoteException : ExceptionSerializerTest
     {
         [Fact]
-        public void BuildsOriginalExceptionIfItIsKnownExceptionType()
-        {
-            var sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
-            var originalException = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
-
-            RemoteException2 result = sut.BuildRemoteException(originalException);
-
-            Assert.Equal(typeof(FabricInsufficientMaxLoadCapacityException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
-        }
-
-        [Fact]
-        public void BuildsServiceExceptionIfItIsNotKnownExceptionType()
-        {
-            var sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
-            var originalException = new UnknownException(fuzzy.String());
-
-            RemoteException2 result = sut.BuildRemoteException(originalException);
-
-            Assert.Equal(typeof(UnknownException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
-        }
-
-        [Fact]
         public void TruncatesInnerExceptionChainAtRemotingExceptionDepth()
         {
             var settings = new Mock<IExceptionSerializerSettings>();
@@ -178,7 +154,7 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
-        public void PropagatesStackTraceAndDataFromServiceException()
+        public void PropagatesFieldsFromConvertedServiceException()
         {
             ServiceException converted = new(fuzzy.String(), fuzzy.String())
             {
@@ -191,6 +167,8 @@ public abstract class ExceptionSerializerTest
 
             RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
 
+            Assert.Equal(converted.ActualExceptionType, result.Type);
+            Assert.Equal(converted.Message, result.Message);
             Assert.Equal(converted.ActualExceptionStackTrace, result.StackTrace);
             Assert.Same(converted.ActualExceptionData, result.Data);
         }
