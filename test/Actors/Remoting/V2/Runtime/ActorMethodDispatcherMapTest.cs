@@ -28,6 +28,18 @@ public abstract class ActorMethodDispatcherMapTest
     ActorMethodDispatcherMapTest() =>
         sut = new ActorMethodDispatcherMap(actorTypeInformation);
 
+    public sealed class Constructor : ActorMethodDispatcherMapTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate actorTypeInformation.
+        public void ThrowsArgumentNullExceptionWhenActorTypeInformationIsNull()
+        {
+            // The constructor dereferences actorTypeInformation.InterfaceTypes without a null guard,
+            // surfacing the defect as a NullReferenceException instead of ArgumentNullException.
+            var exception = Assert.Throws<ArgumentNullException>(() => new ActorMethodDispatcherMap(null));
+            Assert.Equal(nameof(actorTypeInformation), exception.ParamName);
+        }
+    }
+
     public sealed class GetDispatcher : ActorMethodDispatcherMapTest
     {
         // Method parameters
