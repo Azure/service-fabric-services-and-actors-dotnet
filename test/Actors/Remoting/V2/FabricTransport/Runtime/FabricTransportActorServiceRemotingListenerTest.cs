@@ -72,13 +72,33 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
-            // The 3-arg constructor delegates to the 5-arg overload, whose InitializeSerializerManager substitutes
-            // FabricTransportRemotingListenerSettings.GetDefault() when listenerSettings is null, so the
-            // ActorRemotingMessageHeaderSerializer is sized by the default buffer settings and UseWrappedMessage
-            // takes its default value. This branch is observable only through the ActorRemotingSerializationManager
-            // held by the base FabricTransportMessageHandler, which is constructed by the base constructor that
-            // instantiates FabricTransportListener.
+        public void UsesLoadedListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
+            // The 3-arg constructor delegates to the 5-arg overload, which evaluates
+            // SetEndPointResourceName(listenerSettings, actorService) before InitializeSerializerManager runs.
+            // When listenerSettings is null, SetEndPointResourceName obtains it from
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings, which returns settings
+            // populated by FabricTransportRemotingListenerSettings.TryLoadFrom from the configuration section
+            // named by ActorNameFormat.GetFabricServiceTransportSettingsSectionName. InitializeSerializerManager
+            // therefore sizes the ActorRemotingMessageHeaderSerializer by the loaded HeaderBufferSize and
+            // HeaderMaxBufferCount and uses the loaded UseWrappedMessage. This branch is observable only through
+            // the ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
+            throw new NotImplementedException();
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
+        public void FallsBackToDefaultListenerSettingsForSerializationManagerWhenConfigLoadFails() =>
+            // The 3-arg constructor delegates to the 5-arg overload, which evaluates
+            // SetEndPointResourceName(listenerSettings, actorService) before InitializeSerializerManager runs.
+            // When listenerSettings is null and FabricTransportRemotingListenerSettings.TryLoadFrom fails,
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), so the ActorRemotingMessageHeaderSerializer
+            // is sized by the default HeaderBufferSize and HeaderMaxBufferCount and UseWrappedMessage takes its
+            // default value. The listenerSettings ??= GetDefault() inside InitializeSerializerManager itself is
+            // unreachable from this constructor path because SetEndPointResourceName has already substituted
+            // non-null settings; it is defensive code for callers that might invoke InitializeSerializerManager
+            // without going through SetEndPointResourceName. This branch is observable only through the
+            // ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
@@ -176,12 +196,33 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
-            // InitializeSerializerManager substitutes FabricTransportRemotingListenerSettings.GetDefault() when the
-            // caller passes null, so the ActorRemotingMessageHeaderSerializer is sized by the default buffer
-            // settings and UseWrappedMessage takes its default value. This branch is observable only through the
-            // ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is constructed
-            // by the base constructor that instantiates FabricTransportListener.
+        public void UsesLoadedListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
+            // The 5-arg constructor evaluates SetEndPointResourceName(listenerSettings, actorService) before
+            // InitializeSerializerManager in the chained base(...) call. When listenerSettings is null,
+            // SetEndPointResourceName obtains it from
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings, which returns settings
+            // populated by FabricTransportRemotingListenerSettings.TryLoadFrom from the configuration section
+            // named by ActorNameFormat.GetFabricServiceTransportSettingsSectionName. InitializeSerializerManager
+            // therefore sizes the ActorRemotingMessageHeaderSerializer by the loaded HeaderBufferSize and
+            // HeaderMaxBufferCount and uses the loaded UseWrappedMessage. This branch is observable only through
+            // the ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
+            throw new NotImplementedException();
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
+        public void FallsBackToDefaultListenerSettingsForSerializationManagerWhenConfigLoadFails() =>
+            // The 5-arg constructor evaluates SetEndPointResourceName(listenerSettings, actorService) before
+            // InitializeSerializerManager in the chained base(...) call. When listenerSettings is null and
+            // FabricTransportRemotingListenerSettings.TryLoadFrom fails,
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), so the ActorRemotingMessageHeaderSerializer
+            // is sized by the default HeaderBufferSize and HeaderMaxBufferCount and UseWrappedMessage takes its
+            // default value. The listenerSettings ??= GetDefault() inside InitializeSerializerManager itself is
+            // unreachable from this constructor path because SetEndPointResourceName has already substituted
+            // non-null settings; it is defensive code for callers that might invoke InitializeSerializerManager
+            // without going through SetEndPointResourceName. This branch is observable only through the
+            // ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
@@ -274,13 +315,33 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
-            // The 4-arg constructor delegates to the 5-arg overload, whose InitializeSerializerManager substitutes
-            // FabricTransportRemotingListenerSettings.GetDefault() when listenerSettings is null, so the
-            // ActorRemotingMessageHeaderSerializer is sized by the default buffer settings and UseWrappedMessage
-            // takes its default value. This branch is observable only through the ActorRemotingSerializationManager
-            // held by the base FabricTransportMessageHandler, which is constructed by the base constructor that
-            // instantiates FabricTransportListener.
+        public void UsesLoadedListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
+            // The 4-arg constructor delegates to the 5-arg overload, which evaluates
+            // SetEndPointResourceName(listenerSettings, actorService) before InitializeSerializerManager runs.
+            // When listenerSettings is null, SetEndPointResourceName obtains it from
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings, which returns settings
+            // populated by FabricTransportRemotingListenerSettings.TryLoadFrom from the configuration section
+            // named by ActorNameFormat.GetFabricServiceTransportSettingsSectionName. InitializeSerializerManager
+            // therefore sizes the ActorRemotingMessageHeaderSerializer by the loaded HeaderBufferSize and
+            // HeaderMaxBufferCount and uses the loaded UseWrappedMessage. This branch is observable only through
+            // the ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
+            throw new NotImplementedException();
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
+        public void FallsBackToDefaultListenerSettingsForSerializationManagerWhenConfigLoadFails() =>
+            // The 4-arg constructor delegates to the 5-arg overload, which evaluates
+            // SetEndPointResourceName(listenerSettings, actorService) before InitializeSerializerManager runs.
+            // When listenerSettings is null and FabricTransportRemotingListenerSettings.TryLoadFrom fails,
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), so the ActorRemotingMessageHeaderSerializer
+            // is sized by the default HeaderBufferSize and HeaderMaxBufferCount and UseWrappedMessage takes its
+            // default value. The listenerSettings ??= GetDefault() inside InitializeSerializerManager itself is
+            // unreachable from this constructor path because SetEndPointResourceName has already substituted
+            // non-null settings; it is defensive code for callers that might invoke InitializeSerializerManager
+            // without going through SetEndPointResourceName. This branch is observable only through the
+            // ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is
+            // constructed by the base constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
