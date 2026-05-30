@@ -184,9 +184,10 @@ public abstract class ActorEventSubscriberManagerTest
         readonly ActorId actorId = fuzzy.ActorId();
         readonly Type eventInterfaceType = typeof(IEventA);
         readonly object instance = new();
+        readonly FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
 
         public TryUnregisterSubscriber() =>
-            sut.RegisterEventDispatchers(new[] { NewDispatcher(typeof(IEventA)) });
+            sut.RegisterEventDispatchers(new[] { dispatcher });
 
         [Fact]
         public void ReturnsFalseAndOutputsNullWhenSubscriberIsNotRegistered()
@@ -223,8 +224,6 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void RemovesSubscriberSoHandleOneWayMessageNoLongerDispatches()
         {
-            FakeDispatcher dispatcher = NewDispatcher(eventInterfaceType);
-            sut.RegisterEventDispatchers(new[] { dispatcher });
             SubscriptionInfo info = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
