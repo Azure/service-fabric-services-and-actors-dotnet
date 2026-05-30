@@ -156,6 +156,8 @@ public abstract class ExceptionDeserializerTest
             Exception firstConverted = new InvalidOperationException(fuzzy.String());
             Exception secondConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            string firstMessage = fuzzy.String();
+            string secondMessage = firstMessage + " " + fuzzy.String();
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -167,14 +169,14 @@ public abstract class ExceptionDeserializerTest
                     new RemoteException2
                     {
                         Type = fuzzy.String(),
-                        Message = fuzzy.String(),
+                        Message = firstMessage,
                         StackTrace = fuzzy.String(),
                         Data = FuzzyData(),
                     },
                     new RemoteException2
                     {
                         Type = fuzzy.String(),
-                        Message = fuzzy.String(),
+                        Message = secondMessage,
                         StackTrace = fuzzy.String(),
                         Data = FuzzyData(),
                     },
@@ -492,6 +494,8 @@ public abstract class ExceptionDeserializerTest
             Exception firstConverted = new InvalidOperationException(fuzzy.String());
             Exception secondConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            string firstMessage = fuzzy.String();
+            string secondMessage = firstMessage + " " + fuzzy.String();
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -503,14 +507,14 @@ public abstract class ExceptionDeserializerTest
                     new RemoteException2
                     {
                         Type = fuzzy.String(),
-                        Message = fuzzy.String(),
+                        Message = firstMessage,
                         StackTrace = fuzzy.String(),
                         Data = FuzzyData(),
                     },
                     new RemoteException2
                     {
                         Type = fuzzy.String(),
-                        Message = fuzzy.String(),
+                        Message = secondMessage,
                         StackTrace = fuzzy.String(),
                         Data = FuzzyData(),
                     },
