@@ -271,11 +271,11 @@ public abstract class ActorEventSubscriberManagerTest
 
     sealed class FakeDispatcher : ActorMethodDispatcherBase
     {
-        public int OnDispatchCount;
-        public object LastRemotedObject;
-        public int LastMethodId;
-        public IServiceRemotingRequestMessageBody LastRequestBody;
-        public Exception ToThrow;
+        internal int OnDispatchCount;
+        internal object LastRemotedObject;
+        internal int LastMethodId;
+        internal IServiceRemotingRequestMessageBody LastRequestBody;
+        internal Exception ToThrow;
 
         protected override void OnDispatch(int methodId, object remotedObject, IServiceRemotingRequestMessageBody requestBody)
         {
