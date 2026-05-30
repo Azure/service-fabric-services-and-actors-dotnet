@@ -75,6 +75,40 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             MethodInfo target = mapping.TargetMethods[Array.IndexOf(mapping.InterfaceMethods, typeof(ITestEventWithArg).GetMethod(nameof(ITestEventWithArg.NotifyWithArg)))];
             Assert.Equal(typeof(int), target.GetParameters().Single().ParameterType);
         }
+
+        [Fact]
+        public void EmitsExplicitMethodThatRaisesEventOnSubscribers()
+        {
+            InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg));
+            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { description });
+            ActorEventProxy proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
+            var subscriber = new Mock<IActorEventSubscriberProxy>() { DefaultValue = DefaultValue.Mock };
+            _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
+            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(new WrappedRequestMessageFactory());
+            int actualInterfaceId = 0;
+            int actualMethodId = 0;
+            IServiceRemotingRequestMessageBody actualBody = null;
+            _ = subscriber.Setup(_ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()))
+                .Callback((int interfaceId, int methodId, IServiceRemotingRequestMessageBody body) =>
+                {
+                    actualInterfaceId = interfaceId;
+                    actualMethodId = methodId;
+                    actualBody = body;
+                });
+            proxy.AddSubscriber(subscriber.Object);
+            int value = fuzzy.Int32();
+
+            ((ITestEventWithArg)proxy).NotifyWithArg(value);
+
+            Assert.Equal(description.Id, actualInterfaceId);
+            Assert.Equal(description.Methods.Single().Id, actualMethodId);
+            var actualWrappedBody = (WrappedRemotingMessageBody)actualBody;
+            object wrappedRequest = actualWrappedBody.Value;
+            Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
+            subscriber.Verify(
+                _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
+                Times.Once);
+        }
     }
 
     public sealed class CreateProxyGenerator : ActorEventProxyGeneratorBuilderTest
@@ -99,50 +133,6 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             var generator = (ActorEventProxyGenerator)result.ProxyGenerator;
             ActorEventProxy proxy = generator.CreateActorEventProxy();
             Assert.Equal(result.ProxyType, proxy.GetType());
-        }
-    }
-
-    public sealed class InvokeNotifiesSubscribers : ActorEventProxyGeneratorBuilderTest
-    {
-        static readonly InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg));
-
-        readonly ActorEventProxy proxy;
-        readonly Mock<IActorEventSubscriberProxy> subscriber = new() { DefaultValue = DefaultValue.Mock };
-
-        public InvokeNotifiesSubscribers()
-        {
-            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { description });
-            proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
-            _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
-            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(new WrappedRequestMessageFactory());
-        }
-
-        [Fact]
-        public void RaisesEventOnSubscriberWithInterfaceMethodIdsAndBodyCarryingArgument()
-        {
-            int actualInterfaceId = 0;
-            int actualMethodId = 0;
-            IServiceRemotingRequestMessageBody actualBody = null;
-            _ = subscriber.Setup(_ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()))
-                .Callback((int interfaceId, int methodId, IServiceRemotingRequestMessageBody body) =>
-                {
-                    actualInterfaceId = interfaceId;
-                    actualMethodId = methodId;
-                    actualBody = body;
-                });
-            proxy.AddSubscriber(subscriber.Object);
-            int value = fuzzy.Int32();
-
-            ((ITestEventWithArg)proxy).NotifyWithArg(value);
-
-            Assert.Equal(description.Id, actualInterfaceId);
-            Assert.Equal(description.Methods.Single().Id, actualMethodId);
-            var actualWrappedBody = (WrappedRemotingMessageBody)actualBody;
-            object wrappedRequest = actualWrappedBody.Value;
-            Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
-            subscriber.Verify(
-                _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
-                Times.Once);
         }
     }
 
