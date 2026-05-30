@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Runtime;
+using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
@@ -310,8 +311,11 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // The 5-arg constructor forwards messageHandler directly to the base
             // FabricTransportServiceRemotingListener constructor, which does not validate it and passes it into
             // new FabricTransportMessageHandler(...). The null reference surfaces as NullReferenceException
-            // instead of ArgumentNullException. A non-null actorService isolates the messageHandler validation
-            // path so the assertion does not surface unrelated actorService validation if the SUT is fixed.
+            // instead of ArgumentNullException. A fully constructed ActorService (rather than the uninitialized
+            // shared fixture) isolates the messageHandler validation path so neither GetContext nor
+            // SetEndPointResourceName surfaces an unrelated NullReferenceException or
+            // ArgumentNullException("serviceContext") when the SUT is fixed.
+            var actorService = TestMocksRepository.GetActorService<TestActor>();
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: actorService,
                 messageHandler: null,
