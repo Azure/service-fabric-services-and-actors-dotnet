@@ -3,6 +3,7 @@
 
 using System;
 using System.Fabric;
+using Fuzzy;
 using Microsoft.ServiceFabric.Services.Communication.Client;
 using Xunit;
 
@@ -10,6 +11,8 @@ namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
 
 public abstract class ExceptionHandlerTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     readonly IExceptionHandler sut = new ExceptionHandler();
 
     public sealed class TryHandleException : ExceptionHandlerTest
@@ -31,7 +34,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsFalseWhenFabricExceptionIsNotRetriable()
         {
-            var exceptionInformation = new ExceptionInformation(new FabricException("not retriable", FabricErrorCode.Unknown));
+            var exceptionInformation = new ExceptionInformation(new FabricException(fuzzy.String(), FabricErrorCode.Unknown));
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
@@ -42,7 +45,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsNonTransientRetryResultWhenExceptionIsFabricCannotConnectException()
         {
-            var exception = new FabricCannotConnectException("cannot connect");
+            var exception = new FabricCannotConnectException(fuzzy.String());
             var exceptionInformation = new ExceptionInformation(exception);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
@@ -57,7 +60,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsNonTransientRetryResultWhenExceptionIsFabricEndpointNotFoundException()
         {
-            var exception = new FabricEndpointNotFoundException("endpoint not found");
+            var exception = new FabricEndpointNotFoundException(fuzzy.String());
             var exceptionInformation = new ExceptionInformation(exception);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
@@ -72,7 +75,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsTransientRetryResultWhenFabricErrorCodeIsServiceTooBusy()
         {
-            var exception = new FabricException("too busy", FabricErrorCode.ServiceTooBusy);
+            var exception = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
             var exceptionInformation = new ExceptionInformation(exception);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
