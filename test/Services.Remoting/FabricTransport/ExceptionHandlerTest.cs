@@ -5,6 +5,7 @@ using System;
 using System.Fabric;
 using Fuzzy;
 using Microsoft.ServiceFabric.Services.Communication.Client;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
@@ -84,14 +85,21 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
             var exceptionInformation = new ExceptionInformation(exception);
+            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
+            Mock<IRetryPolicy> retryPolicy = new();
+            _ = retryPolicy
+                .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && p.IsTransient)))
+                .Returns(expectedRetryDelay);
+            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
-            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.True(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(int.MaxValue, retryResult.MaxRetryCount);
+            Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
         }
     }
 }
