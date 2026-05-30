@@ -56,13 +56,10 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void AppendsDefaultConvertorsToCustomList()
         {
-            // Arrange
             var customConvertors = new List<IExceptionConvertor> { new FabricExceptionConvertor() };
 
-            // Act
             var serializer = ExceptionSerializer.CreateDefault(customConvertors, new FabricTransportRemotingListenerSettings());
 
-            // Assert
             IEnumerable<IExceptionConvertor> actualConvertors = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
             Assert.Collection(
                 actualConvertors,
@@ -75,7 +72,6 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void UsesDefaultConvertorsIfNullPassed()
         {
-            // Arrange
             var expectedConvertors = new List<IExceptionConvertor>
             {
                 new SystemExceptionConvertor(),
@@ -83,10 +79,8 @@ public abstract class ExceptionSerializerTest
                 new DefaultExceptionConvertor()
             };
 
-            // Act
             var serializer = ExceptionSerializer.CreateDefault(null, new FabricTransportRemotingListenerSettings());
 
-            // Assert
             IEnumerable<IExceptionConvertor> actualConvertors = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
             Assert.Equal(expectedConvertors.Count, actualConvertors.Count());
             for (int i = 0; i < expectedConvertors.Count; i++)
