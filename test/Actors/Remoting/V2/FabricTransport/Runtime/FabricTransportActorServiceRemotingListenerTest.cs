@@ -95,7 +95,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // be instantiated. A mocked serializationProvider supplies a non-null message body factory so
             // execution reaches the actorService validation.
             var serializationProvider = new Mock<IServiceRemotingMessageSerializationProvider>();
-            serializationProvider.Setup(p => p.CreateMessageBodyFactory()).Returns(Mock.Of<IServiceRemotingMessageBodyFactory>());
+            _ = serializationProvider.Setup(_ => _.CreateMessageBodyFactory()).Returns(Mock.Of<IServiceRemotingMessageBodyFactory>());
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: null,
                 serializationProvider: serializationProvider.Object,
