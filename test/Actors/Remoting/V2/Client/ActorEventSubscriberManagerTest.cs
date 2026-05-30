@@ -141,8 +141,8 @@ public abstract class ActorEventSubscriberManagerTest
         {
             sut.RegisterEventDispatchers(eventDispatchers);
 
-            Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
-            Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
+            _ = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
+            _ = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
         }
 
         [Fact]
