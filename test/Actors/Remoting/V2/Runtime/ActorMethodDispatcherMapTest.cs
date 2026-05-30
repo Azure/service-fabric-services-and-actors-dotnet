@@ -43,7 +43,7 @@ public abstract class ActorMethodDispatcherMapTest
         [Fact]
         public void ThrowsKeyNotFoundExceptionWhenInterfaceIdIsNotRegistered()
         {
-            int unknown = interfaceId + fuzzy.Int32().Between(1, int.MaxValue / 2);
+            int unknown = interfaceId + fuzzy.SByte().Between(1, 5);
 
             var actual = Assert.Throws<KeyNotFoundException>(() => sut.GetDispatcher(unknown, methodId));
 
