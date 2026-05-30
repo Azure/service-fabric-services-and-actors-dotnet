@@ -73,9 +73,11 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         [Fact]
         public void EmitsExplicitMethodThatRaisesEventOnSubscribers()
         {
+            // Arrange
             InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg));
             ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { description });
             ActorEventProxy proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
+
             IServiceRemotingRequestMessageBody expectedBody = Mock.Of<IServiceRemotingRequestMessageBody>();
             object actualWrappedRequest = null;
             var factory = new Mock<IServiceRemotingMessageBodyFactory>();
@@ -87,14 +89,18 @@ public abstract class ActorEventProxyGeneratorBuilderTest
                     It.IsAny<object>()))
                 .Callback((string _, string _, int _, object wrapped) => actualWrappedRequest = wrapped)
                 .Returns(expectedBody);
+
             var subscriber = new Mock<IActorEventSubscriberProxy>() { DefaultValue = DefaultValue.Mock };
             _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
             _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(factory.Object);
             proxy.AddSubscriber(subscriber.Object);
+
             int value = fuzzy.Int32();
 
+            // Act
             ((ITestEventWithArg)proxy).NotifyWithArg(value);
 
+            // Assert
             Assert.Equal(value, actualWrappedRequest.Field<int>().Value);
             factory.Verify(
                 _ => _.CreateRequest(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<object>()),
