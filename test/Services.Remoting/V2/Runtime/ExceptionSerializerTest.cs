@@ -267,6 +267,14 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
+        public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(
+                () => ExceptionSerializer.CreateDefault(exceptionConvertors, null));
+            Assert.Equal(nameof(settings), thrown.ParamName);
+        }
+
+        [Fact]
         public void UsesPassedSettings()
         {
             var settings = new Mock<IExceptionSerializerSettings>();
