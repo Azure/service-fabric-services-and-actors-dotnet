@@ -62,20 +62,6 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
             throw new NotImplementedException();
 
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
-        {
-            // CreateActorRemotingDispatcher is the first argument evaluated when chaining to the 5-arg constructor
-            // and instantiates ActorServiceRemotingDispatcher, whose constructor calls
-            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
-            // be instantiated.
-            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
-                actorService: null,
-                listenerSettings: null,
-                exceptionConvertors: null));
-            Assert.Equal(nameof(actorService), exception.ParamName);
-        }
-
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void PassesActorRemotingSerializationManagerToBase() =>
             // The 3-arg constructor delegates to the 5-arg overload, which calls InitializeSerializerManager to
@@ -147,6 +133,20 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // CreateActorRemotingDispatcher is the first argument evaluated when chaining to the 5-arg constructor
+            // and instantiates ActorServiceRemotingDispatcher, whose constructor calls
+            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
+            // be instantiated.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal(nameof(actorService), exception.ParamName);
+        }
     }
 
     public sealed class Constructor_ActorService_IServiceRemotingMessageHandler_FabricTransportRemotingListenerSettings_IServiceRemotingMessageSerializationProvider_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
