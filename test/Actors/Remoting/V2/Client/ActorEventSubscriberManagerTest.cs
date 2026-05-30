@@ -260,13 +260,13 @@ public abstract class ActorEventSubscriberManagerTest
 
         protected override void OnDispatch(int methodId, object remotedObject, IServiceRemotingRequestMessageBody requestBody)
         {
-            this.OnDispatchCount++;
-            this.LastMethodId = methodId;
-            this.LastRemotedObject = remotedObject;
-            this.LastRequestBody = requestBody;
-            if (this.ToThrow != null)
+            OnDispatchCount++;
+            LastMethodId = methodId;
+            LastRemotedObject = remotedObject;
+            LastRequestBody = requestBody;
+            if (ToThrow != null)
             {
-                throw this.ToThrow;
+                throw ToThrow;
             }
         }
 
