@@ -34,6 +34,8 @@ public abstract class ActorEventProxyGeneratorTest
         [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for proxyActivator.
         public void ThrowsArgumentNullExceptionWhenProxyActivatorIsNull()
         {
+            // The constructor stores proxyActivator without validation; CreateActorEventProxy() later dereferences
+            // it and throws NullReferenceException. This test documents the expected constructor-time guard.
             var exception = Assert.Throws<ArgumentNullException>(() => new ActorEventProxyGenerator(proxyInterfaceType, null));
             Assert.Equal(nameof(proxyActivator), exception.ParamName);
         }
