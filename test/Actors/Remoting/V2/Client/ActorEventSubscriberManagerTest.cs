@@ -38,7 +38,7 @@ public abstract class ActorEventSubscriberManagerTest
         public HandleOneWayMessage()
         {
             sut = base.sut;
-            base.sut.RegisterEventDispatchers(new[] { dispatcher });
+            base.sut.RegisterEventDispatchers([dispatcher]);
             info = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), instance);
             requestMessage = NewRequestMessage(info, typeof(IEventA));
         }
@@ -90,7 +90,7 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenSubscriberEventIdDiffersFromHeaderInterfaceId()
         {
-            base.sut.RegisterEventDispatchers(new[] { NewDispatcher(typeof(IEventB)) });
+            base.sut.RegisterEventDispatchers([NewDispatcher(typeof(IEventB))]);
             SubscriptionInfo otherInfo = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
 
             // Route to the IEventB subscription via its id, but keep header InterfaceId == eventA.
@@ -121,7 +121,7 @@ public abstract class ActorEventSubscriberManagerTest
             FakeDispatcher dispatcherA = NewDispatcher(typeof(IEventA));
             FakeDispatcher dispatcherB = NewDispatcher(typeof(IEventB));
 
-            sut.RegisterEventDispatchers(new[] { dispatcherA, dispatcherB });
+            sut.RegisterEventDispatchers([dispatcherA, dispatcherB]);
 
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
@@ -138,8 +138,8 @@ public abstract class ActorEventSubscriberManagerTest
             FakeDispatcher first = NewDispatcher(typeof(IEventA));
             FakeDispatcher second = NewDispatcher(typeof(IEventA));
 
-            sut.RegisterEventDispatchers(new[] { first });
-            sut.RegisterEventDispatchers(new[] { second });
+            sut.RegisterEventDispatchers([first]);
+            sut.RegisterEventDispatchers([second]);
 
             SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
             Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, typeof(IEventA));
@@ -160,7 +160,7 @@ public abstract class ActorEventSubscriberManagerTest
         readonly object instance = new();
 
         public RegisterSubscriber() =>
-            sut.RegisterEventDispatchers(new[] { NewDispatcher(typeof(IEventA)) });
+            sut.RegisterEventDispatchers([NewDispatcher(typeof(IEventA))]);
 
         [Fact]
         public void ReturnsActiveSubscriptionInfoWithSubscriberMatchingArguments()
@@ -196,7 +196,7 @@ public abstract class ActorEventSubscriberManagerTest
         readonly FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
 
         public TryUnregisterSubscriber() =>
-            sut.RegisterEventDispatchers(new[] { dispatcher });
+            sut.RegisterEventDispatchers([dispatcher]);
 
         [Fact]
         public void ReturnsTrueAndOutputsRegisteredInfoMarkedInactive()
