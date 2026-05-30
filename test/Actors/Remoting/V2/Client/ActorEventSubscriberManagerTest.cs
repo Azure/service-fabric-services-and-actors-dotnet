@@ -7,6 +7,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.Actors.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 using Microsoft.ServiceFabric.Actors.Tests;
@@ -19,8 +20,7 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
 
 public abstract class ActorEventSubscriberManagerTest
 {
-    readonly ActorEventSubscriberManager sut =
-        (ActorEventSubscriberManager)Activator.CreateInstance(typeof(ActorEventSubscriberManager), nonPublic: true);
+    readonly ActorEventSubscriberManager sut = Type<ActorEventSubscriberManager>.New();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
