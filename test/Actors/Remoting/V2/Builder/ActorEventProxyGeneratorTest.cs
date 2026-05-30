@@ -15,6 +15,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 public abstract class ActorEventProxyGeneratorTest
 {
     readonly ActorEventProxyGenerator sut;
+
+    // Constructor parameters
     readonly Type proxyInterfaceType = fuzzy.Type();
     readonly Mock<IProxyActivator> proxyActivator = new();
 
