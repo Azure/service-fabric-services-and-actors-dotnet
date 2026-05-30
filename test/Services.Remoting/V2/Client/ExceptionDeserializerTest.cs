@@ -390,7 +390,7 @@ public abstract class ExceptionDeserializerTest
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
                 out converted)).Returns(true);
-            Stream stream = SerializeRemoteException(serialized);
+            using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(
@@ -416,7 +416,7 @@ public abstract class ExceptionDeserializerTest
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
                 out converted)).Returns(true);
-            Stream stream = SerializeRemoteException(serialized);
+            using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(
@@ -442,7 +442,7 @@ public abstract class ExceptionDeserializerTest
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
                 out unused)).Returns(false);
-            Stream stream = SerializeRemoteException(serialized);
+            using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(
@@ -466,9 +466,10 @@ public abstract class ExceptionDeserializerTest
         {
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
             Exception expected = CaptureDeserializationException(garbage);
+            using var stream = new MemoryStream(garbage);
 
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
-                () => sut.DeserializeRemoteExceptionAndThrowAsync(new MemoryStream(garbage)));
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Equal(expected.GetType().FullName, svcEx.ActualExceptionType);
             Assert.Contains(expected.GetType().FullName, svcEx.Message);
