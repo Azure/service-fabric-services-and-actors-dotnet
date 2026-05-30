@@ -43,7 +43,7 @@ public abstract class ExceptionHandlerTest
         }
 
         [Fact]
-        public void ReturnsNonTransientRetryResultWhenExceptionIsFabricCannotConnectException()
+        public void ReturnsNonTransientRetryResultWithExpectedRetryDelayWhenExceptionIsFabricCannotConnectException()
         {
             var exception = new FabricCannotConnectException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
@@ -60,12 +60,24 @@ public abstract class ExceptionHandlerTest
             var retryResult = (ExceptionHandlingRetryResult)result;
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
         }
 
         [Fact]
-        public void ReturnsNonTransientRetryResultWhenExceptionIsFabricEndpointNotFoundException()
+        public void ReturnsNonTransientRetryResultWithMaxRetryCountFromSettingsWhenExceptionIsFabricCannotConnectException()
+        {
+            var exception = new FabricCannotConnectException(fuzzy.String());
+            exceptionInformation = new ExceptionInformation(exception);
+
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+
+            Assert.True(handled);
+            var retryResult = (ExceptionHandlingRetryResult)result;
+            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+        }
+
+        [Fact]
+        public void ReturnsNonTransientRetryResultWithExpectedRetryDelayWhenExceptionIsFabricEndpointNotFoundException()
         {
             var exception = new FabricEndpointNotFoundException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
@@ -82,8 +94,20 @@ public abstract class ExceptionHandlerTest
             var retryResult = (ExceptionHandlingRetryResult)result;
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
+        }
+
+        [Fact]
+        public void ReturnsNonTransientRetryResultWithMaxRetryCountFromSettingsWhenExceptionIsFabricEndpointNotFoundException()
+        {
+            var exception = new FabricEndpointNotFoundException(fuzzy.String());
+            exceptionInformation = new ExceptionInformation(exception);
+
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+
+            Assert.True(handled);
+            var retryResult = (ExceptionHandlingRetryResult)result;
+            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
         }
 
         [Fact]
