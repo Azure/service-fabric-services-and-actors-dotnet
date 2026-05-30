@@ -257,7 +257,6 @@ public abstract class ExceptionSerializerTest
     public sealed class CreateDefault : ExceptionSerializerTest
     {
         readonly IEnumerable<IExceptionConvertor> exceptionConvertors = null;
-        new readonly IExceptionSerializerSettings settings = new FabricTransportRemotingListenerSettings();
 
         [Fact]
         public void ConsultsCustomConvertorsBeforeFallingThroughToDefaults()
