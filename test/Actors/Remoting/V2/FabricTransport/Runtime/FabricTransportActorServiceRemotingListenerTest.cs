@@ -25,7 +25,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
     readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
     readonly IEnumerable<IExceptionConvertor> exceptionConvertors = [];
 
-    public sealed class Constructor_ActorService_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
+    public sealed class Constructor_ActorService_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor
+        : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void DelegatesToOverloadWithActorServiceRemotingDispatcher() =>
@@ -174,7 +175,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         }
     }
 
-    public sealed class Constructor_ActorService_IServiceRemotingMessageHandler_FabricTransportRemotingListenerSettings_IServiceRemotingMessageSerializationProvider_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
+    public sealed class Constructor_ActorService_IServiceRemotingMessageHandler_FabricTransportRemotingListenerSettings_IServiceRemotingMessageSerializationProvider_IEnumerableOfIExceptionConvertor
+        : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void PassesActorServiceContextToBase() =>
@@ -303,7 +305,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         }
     }
 
-    public sealed class Constructor_ActorService_IServiceRemotingMessageSerializationProvider_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
+    public sealed class Constructor_ActorService_IServiceRemotingMessageSerializationProvider_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor
+        : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
         public void DelegatesToOverloadWithActorServiceRemotingDispatcher() =>
