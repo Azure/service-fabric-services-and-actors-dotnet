@@ -87,7 +87,9 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenSubscriptionIdHasNoRegisteredSubscriber()
         {
-            headers.Object.ActorId = new ActorId(Guid.NewGuid());
+            byte[] bytes = info.Id.ToByteArray();
+            bytes[0] ^= 0xFF;
+            headers.Object.ActorId = new ActorId(new Guid(bytes));
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
