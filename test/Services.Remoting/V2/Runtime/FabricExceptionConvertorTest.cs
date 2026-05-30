@@ -16,6 +16,39 @@ public abstract class FabricExceptionConvertorTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
+    public sealed class GetInnerExceptions : FabricExceptionConvertorTest
+    {
+        [Fact]
+        public void ReturnsNullWhenFabricExceptionHasNoInnerException() =>
+            Assert.Null(sut.GetInnerExceptions(new FabricException(fuzzy.String())));
+
+        [Fact]
+        public void ReturnsArrayContainingInnerExceptionWhenFabricExceptionHasInnerException()
+        {
+            var inner = new InvalidOperationException(fuzzy.String());
+
+            Exception[] result = sut.GetInnerExceptions(new FabricException(fuzzy.String(), inner));
+
+            Exception actual = Assert.Single(result);
+            Assert.Same(inner, actual);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException type; unknown type throws KeyNotFoundException.
+        public void ThrowsKeyNotFoundExceptionWhenOriginalExceptionTypeIsNotKnown() =>
+            // FabricExceptionConvertor.GetInnerExceptions indexes FabricExceptionKnownTypes.ServiceExceptionConvertors
+            // directly without checking for known types, so any exception whose type FullName is not a registered key
+            // surfaces as KeyNotFoundException. Fixing the SUT to validate the exception type or to fall back to the
+            // base implementation is out of scope.
+            Assert.Throws<KeyNotFoundException>(() => sut.GetInnerExceptions(new InvalidOperationException(fuzzy.String())));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
+            // FabricExceptionConvertor.GetInnerExceptions dereferences originalException.GetType() before validating
+            // the argument, so a null argument surfaces as NullReferenceException rather than ArgumentNullException.
+            // Fixing the SUT to throw ArgumentNullException is out of scope.
+            Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
+    }
+
     public sealed class TryConvertToServiceException : FabricExceptionConvertorTest
     {
         // Method parameters
@@ -69,39 +102,6 @@ public abstract class FabricExceptionConvertorTest
             Assert.False(result);
             Assert.Null(serviceException);
         }
-    }
-
-    public sealed class GetInnerExceptions : FabricExceptionConvertorTest
-    {
-        [Fact]
-        public void ReturnsNullWhenFabricExceptionHasNoInnerException() =>
-            Assert.Null(sut.GetInnerExceptions(new FabricException(fuzzy.String())));
-
-        [Fact]
-        public void ReturnsArrayContainingInnerExceptionWhenFabricExceptionHasInnerException()
-        {
-            var inner = new InvalidOperationException(fuzzy.String());
-
-            Exception[] result = sut.GetInnerExceptions(new FabricException(fuzzy.String(), inner));
-
-            Exception actual = Assert.Single(result);
-            Assert.Same(inner, actual);
-        }
-
-        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException type; unknown type throws KeyNotFoundException.
-        public void ThrowsKeyNotFoundExceptionWhenOriginalExceptionTypeIsNotKnown() =>
-            // FabricExceptionConvertor.GetInnerExceptions indexes FabricExceptionKnownTypes.ServiceExceptionConvertors
-            // directly without checking for known types, so any exception whose type FullName is not a registered key
-            // surfaces as KeyNotFoundException. Fixing the SUT to validate the exception type or to fall back to the
-            // base implementation is out of scope.
-            Assert.Throws<KeyNotFoundException>(() => sut.GetInnerExceptions(new InvalidOperationException(fuzzy.String())));
-
-        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException; null dereference throws NullReferenceException.
-        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
-            // FabricExceptionConvertor.GetInnerExceptions dereferences originalException.GetType() before validating
-            // the argument, so a null argument surfaces as NullReferenceException rather than ArgumentNullException.
-            // Fixing the SUT to throw ArgumentNullException is out of scope.
-            Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
     }
 
     sealed class UnknownFabricException(string message) : FabricException(message)
