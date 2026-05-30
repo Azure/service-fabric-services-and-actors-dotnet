@@ -87,13 +87,9 @@ interface ITestActorSecond : IActor
 }
 
 [ActorService(Name = nameof(MultiInterfaceActor))]
-sealed class MultiInterfaceActor : Actor, ITestActorFirst, ITestActorSecond
+sealed class MultiInterfaceActor(ActorService actorService, ActorId actorId)
+    : Actor(actorService, actorId), ITestActorFirst, ITestActorSecond
 {
-    public MultiInterfaceActor(ActorService actorService, ActorId actorId)
-        : base(actorService, actorId)
-    {
-    }
-
     public Task FirstMethod() => throw new NotImplementedException();
 
     public Task SecondMethod() => throw new NotImplementedException();
