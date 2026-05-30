@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using System.Xml;
 using Fuzzy;
 using Microsoft.ServiceFabric.Services.Communication;
-using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Moq;
 using Xunit;
 
