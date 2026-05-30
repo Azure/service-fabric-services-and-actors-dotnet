@@ -127,7 +127,7 @@ public abstract class ActorEventSubscriberManagerTest
     public sealed class Instance : ActorEventSubscriberManagerTest
     {
         [Fact]
-        public void ReturnsSameInstance() =>
+        public void IsNotNull() =>
             Assert.NotNull(ActorEventSubscriberManager.Instance);
     }
 
