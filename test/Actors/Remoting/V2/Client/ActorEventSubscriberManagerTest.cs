@@ -127,7 +127,7 @@ public abstract class ActorEventSubscriberManagerTest
     public sealed class Instance : ActorEventSubscriberManagerTest
     {
         [Fact]
-        public void IsSameInstanceOnEveryRead() =>
+        public void ReturnsSameInstance() =>
             Assert.Same(ActorEventSubscriberManager.Instance, ActorEventSubscriberManager.Instance);
     }
 
