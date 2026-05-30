@@ -17,6 +17,7 @@ public abstract class ActorMethodDispatcherMapTest
 {
     readonly ActorMethodDispatcherMap sut;
 
+    // Constructor parameters
     readonly ActorTypeInformation actorTypeInformation = ActorTypeInformation.Get(typeof(TestActor));
 
     readonly ActorMethodDispatcherBase dispatcher = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
