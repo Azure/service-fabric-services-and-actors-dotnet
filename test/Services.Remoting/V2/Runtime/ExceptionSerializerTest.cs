@@ -105,17 +105,15 @@ public abstract class ExceptionSerializerTest
         public void TruncatesInnerExceptionChainAtRemotingExceptionDepth()
         {
             var settings = Mock.Of<IExceptionSerializerSettings>(_ => _.RemotingExceptionDepth == 2);
-            var convertor = new Mock<IExceptionConvertor>();
-            ServiceException placeholder;
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out placeholder))
-                .Callback(new TryConvertCallback((e, out result) =>
-                    result = new ServiceException(e.GetType().FullName, e.Message)))
-                .Returns(true);
-            _ = convertor.Setup(_ => _.GetInnerExceptions(It.IsAny<Exception>()))
-                .Returns<Exception>(e => e.InnerException == null ? null : [e.InnerException]);
             var leaf = new Exception(fuzzy.String());
             var middle = new Exception(fuzzy.String(), leaf);
             var root = new Exception(fuzzy.String(), middle);
+            ServiceException rootConverted = new(root.GetType().FullName, root.Message);
+            ServiceException middleConverted = new(middle.GetType().FullName, middle.Message);
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(root, out rootConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(middle, out middleConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.GetInnerExceptions(root)).Returns([middle]);
             var sut = new ExceptionSerializer([convertor.Object], settings);
 
             RemoteException2 result = sut.BuildRemoteException(root);
@@ -135,12 +133,13 @@ public abstract class ExceptionSerializerTest
             var second = new Exception(fuzzy.String());
             var third = new Exception(fuzzy.String());
             var root = new AggregateException(first, second, third);
+            ServiceException rootConverted = new(root.GetType().FullName, root.Message);
+            ServiceException firstConverted = new(first.GetType().FullName, first.Message);
+            ServiceException secondConverted = new(second.GetType().FullName, second.Message);
             var convertor = new Mock<IExceptionConvertor>();
-            ServiceException placeholder;
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out placeholder))
-                .Callback(new TryConvertCallback((e, out result) =>
-                    result = new ServiceException(e.GetType().FullName, e.Message)))
-                .Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(root, out rootConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(first, out firstConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(second, out secondConverted)).Returns(true);
             _ = convertor.Setup(_ => _.GetInnerExceptions(root)).Returns([first, second, third]);
             var sut = new ExceptionSerializer([convertor.Object], settings);
 
@@ -236,9 +235,6 @@ public abstract class ExceptionSerializerTest
 
             _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(null));
         }
-
-        // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
-        delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
     }
 
     public sealed class Constructor : ExceptionSerializerTest
