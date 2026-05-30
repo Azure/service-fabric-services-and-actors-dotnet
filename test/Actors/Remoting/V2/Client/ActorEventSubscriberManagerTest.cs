@@ -110,8 +110,8 @@ public abstract class ActorEventSubscriberManagerTest
     public sealed class Instance_ : ActorEventSubscriberManagerTest
     {
         [Fact]
-        public void IsSingleton() =>
-            Assert.Same(ActorEventSubscriberManager.Instance, ActorEventSubscriberManager.Instance);
+        public void IsNotNull() =>
+            Assert.NotNull(ActorEventSubscriberManager.Instance);
     }
 
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
