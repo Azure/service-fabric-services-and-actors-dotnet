@@ -340,7 +340,7 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesCustomConvertorsBeforeDefaults()
         {
-            var custom = new Mock<IExceptionConvertor>().Object;
+            var custom = Mock.Of<IExceptionConvertor>();
 
             var sut = ExceptionDeserializer.CreateDefault([custom]);
 
