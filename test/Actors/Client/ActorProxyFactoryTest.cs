@@ -39,7 +39,7 @@ public abstract class ActorProxyFactoryTest
     public sealed class Constructor_FuncOfIServiceRemotingCallbackMessageHandlerOfIServiceRemotingClientFactory_OperationRetrySettings : ActorProxyFactoryTest
     {
         [Fact]
-        public void CreatesProxyFactoryWithGivenFuncAndRetrySettings()
+        public void CreatesV2ProxyFactoryAndForwardsFuncAndRetrySettings()
         {
             // The V2 ActorProxyFactory is internal, so inspect its private state to verify the V1 constructor
             // forwarded both parameters into it. The Func behavior is further exercised indirectly by the
