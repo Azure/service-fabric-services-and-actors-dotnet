@@ -40,6 +40,7 @@ public abstract class ActorEventProxyGeneratorTest
             ActorEventProxy actual = sut.CreateActorEventProxy();
 
             Assert.Same(expected, actual);
+            proxyActivator.Verify(_ => _.CreateInstance(), Times.Once);
         }
 
         sealed class TestActorEventProxy : ActorEventProxy
