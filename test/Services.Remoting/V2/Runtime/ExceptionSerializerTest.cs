@@ -8,7 +8,6 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Xml;
 using Fuzzy;
-using Inspector;
 using Microsoft.ServiceFabric.Services.Communication;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
@@ -219,7 +218,7 @@ public abstract class ExceptionSerializerTest
         public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
         {
             var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
-            Assert.Equal(sut.Constructor().Parameter<IExceptionSerializerSettings>().Name, thrown.ParamName);
+            Assert.Equal(nameof(settings), thrown.ParamName);
         }
 
         // TODO: SUT bug. ExceptionSerializer does not validate convertors.
@@ -227,7 +226,7 @@ public abstract class ExceptionSerializerTest
         public void ThrowsArgumentNullExceptionWhenConvertorsIsNull()
         {
             var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(null, settings));
-            Assert.Equal(sut.Constructor().Parameter<IEnumerable<IExceptionConvertor>>().Name, thrown.ParamName);
+            Assert.Equal(nameof(convertors), thrown.ParamName);
         }
     }
 
