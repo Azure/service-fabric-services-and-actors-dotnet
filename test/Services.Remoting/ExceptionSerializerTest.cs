@@ -178,6 +178,24 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
+        public void PropagatesStackTraceAndDataFromServiceException()
+        {
+            ServiceException converted = new(fuzzy.String(), fuzzy.String())
+            {
+                ActualExceptionStackTrace = fuzzy.String(),
+                ActualExceptionData = new Dictionary<string, string> { [fuzzy.String()] = fuzzy.String() },
+            };
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted)).Returns(true);
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+
+            Assert.Equal(converted.ActualExceptionStackTrace, result.StackTrace);
+            Assert.Same(converted.ActualExceptionData, result.Data);
+        }
+
+        [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
             var faulting = new Mock<IExceptionConvertor>();
