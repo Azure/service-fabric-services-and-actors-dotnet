@@ -477,10 +477,15 @@ public abstract class ExceptionDeserializerTest
         {
             var serializer = new DataContractSerializer(typeof(RemoteException2));
             var stream = new MemoryStream();
-            using (var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false))
-                serializer.WriteObject(writer, serialized);
+            WriteObject(stream, serializer, serialized);
             stream.Position = 0;
             return stream;
+        }
+
+        static void WriteObject(Stream stream, DataContractSerializer serializer, RemoteException2 serialized)
+        {
+            using var writer = XmlDictionaryWriter.CreateBinaryWriter(stream, null, null, ownsStream: false);
+            serializer.WriteObject(writer, serialized);
         }
     }
 
