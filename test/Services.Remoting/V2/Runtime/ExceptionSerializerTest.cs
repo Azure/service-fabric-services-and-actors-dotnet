@@ -171,6 +171,21 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
+        public void LeavesInnerExceptionsNullWhenConvertorReturnsNullInnerExceptionsArray()
+        {
+            var original = new Exception(fuzzy.String());
+            var convertor = new Mock<IExceptionConvertor>();
+            ServiceException converted = new(fuzzy.String(), fuzzy.String());
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.GetInnerExceptions(original)).Returns((Exception[])null);
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            RemoteException2 result = sut.BuildRemoteException(original);
+
+            Assert.Null(result.InnerExceptions);
+        }
+
+        [Fact]
         public void LeavesInnerExceptionsNullWhenConvertedServiceExceptionHasEmptyInnerExceptionsList()
         {
             var original = new Exception(fuzzy.String());
