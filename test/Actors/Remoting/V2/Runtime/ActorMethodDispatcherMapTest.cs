@@ -90,7 +90,7 @@ interface ITestActorSecond : IActor
 sealed class MultiInterfaceActor(ActorService actorService, ActorId actorId)
     : Actor(actorService, actorId), ITestActorFirst, ITestActorSecond
 {
-    public Task FirstMethod() => throw new NotImplementedException();
+    Task ITestActorFirst.FirstMethod() => throw new NotImplementedException();
 
-    public Task SecondMethod() => throw new NotImplementedException();
+    Task ITestActorSecond.SecondMethod() => throw new NotImplementedException();
 }
