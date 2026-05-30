@@ -503,6 +503,30 @@ public abstract class ExceptionDeserializerTest
             Assert.Contains(expected.Message, svcEx.Message);
         }
 
+        [Fact]
+        public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
+        {
+            // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null
+            // after the stream deserializes successfully, exercising this entry point's own catch block.
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                InnerExceptions = [null],
+            };
+            Exception expected = Assert.Throws<NullReferenceException>(() => ((object)null).ToString());
+            using Stream stream = SerializeRemoteException(serialized);
+
+            // Act
+            ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            // Assert
+            Assert.Equal(expected.GetType().FullName, svcEx.ActualExceptionType);
+            Assert.Contains(expected.GetType().FullName, svcEx.Message);
+            Assert.Contains(expected.Message, svcEx.Message);
+        }
+
         static Exception CaptureDeserializationException(byte[] buffer)
         {
             var serializer = new DataContractSerializer(typeof(RemoteException2));
