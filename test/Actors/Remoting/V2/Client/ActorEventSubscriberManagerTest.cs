@@ -139,6 +139,18 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
             Assert.NotNull(info);
         }
+
+        [Fact]
+        public void EnablesSubscriberRegistrationForAllDispatchersInEnumerable()
+        {
+            FakeDispatcher dispatcherA = NewDispatcher(typeof(IEventA));
+            FakeDispatcher dispatcherB = NewDispatcher(typeof(IEventB));
+
+            sut.RegisterEventDispatchers(new[] { dispatcherA, dispatcherB });
+
+            Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
+            Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
+        }
     }
 
     public sealed class RegisterSubscriber : ActorEventSubscriberManagerTest
