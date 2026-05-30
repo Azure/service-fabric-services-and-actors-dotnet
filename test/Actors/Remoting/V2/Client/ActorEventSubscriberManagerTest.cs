@@ -213,7 +213,7 @@ public abstract class ActorEventSubscriberManagerTest
         public void ReturnsDistinctSubscriptionInfoWhenCalledWithDifferentActorId()
         {
             SubscriptionInfo first = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
-            SubscriptionInfo second = sut.RegisterSubscriber(new ActorId(actorId.ToString() + fuzzy.String()), eventInterfaceType, instance);
+            SubscriptionInfo second = sut.RegisterSubscriber(fuzzy.ActorIdDifferentFrom(actorId), eventInterfaceType, instance);
             Assert.NotSame(first, second);
         }
 
@@ -290,7 +290,7 @@ public abstract class ActorEventSubscriberManagerTest
             // Arrange
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
-            var otherActorId = new ActorId(actorId.ToString() + fuzzy.String());
+            var otherActorId = fuzzy.ActorIdDifferentFrom(actorId);
 
             // Act
             bool result = sut.TryUnregisterSubscriber(otherActorId, eventInterfaceType, instance, out SubscriptionInfo info);
