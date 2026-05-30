@@ -126,10 +126,6 @@ public abstract class ActorEventSubscriberManagerTest
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
     {
         [Fact]
-        public void DoesNotThrowWhenEventDispatchersIsNull() =>
-            sut.RegisterEventDispatchers(null);
-
-        [Fact]
         public void EnablesSubscriberRegistrationForAllDispatchersInEnumerable()
         {
             FakeDispatcher dispatcherA = NewDispatcher(typeof(IEventA));
@@ -140,6 +136,10 @@ public abstract class ActorEventSubscriberManagerTest
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
         }
+
+        [Fact]
+        public void DoesNotThrowWhenEventDispatchersIsNull() =>
+            sut.RegisterEventDispatchers(null);
 
         [Fact]
         public void DoesNotReplaceExistingDispatcherWhenSameInterfaceIdRegisteredTwice()
@@ -215,15 +215,6 @@ public abstract class ActorEventSubscriberManagerTest
             sut.RegisterEventDispatchers(new[] { dispatcher });
 
         [Fact]
-        public void ReturnsFalseAndOutputsNullWhenSubscriberIsNotRegistered()
-        {
-            bool result = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out SubscriptionInfo info);
-
-            Assert.False(result);
-            Assert.Null(info);
-        }
-
-        [Fact]
         public void ReturnsTrueAndOutputsRegisteredInfoMarkedInactive()
         {
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
@@ -233,6 +224,15 @@ public abstract class ActorEventSubscriberManagerTest
             Assert.True(result);
             Assert.Same(expected, info);
             Assert.False(info.IsActive);
+        }
+
+        [Fact]
+        public void ReturnsFalseAndOutputsNullWhenSubscriberIsNotRegistered()
+        {
+            bool result = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out SubscriptionInfo info);
+
+            Assert.False(result);
+            Assert.Null(info);
         }
 
         [Fact]
