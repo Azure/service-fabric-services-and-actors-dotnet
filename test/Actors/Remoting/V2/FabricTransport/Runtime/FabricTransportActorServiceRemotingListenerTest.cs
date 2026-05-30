@@ -102,12 +102,18 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
+        public void FallsBackToDefaultListenerSettingsForEndpointResourceNameWhenConfigLoadFails() =>
             // SetEndPointResourceName, called directly by the 3-arg constructor, obtains listenerSettings from
-            // FabricTransportActorRemotingProviderAttribute when null is given, then sets EndpointResourceName via
-            // ActorNameFormat.GetFabricServiceV2EndpointName because the default settings have
-            // UseWrappedMessage = false. The resulting listenerSettings is forwarded to the chained constructor
-            // and used to configure FabricTransportListener, which requires the Service Fabric runtime.
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings when null is given. When
+            // FabricTransportRemotingListenerSettings.TryLoadFrom fails, GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), whose UseWrappedMessage is false, so
+            // SetEndPointResourceName sets EndpointResourceName via ActorNameFormat.GetFabricServiceV2EndpointName.
+            // The loaded-settings branch (where TryLoadFrom succeeds) is covered by the
+            // SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse and
+            // SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue tests,
+            // which exercise SetEndPointResourceName with caller-supplied non-null settings of each shape. The
+            // resulting listenerSettings is forwarded to the chained constructor and used to configure
+            // FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
@@ -226,12 +232,18 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
-            // SetEndPointResourceName obtains listenerSettings from FabricTransportActorRemotingProviderAttribute
-            // when null is given, then sets EndpointResourceName via ActorNameFormat.GetFabricServiceV2EndpointName
-            // because the default settings have UseWrappedMessage = false. The resulting listenerSettings is
-            // forwarded to the base FabricTransportServiceRemotingListener constructor and used to configure
-            // FabricTransportListener, which requires the Service Fabric runtime.
+        public void FallsBackToDefaultListenerSettingsForEndpointResourceNameWhenConfigLoadFails() =>
+            // SetEndPointResourceName obtains listenerSettings from
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings when null is given. When
+            // FabricTransportRemotingListenerSettings.TryLoadFrom fails, GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), whose UseWrappedMessage is false, so
+            // SetEndPointResourceName sets EndpointResourceName via ActorNameFormat.GetFabricServiceV2EndpointName.
+            // The loaded-settings branch (where TryLoadFrom succeeds) is covered by the
+            // SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse and
+            // SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue tests,
+            // which exercise SetEndPointResourceName with caller-supplied non-null settings of each shape. The
+            // resulting listenerSettings is forwarded to the base FabricTransportServiceRemotingListener
+            // constructor and used to configure FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
@@ -345,12 +357,18 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
+        public void FallsBackToDefaultListenerSettingsForEndpointResourceNameWhenConfigLoadFails() =>
             // SetEndPointResourceName, called directly by the 4-arg constructor, obtains listenerSettings from
-            // FabricTransportActorRemotingProviderAttribute when null is given, then sets EndpointResourceName via
-            // ActorNameFormat.GetFabricServiceV2EndpointName because the default settings have
-            // UseWrappedMessage = false. The resulting listenerSettings is forwarded to the chained constructor
-            // and used to configure FabricTransportListener, which requires the Service Fabric runtime.
+            // FabricTransportActorRemotingProviderAttribute.GetActorListenerSettings when null is given. When
+            // FabricTransportRemotingListenerSettings.TryLoadFrom fails, GetActorListenerSettings falls back to
+            // FabricTransportRemotingListenerSettings.GetDefault(), whose UseWrappedMessage is false, so
+            // SetEndPointResourceName sets EndpointResourceName via ActorNameFormat.GetFabricServiceV2EndpointName.
+            // The loaded-settings branch (where TryLoadFrom succeeds) is covered by the
+            // SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse and
+            // SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue tests,
+            // which exercise SetEndPointResourceName with caller-supplied non-null settings of each shape. The
+            // resulting listenerSettings is forwarded to the chained constructor and used to configure
+            // FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
