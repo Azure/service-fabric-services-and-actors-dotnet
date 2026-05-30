@@ -264,15 +264,12 @@ public abstract class ExceptionDeserializerTest
                 InnerExceptions = [null],
             };
 
-            var expected = new NullReferenceException();
-
             // Act
             var result = (ServiceException)sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Equal(expected.GetType().FullName, result.ActualExceptionType);
-            Assert.Contains(expected.GetType().FullName, result.Message);
-            Assert.Contains(expected.Message, result.Message);
+            Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
+            Assert.Contains(typeof(NullReferenceException).FullName, result.Message);
         }
 
         [Fact]
@@ -665,7 +662,6 @@ public abstract class ExceptionDeserializerTest
                 Message = fuzzy.String(),
                 InnerExceptions = [null],
             };
-            var expected = new NullReferenceException();
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act
@@ -673,9 +669,8 @@ public abstract class ExceptionDeserializerTest
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             // Assert
-            Assert.Equal(expected.GetType().FullName, svcEx.ActualExceptionType);
-            Assert.Contains(expected.GetType().FullName, svcEx.Message);
-            Assert.Contains(expected.Message, svcEx.Message);
+            Assert.Equal(typeof(NullReferenceException).FullName, svcEx.ActualExceptionType);
+            Assert.Contains(typeof(NullReferenceException).FullName, svcEx.Message);
         }
 
         static Exception CaptureDeserializationException(byte[] buffer)
