@@ -686,7 +686,7 @@ public abstract class ExceptionDeserializerTest
         }
     }
 
-    static Dictionary<string, string> FuzzyData() => new() { [fuzzy.String()] = fuzzy.String() };
+    static Dictionary<string, string> FuzzyData() => fuzzy.Dictionary(fuzzy.String, fuzzy.String);
 
     static bool Matches(ServiceException e, RemoteException2 r) =>
         e.ActualExceptionType == r.Type
