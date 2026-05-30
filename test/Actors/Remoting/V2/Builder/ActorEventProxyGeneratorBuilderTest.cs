@@ -75,6 +75,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
                 new[] { (InterfaceDescription)ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg)) });
             InterfaceMapping mapping = result.ProxyType.GetInterfaceMap(typeof(ITestEventWithArg));
             MethodInfo target = mapping.TargetMethods[Array.IndexOf(mapping.InterfaceMethods, typeof(ITestEventWithArg).GetMethod(nameof(ITestEventWithArg.NotifyWithArg)))];
+            Assert.Equal($"{nameof(ITestEventWithArg)}.{nameof(ITestEventWithArg.NotifyWithArg)}", target.Name);
             Assert.Same(typeof(int), target.GetParameters().Single().ParameterType);
         }
 
