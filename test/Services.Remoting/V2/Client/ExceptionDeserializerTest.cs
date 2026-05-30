@@ -36,7 +36,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsNull()
         {
-            // Arrange
             Exception converted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
@@ -50,10 +49,8 @@ public abstract class ExceptionDeserializerTest
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = converted; }))
                 .Returns(true);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             AssertEqual(serialized, actual);
             Exception ignored;
@@ -69,7 +66,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsEmpty()
         {
-            // Arrange
             Exception converted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
             {
@@ -84,10 +80,8 @@ public abstract class ExceptionDeserializerTest
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = converted; }))
                 .Returns(true);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             AssertEqual(serialized, actual);
             Exception ignored;
@@ -103,7 +97,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesConvertorOverloadWithSingleInnerWhenInnerExceptionsHasOneItem()
         {
-            // Arrange
             Exception innerConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
@@ -132,10 +125,8 @@ public abstract class ExceptionDeserializerTest
                 .Callback(new TryConvertWithInnerCallback((e, _, out result) => { actualOuter = e; result = outerConverted; }))
                 .Returns(true);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(outerConverted, ((AggregateException)result).InnerException);
             AssertEqual(serialized.InnerExceptions[0], actualInner);
             AssertEqual(serialized, actualOuter);
@@ -152,7 +143,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesConvertorOverloadWithInnerArrayWhenInnerExceptionsHasMultipleItems()
         {
-            // Arrange
             Exception firstConverted = new InvalidOperationException(fuzzy.String());
             Exception secondConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
@@ -209,10 +199,8 @@ public abstract class ExceptionDeserializerTest
                 }))
                 .Returns(true);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(outerConverted, ((AggregateException)result).InnerException);
             AssertEqual(serialized.InnerExceptions[0], actualFirst);
             AssertEqual(serialized.InnerExceptions[1], actualSecond);
@@ -231,7 +219,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void ReturnsOriginalServiceExceptionWhenNoConvertorHandlesIt()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -245,10 +232,8 @@ public abstract class ExceptionDeserializerTest
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = null; }))
                 .Returns(false);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Exception inner = ((AggregateException)result).InnerException;
             var svcEx = (ServiceException)inner;
             Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
@@ -263,7 +248,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void ReturnsConvertedExceptionAsIsWhenAlreadyAggregateException()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -277,10 +261,8 @@ public abstract class ExceptionDeserializerTest
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = converted; }))
                 .Returns(true);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(converted, result);
             AssertEqual(serialized, actual);
             Exception ignored;
@@ -290,7 +272,7 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void ReturnsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
         {
-            // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null.
+            // A null entry in InnerExceptions causes FromRemoteException2 to dereference null.
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -298,10 +280,8 @@ public abstract class ExceptionDeserializerTest
                 InnerExceptions = [null],
             };
 
-            // Act
             var result = (ServiceException)sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
             Assert.Contains(typeof(NullReferenceException).FullName, result.Message);
         }
@@ -309,7 +289,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void TriesNextConvertorWhenPreviousReturnsFalse()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -331,10 +310,8 @@ public abstract class ExceptionDeserializerTest
                 .Returns(true);
             var sut = new ExceptionDeserializer([declining.Object, succeeding.Object]);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             AssertEqual(serialized, actualDeclining);
             AssertEqual(serialized, actualSucceeding);
@@ -345,7 +322,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void TriesNextConvertorWhenPreviousThrows()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -367,10 +343,8 @@ public abstract class ExceptionDeserializerTest
                 .Returns(true);
             var sut = new ExceptionDeserializer([faulting.Object, succeeding.Object]);
 
-            // Act
             Exception result = sut.ConvertRemoteException(serialized);
 
-            // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             AssertEqual(serialized, actualFaulting);
             AssertEqual(serialized, actualSucceeding);
@@ -412,7 +386,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsConvertedExceptionDeserializedFromStream()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -440,7 +413,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsConvertedExceptionFromSingleInnerOverloadWhenInnerExceptionsHasOneItem()
         {
-            // Arrange
             Exception innerConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
             var serialized = new RemoteException2
@@ -490,7 +462,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsConvertedExceptionFromInnerArrayOverloadWhenInnerExceptionsHasMultipleItems()
         {
-            // Arrange
             Exception firstConverted = new InvalidOperationException(fuzzy.String());
             Exception secondConverted = new InvalidOperationException(fuzzy.String());
             Exception outerConverted = new InvalidOperationException(fuzzy.String());
@@ -570,7 +541,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsConvertedExceptionAsIsWhenAlreadyAggregateException()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -598,7 +568,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsOriginalServiceExceptionWhenNoConvertorHandlesIt()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -630,7 +599,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task TriesNextConvertorWhenPreviousReturnsFalse()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -667,7 +635,6 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task TriesNextConvertorWhenPreviousThrows()
         {
-            // Arrange
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -719,7 +686,7 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
         {
-            // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null
+            // A null entry in InnerExceptions causes FromRemoteException2 to dereference null
             // after the stream deserializes successfully, exercising this entry point's own catch block.
             var serialized = new RemoteException2
             {
@@ -729,11 +696,9 @@ public abstract class ExceptionDeserializerTest
             };
             using Stream stream = SerializeRemoteException(serialized);
 
-            // Act
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            // Assert
             Assert.Equal(typeof(NullReferenceException).FullName, svcEx.ActualExceptionType);
             Assert.Contains(typeof(NullReferenceException).FullName, svcEx.Message);
         }
