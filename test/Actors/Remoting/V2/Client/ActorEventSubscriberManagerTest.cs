@@ -182,6 +182,14 @@ public abstract class ActorEventSubscriberManagerTest
         }
 
         [Fact]
+        public void ReturnsDistinctSubscriptionInfoWhenCalledWithDifferentInstance()
+        {
+            SubscriptionInfo first = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
+            SubscriptionInfo second = sut.RegisterSubscriber(actorId, eventInterfaceType, new object());
+            Assert.NotSame(first, second);
+        }
+
+        [Fact]
         public void ThrowsArgumentExceptionWhenEventInterfaceTypeHasNoRegisteredDispatcher() =>
             _ = Assert.Throws<ArgumentException>(() => sut.RegisterSubscriber(actorId, typeof(IEventB), instance));
     }
