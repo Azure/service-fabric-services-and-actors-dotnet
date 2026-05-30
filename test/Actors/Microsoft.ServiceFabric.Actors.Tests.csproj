@@ -34,6 +34,7 @@
     <Compile Include="Remoting\Client\ActorRemotingExceptionHandlerTest.cs" />
     <Compile Include="Remoting\FabricTransport\FabricTransportActorRemotingProviderAttributeTest.cs" />
     <Compile Include="Remoting\Runtime\ActorServiceRemotingListenerTest.cs" />
+    <Compile Include="Remoting\V2\FabricTransport\Client\FabricTransportActorRemotingClientFactoryTest.cs" />
     <Compile Include="Remoting\TestAssembly.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\Builder\ActorCodeBuilderTest.cs" />
