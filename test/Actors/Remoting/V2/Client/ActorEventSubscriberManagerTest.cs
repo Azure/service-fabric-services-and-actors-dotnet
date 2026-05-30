@@ -288,7 +288,7 @@ public abstract class ActorEventSubscriberManagerTest
             // Arrange
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
-            var otherActorId = fuzzy.ActorIdDifferentFrom(actorId);
+            ActorId otherActorId = fuzzy.ActorIdDifferentFrom(actorId);
 
             // Act
             bool result = sut.TryUnregisterSubscriber(otherActorId, eventInterfaceType, instance, out SubscriptionInfo info);
