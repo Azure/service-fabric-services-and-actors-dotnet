@@ -144,6 +144,9 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             Assert.Equal(description.Methods.Single().Id, actualMethodId);
             object wrappedRequest = Assert.IsType<WrappedRemotingMessageBody>(actualBody).Value;
             Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
+            subscriber.Verify(
+                _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
+                Times.Once);
         }
 
         public interface ITestEventWithArg : IActorEvents
