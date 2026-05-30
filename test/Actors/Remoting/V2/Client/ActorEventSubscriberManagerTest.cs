@@ -188,9 +188,11 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class TryUnregisterSubscriber : ActorEventSubscriberManagerTest
     {
+        // Method parameters
         readonly ActorId actorId = fuzzy.ActorId();
         readonly Type eventInterfaceType = typeof(IEventA);
         readonly object instance = new();
+
         readonly FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
 
         public TryUnregisterSubscriber() =>
