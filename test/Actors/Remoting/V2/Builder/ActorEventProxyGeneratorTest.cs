@@ -46,18 +46,13 @@ public abstract class ActorEventProxyGeneratorTest
         [Fact]
         public void ReturnsActorEventProxyCreatedByProxyActivator()
         {
-            ActorEventProxy expected = new TestActorEventProxy();
+            ActorEventProxy expected = Mock.Of<ActorEventProxy>();
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(expected);
 
             ActorEventProxy actual = sut.CreateActorEventProxy();
 
             Assert.Same(expected, actual);
             proxyActivator.Verify(_ => _.CreateInstance(), Times.Once);
-        }
-
-        sealed class TestActorEventProxy : ActorEventProxy
-        {
-            protected override object GetReturnValue(int interfaceId, int methodId, object responseBody) => null;
         }
     }
 }
