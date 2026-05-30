@@ -38,7 +38,7 @@ public abstract class ExceptionConvertorBaseTest
             // ExceptionConvertorBase.GetInnerExceptions dereferences the exception argument (exception.InnerException)
             // before validating it, so a null argument surfaces as NullReferenceException rather than ArgumentNullException.
             // This test documents the current observable behavior; fixing the SUT to throw ArgumentNullException is out of scope.
-            Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
+            _ = Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
         }
     }
 
