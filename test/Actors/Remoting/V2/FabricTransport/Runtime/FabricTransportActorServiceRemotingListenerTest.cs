@@ -442,8 +442,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: actorService,
                 serializationProvider: null,
-                listenerSettings: null,
-                exceptionConvertors: null));
+                listenerSettings: listenerSettings,
+                exceptionConvertors: exceptionConvertors));
             Assert.Equal(nameof(serializationProvider), exception.ParamName);
         }
     }
