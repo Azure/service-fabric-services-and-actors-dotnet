@@ -28,9 +28,6 @@ public abstract class ExceptionSerializerTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
-    delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
-
     ExceptionSerializerTest() => sut = new ExceptionSerializer(convertors, settings);
 
     public sealed class BuildRemoteException : ExceptionSerializerTest
@@ -162,6 +159,9 @@ public abstract class ExceptionSerializerTest
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
         }
+
+        // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
+        delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
     }
 
     public sealed class Constructor : ExceptionSerializerTest
