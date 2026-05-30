@@ -408,7 +408,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(converted, result.InnerException);
@@ -450,7 +450,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(outerConverted, result.InnerException);
@@ -527,7 +527,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(outerConverted, result.InnerException);
@@ -563,7 +563,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(converted, result);
@@ -590,7 +590,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             var svcEx = (ServiceException)result.InnerException;
@@ -629,7 +629,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(converted, result.InnerException);
@@ -665,7 +665,7 @@ public abstract class ExceptionDeserializerTest
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
-            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+            var result = await Assert.ThrowsAsync<AggregateException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(converted, result.InnerException);
@@ -681,7 +681,7 @@ public abstract class ExceptionDeserializerTest
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
             using var stream = new MemoryStream(garbage);
 
-            ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
+            var svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.NotNull(svcEx.ActualExceptionType);
@@ -703,7 +703,7 @@ public abstract class ExceptionDeserializerTest
             };
             using Stream stream = SerializeRemoteException(serialized);
 
-            ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
+            var svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.NotEmpty(svcEx.ActualExceptionType);
