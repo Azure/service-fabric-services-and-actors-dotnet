@@ -4,6 +4,7 @@
 // ------------------------------------------------------------
 
 using System;
+using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Moq;
@@ -14,8 +15,10 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 public abstract class ActorEventProxyGeneratorTest
 {
     readonly ActorEventProxyGenerator sut;
-    readonly Type proxyInterfaceType = typeof(IActorEvents);
+    readonly Type proxyInterfaceType = fuzzy.Type();
     readonly Mock<IProxyActivator> proxyActivator = new();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     ActorEventProxyGeneratorTest() =>
         sut = new ActorEventProxyGenerator(proxyInterfaceType, proxyActivator.Object);
