@@ -104,6 +104,26 @@ public abstract class ActorEventProxyGeneratorBuilderTest
                 _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
                 Times.Once);
         }
+
+        [Fact]
+        public void EmitsExplicitParameterlessMethodThatRaisesEventOnSubscribersWithNullBody()
+        {
+            InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEvent));
+            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEvent), new[] { description });
+            ActorEventProxy proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
+            var factory = new Mock<IServiceRemotingMessageBodyFactory>(MockBehavior.Strict);
+            var subscriber = new Mock<IActorEventSubscriberProxy>() { DefaultValue = DefaultValue.Mock };
+            _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
+            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(factory.Object);
+            proxy.AddSubscriber(subscriber.Object);
+
+            ((ITestEvent)proxy).Notify();
+
+            subscriber.Verify(_ => _.RaiseEvent(description.Id, description.Methods.Single().Id, null), Times.Once);
+            subscriber.Verify(
+                _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
+                Times.Once);
+        }
     }
 
     public sealed class CreateProxyGenerator : ActorEventProxyGeneratorBuilderTest
