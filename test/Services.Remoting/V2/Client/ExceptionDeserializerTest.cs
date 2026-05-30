@@ -202,6 +202,8 @@ public abstract class ExceptionDeserializerTest
             {
                 Type = fuzzy.String(),
                 Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
             };
 
             // Act
@@ -210,8 +212,7 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Exception inner = ((AggregateException)result).InnerException;
             var svcEx = (ServiceException)inner;
-            Assert.Equal(serialized.Message, svcEx.Message);
-            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
+            Assert.True(Matches(svcEx, serialized));
             Exception ignored;
             convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
