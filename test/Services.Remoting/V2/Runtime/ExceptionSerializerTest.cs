@@ -188,6 +188,26 @@ public abstract class ExceptionSerializerTest
             convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. ToServiceException returns null when convertors is empty; ToRemoteException then dereferences it.
+        public void ThrowsNullReferenceExceptionWhenConvertorsIsEmpty()
+        {
+            var sut = new ExceptionSerializer([], new FabricTransportRemotingListenerSettings());
+
+            _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(new Exception(fuzzy.String())));
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. ToServiceException returns null when every convertor returns false; ToRemoteException then dereferences it.
+        public void ThrowsNullReferenceExceptionWhenEveryConvertorReturnsFalse()
+        {
+            var original = new Exception(fuzzy.String());
+            var declining = new Mock<IExceptionConvertor>();
+            ServiceException ignored = null;
+            _ = declining.Setup(_ => _.TryConvertToServiceException(original, out ignored)).Returns(false);
+            var sut = new ExceptionSerializer([declining.Object], new FabricTransportRemotingListenerSettings());
+
+            _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(original));
+        }
+
         // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
         delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
     }
