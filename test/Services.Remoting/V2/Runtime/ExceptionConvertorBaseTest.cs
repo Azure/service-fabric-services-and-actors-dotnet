@@ -30,8 +30,13 @@ public abstract class ExceptionConvertorBaseTest
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate exception; null dereference throws NullReferenceException.
-        public void ThrowsNullReferenceExceptionWhenExceptionIsNull() =>
+        public void ThrowsNullReferenceExceptionWhenExceptionIsNull()
+        {
+            // ExceptionConvertorBase.GetInnerExceptions dereferences the exception argument (exception.InnerException)
+            // before validating it, so a null argument surfaces as NullReferenceException rather than ArgumentNullException.
+            // This test documents the current observable behavior; fixing the SUT to throw ArgumentNullException is out of scope.
             Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
+        }
     }
 
     sealed class TestConvertor : ExceptionConvertorBase
