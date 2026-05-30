@@ -103,6 +103,20 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 exceptionConvertors: null));
             Assert.Equal("actorService", exception.ParamName);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializationProvider.
+        public void ThrowsArgumentNullExceptionWhenSerializationProviderIsNull()
+        {
+            // The chained constructor evaluates serializationProvider.CreateMessageBodyFactory() left-to-right
+            // before forwarding to this(...), so passing null throws NullReferenceException instead of
+            // ArgumentNullException.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                serializationProvider: null,
+                listenerSettings: null,
+                exceptionConvertors: null));
+            Assert.Equal("serializationProvider", exception.ParamName);
+        }
     }
 
     public sealed class Constructor_ActorService_IServiceRemotingMessageHandler_FabricTransportRemotingListenerSettings_IServiceRemotingMessageSerializationProvider_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
