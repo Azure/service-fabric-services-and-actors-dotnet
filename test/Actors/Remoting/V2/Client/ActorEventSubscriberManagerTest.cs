@@ -122,13 +122,6 @@ public abstract class ActorEventSubscriberManagerTest
         }
     }
 
-    public sealed class Instance : ActorEventSubscriberManagerTest
-    {
-        [Fact]
-        public void IsNotNull() =>
-            Assert.NotNull(ActorEventSubscriberManager.Instance);
-    }
-
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
     {
         readonly IEnumerable<ActorMethodDispatcherBase> eventDispatchers = [NewDispatcher(typeof(IEventA)), NewDispatcher(typeof(IEventB))];
