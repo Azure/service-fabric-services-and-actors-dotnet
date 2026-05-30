@@ -224,6 +224,8 @@ public abstract class ExceptionSerializerTest
             // Depth=1 from the passed settings truncates the inner exception.
             Assert.Null(result.InnerExceptions);
         }
+
+        sealed class UnknownException(string message) : Exception(message) { }
     }
 
     public sealed class DefaultRemotingExceptionDepth : ExceptionSerializerTest
@@ -260,6 +262,4 @@ public abstract class ExceptionSerializerTest
             return (RemoteException2)serializer.ReadObject(reader);
         }
     }
-
-    sealed class UnknownException(string message) : Exception(message) { }
 }
