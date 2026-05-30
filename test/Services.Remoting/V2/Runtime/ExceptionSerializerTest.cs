@@ -200,6 +200,14 @@ public abstract class ExceptionSerializerTest
             var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
             Assert.Equal(sut.Constructor().Parameter<IExceptionSerializerSettings>().Name, thrown.ParamName);
         }
+
+        // TODO: SUT bug. ExceptionSerializer does not validate convertors.
+        [Fact(Explicit = true)]
+        public void ThrowsArgumentNullExceptionWhenConvertorsIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(null, settings));
+            Assert.Equal(sut.Constructor().Parameter<IEnumerable<IExceptionConvertor>>().Name, thrown.ParamName);
+        }
     }
 
     public sealed class CreateDefault : ExceptionSerializerTest
