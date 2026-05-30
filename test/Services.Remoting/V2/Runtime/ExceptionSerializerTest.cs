@@ -82,7 +82,7 @@ public abstract class ExceptionSerializerTest
         {
             var original = new Exception(fuzzy.String());
             var faulting = new Mock<IExceptionConvertor>();
-            ServiceException ignored;
+            ServiceException ignored = null;
             _ = faulting.Setup(_ => _.TryConvertToServiceException(original, out ignored))
                 .Throws(new InvalidOperationException(fuzzy.String()));
             var succeeding = new Mock<IExceptionConvertor>();
@@ -253,6 +253,18 @@ public abstract class ExceptionSerializerTest
             _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(original));
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. ToServiceException breaks out of the convertor loop with a null serviceException when a convertor returns true but assigns null to the out parameter; ToRemoteException then dereferences it.
+        public void ThrowsNullReferenceExceptionWhenConvertorReturnsTrueWithNullServiceException()
+        {
+            var original = new Exception(fuzzy.String());
+            ServiceException converted = null;
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(original));
+        }
+
         [Fact(Explicit = true)] // TODO: SUT bug. BuildRemoteException does not validate exception; null propagates to convertors and ToServiceException's catch handler dereferences originalException.GetType().Name.
         public void ThrowsNullReferenceExceptionWhenExceptionIsNull()
         {
@@ -291,7 +303,7 @@ public abstract class ExceptionSerializerTest
         {
             // Custom convertor returns false so processing falls through to the appended defaults.
             var custom = new Mock<IExceptionConvertor>();
-            ServiceException ignored;
+            ServiceException ignored = null;
             var original = new UnknownException(fuzzy.String());
             _ = custom.Setup(_ => _.TryConvertToServiceException(original, out ignored)).Returns(false);
             var sut = ExceptionSerializer.CreateDefault([custom.Object], settings);
