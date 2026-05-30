@@ -108,8 +108,8 @@ public abstract class ExceptionSerializerTest
             var succeeding = new Mock<IExceptionConvertor>();
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
             _ = succeeding.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
-            var unused1 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
-            var unused2 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
+            var unused1 = new Mock<IExceptionConvertor>();
+            var unused2 = new Mock<IExceptionConvertor>();
             var sut = new ExceptionSerializer(
                 [succeeding.Object, unused1.Object, unused2.Object],
                 new FabricTransportRemotingListenerSettings());
