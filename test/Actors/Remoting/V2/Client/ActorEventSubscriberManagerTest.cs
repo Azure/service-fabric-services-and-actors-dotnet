@@ -130,17 +130,6 @@ public abstract class ActorEventSubscriberManagerTest
             sut.RegisterEventDispatchers(null);
 
         [Fact]
-        public void EnablesSubscriberRegistrationForRegisteredEventType()
-        {
-            FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
-
-            sut.RegisterEventDispatchers(new[] { dispatcher });
-
-            SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
-            Assert.NotNull(info);
-        }
-
-        [Fact]
         public void EnablesSubscriberRegistrationForAllDispatchersInEnumerable()
         {
             FakeDispatcher dispatcherA = NewDispatcher(typeof(IEventA));
@@ -150,6 +139,30 @@ public abstract class ActorEventSubscriberManagerTest
 
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
+        }
+
+        [Fact]
+        public void DoesNotReplaceExistingDispatcherWhenSameInterfaceIdRegisteredTwice()
+        {
+            FakeDispatcher first = NewDispatcher(typeof(IEventA));
+            FakeDispatcher second = NewDispatcher(typeof(IEventA));
+
+            sut.RegisterEventDispatchers(new[] { first });
+            sut.RegisterEventDispatchers(new[] { second });
+
+            SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
+            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
+            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+
+            ((IServiceRemotingCallbackMessageHandler)sut).HandleOneWayMessage(requestMessage.Object);
+
+            Assert.Equal(1, first.OnDispatchCount);
+            Assert.Equal(0, second.OnDispatchCount);
         }
     }
 
