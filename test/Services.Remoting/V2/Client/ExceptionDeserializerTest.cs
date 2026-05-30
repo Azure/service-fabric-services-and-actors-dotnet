@@ -343,6 +343,29 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public async Task ThrowsConvertedExceptionAsIsWhenAlreadyAggregateException()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
+            Exception converted = new AggregateException(new InvalidOperationException(fuzzy.String()));
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out converted)).Returns(true);
+            Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            Assert.Same(converted, result);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+        }
+
+        [Fact]
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenStreamIsNotDeserializable()
         {
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
