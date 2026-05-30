@@ -420,9 +420,10 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         {
             // The chained constructor evaluates serializationProvider.CreateMessageBodyFactory() left-to-right
             // before forwarding to this(...), so passing null throws NullReferenceException instead of
-            // ArgumentNullException.
+            // ArgumentNullException. A non-null actorService isolates the serializationProvider validation path
+            // so the assertion does not surface unrelated actorService validation if the SUT is fixed.
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
-                actorService: null,
+                actorService: actorService,
                 serializationProvider: null,
                 listenerSettings: null,
                 exceptionConvertors: null));
