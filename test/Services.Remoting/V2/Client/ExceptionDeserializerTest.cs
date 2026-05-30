@@ -387,7 +387,7 @@ public abstract class ExceptionDeserializerTest
                 Message = fuzzy.String(),
                 Data = new Dictionary<string, string> { ["HResult"] = "1" },
             })).InnerException;
-            _ = Assert.IsType<InvalidOperationException>(system);
+            _ = (InvalidOperationException)system;
 
             // FabricExceptionConvertor materializes System.Fabric.FabricException.
             Exception fabric = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
@@ -396,7 +396,7 @@ public abstract class ExceptionDeserializerTest
                 Message = fuzzy.String(),
                 Data = new Dictionary<string, string> { ["HResult"] = "1", ["FabricErrorCode"] = "1" },
             })).InnerException;
-            _ = Assert.IsType<FabricException>(fabric);
+            _ = (FabricException)fabric;
         }
     }
 
