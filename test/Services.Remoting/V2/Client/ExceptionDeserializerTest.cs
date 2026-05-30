@@ -86,6 +86,7 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Same(outerConverted, ((AggregateException)result).InnerException);
             Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored), Times.Once);
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored), Times.Never);
         }
@@ -156,6 +157,8 @@ public abstract class ExceptionDeserializerTest
             var svcEx = (ServiceException)inner;
             Assert.Equal(serialized.Message, svcEx.Message);
             Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
@@ -177,6 +180,8 @@ public abstract class ExceptionDeserializerTest
 
             // Assert
             Assert.Same(converted, result);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
@@ -223,6 +228,7 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
         }
 
         [Fact]
@@ -250,6 +256,7 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
         }
     }
 
@@ -278,6 +285,8 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Exception inner = ((AggregateException)result).InnerException;
             Assert.Same(converted, inner);
+            Exception ignored;
+            custom.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
@@ -330,6 +339,8 @@ public abstract class ExceptionDeserializerTest
             AggregateException result = await Assert.ThrowsAsync<AggregateException>(() => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
             Assert.Same(converted, result.InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
