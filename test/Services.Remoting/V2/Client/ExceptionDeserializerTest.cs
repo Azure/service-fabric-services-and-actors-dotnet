@@ -3,12 +3,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Fabric;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Fuzzy;
-using Inspector;
 using Microsoft.ServiceFabric.Services.Communication;
 using Moq;
 using Xunit;
@@ -351,28 +351,52 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesCustomConvertorsBeforeDefaults()
         {
-            var custom = Mock.Of<IExceptionConvertor>();
+            // Arrange - the custom convertor claims a type that SystemExceptionConvertor also handles.
+            // The Data dictionary is populated so that the default convertor would succeed if it ran;
+            // observing the custom convertor's sentinel result proves the custom convertor ran first.
+            var serialized = new RemoteException2
+            {
+                Type = "System.InvalidOperationException",
+                Message = fuzzy.String(),
+                Data = new Dictionary<string, string> { ["HResult"] = "1" },
+            };
+            var custom = new Mock<IExceptionConvertor>();
+            Exception sentinel = new ArgumentException(fuzzy.String());
+            _ = custom.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => e.ActualExceptionType == serialized.Type),
+                out sentinel)).Returns(true);
+            var sut = ExceptionDeserializer.CreateDefault([custom.Object]);
 
-            var sut = ExceptionDeserializer.CreateDefault([custom]);
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
 
-            IEnumerable<IExceptionConvertor> result = sut.Field<IEnumerable<IExceptionConvertor>>().Value;
-            Assert.Collection(
-                result,
-                c => Assert.Same(custom, c),
-                c => _ = (SystemExceptionConvertor)c,
-                c => _ = (FabricExceptionConvertor)c);
+            // Assert
+            Assert.Same(sentinel, ((AggregateException)result).InnerException);
         }
 
         [Fact]
         public void UsesDefaultConvertorsWhenExceptionConvertorsIsNull()
         {
+            // Arrange
             var sut = ExceptionDeserializer.CreateDefault(null);
 
-            IEnumerable<IExceptionConvertor> result = sut.Field<IEnumerable<IExceptionConvertor>>().Value;
-            Assert.Collection(
-                result,
-                c => _ = (SystemExceptionConvertor)c,
-                c => _ = (FabricExceptionConvertor)c);
+            // Act & Assert - SystemExceptionConvertor materializes System.InvalidOperationException.
+            Exception system = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
+            {
+                Type = "System.InvalidOperationException",
+                Message = fuzzy.String(),
+                Data = new Dictionary<string, string> { ["HResult"] = "1" },
+            })).InnerException;
+            _ = Assert.IsType<InvalidOperationException>(system);
+
+            // FabricExceptionConvertor materializes System.Fabric.FabricException.
+            Exception fabric = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
+            {
+                Type = "System.Fabric.FabricException",
+                Message = fuzzy.String(),
+                Data = new Dictionary<string, string> { ["HResult"] = "1", ["FabricErrorCode"] = "1" },
+            })).InnerException;
+            _ = Assert.IsType<FabricException>(fabric);
         }
     }
 
