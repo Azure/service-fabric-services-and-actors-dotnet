@@ -195,6 +195,7 @@ public abstract class ExceptionSerializerTest
             };
             var convertor = new Mock<IExceptionConvertor>();
             _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.GetInnerExceptions(original)).Returns((Exception[])null);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
             RemoteException2 result = sut.BuildRemoteException(original);
