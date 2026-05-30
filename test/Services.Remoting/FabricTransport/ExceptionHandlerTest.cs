@@ -18,7 +18,14 @@ public abstract class ExceptionHandlerTest
     public sealed class TryHandleException : ExceptionHandlerTest
     {
         // Method parameters
-        readonly OperationRetrySettings retrySettings = new();
+        readonly int maxRetryCountForNonTransientErrors = fuzzy.Int32().Between(1, int.MaxValue - 1);
+        readonly OperationRetrySettings retrySettings;
+
+        public TryHandleException() => retrySettings = new OperationRetrySettings(
+            fuzzy.TimeSpan(),
+            fuzzy.TimeSpan(),
+            fuzzy.Int32().Between(1, int.MaxValue - 1),
+            maxRetryCountForNonTransientErrors);
 
         [Fact]
         public void ReturnsFalseWhenExceptionIsNotFabricException()
@@ -54,7 +61,7 @@ public abstract class ExceptionHandlerTest
             var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(retrySettings.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
         }
 
         [Fact]
@@ -69,7 +76,7 @@ public abstract class ExceptionHandlerTest
             var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(retrySettings.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
         }
 
         [Fact]
