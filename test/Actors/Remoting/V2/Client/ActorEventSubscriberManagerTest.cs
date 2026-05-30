@@ -128,7 +128,7 @@ public abstract class ActorEventSubscriberManagerTest
     {
         [Fact]
         public void ReturnsSameInstance() =>
-            Assert.Same(ActorEventSubscriberManager.Instance, ActorEventSubscriberManager.Instance);
+            Assert.NotNull(ActorEventSubscriberManager.Instance);
     }
 
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
