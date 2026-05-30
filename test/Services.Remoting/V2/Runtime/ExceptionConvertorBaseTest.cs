@@ -10,9 +10,9 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 
 public abstract class ExceptionConvertorBaseTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
-
     readonly IExceptionConvertor sut = new TestConvertor();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     public sealed class GetInnerExceptions : ExceptionConvertorBaseTest
     {
