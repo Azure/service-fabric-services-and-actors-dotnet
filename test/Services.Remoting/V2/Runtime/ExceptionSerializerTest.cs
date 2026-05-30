@@ -148,9 +148,10 @@ public abstract class ExceptionSerializerTest
 
             RemoteException2 result = sut.BuildRemoteException(root);
 
-            Assert.Equal(2, result.InnerExceptions.Count);
-            Assert.Equal(first.Message, result.InnerExceptions[0].Message);
-            Assert.Equal(second.Message, result.InnerExceptions[1].Message);
+            Assert.Collection(
+                result.InnerExceptions,
+                inner => Assert.Equal(first.Message, inner.Message),
+                inner => Assert.Equal(second.Message, inner.Message));
         }
 
         [Fact]
