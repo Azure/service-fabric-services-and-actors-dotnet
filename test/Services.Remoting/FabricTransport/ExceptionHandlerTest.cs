@@ -21,15 +21,23 @@ public abstract class ExceptionHandlerTest
         // Method parameters
         ExceptionInformation exceptionInformation;
         readonly OperationRetrySettings retrySettings;
+        readonly OperationRetrySettings retrySettingsWithStubPolicy;
 
         // Upper bound excludes int.MaxValue, which the SUT hardcodes as MaxRetryCount for transient errors.
         readonly int maxRetryCountForNonTransientErrors = fuzzy.Int32().Between(1, int.MaxValue - 1);
 
-        public TryHandleException() => retrySettings = new OperationRetrySettings(
-            fuzzy.TimeSpan(),
-            fuzzy.TimeSpan(),
-            fuzzy.Int32(),
-            maxRetryCountForNonTransientErrors);
+        readonly TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
+        readonly Mock<IRetryPolicy> retryPolicy = new();
+
+        public TryHandleException()
+        {
+            retrySettings = new OperationRetrySettings(
+                fuzzy.TimeSpan(),
+                fuzzy.TimeSpan(),
+                fuzzy.Int32(),
+                maxRetryCountForNonTransientErrors);
+            retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
+        }
 
         [Fact]
         public void ReturnsFalseWhenExceptionIsNotFabricException()
@@ -47,12 +55,9 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricCannotConnectException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
-            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
-            Mock<IRetryPolicy> retryPolicy = new();
             _ = retryPolicy
                 .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && !p.IsTransient)))
                 .Returns(expectedRetryDelay);
-            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
@@ -81,12 +86,9 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricEndpointNotFoundException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
-            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
-            Mock<IRetryPolicy> retryPolicy = new();
             _ = retryPolicy
                 .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && !p.IsTransient)))
                 .Returns(expectedRetryDelay);
-            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
@@ -115,12 +117,9 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
             exceptionInformation = new ExceptionInformation(exception);
-            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
-            Mock<IRetryPolicy> retryPolicy = new();
             _ = retryPolicy
                 .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && p.IsTransient)))
                 .Returns(expectedRetryDelay);
-            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
