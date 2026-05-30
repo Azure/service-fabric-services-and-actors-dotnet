@@ -93,7 +93,11 @@ public abstract class FabricExceptionConvertorTest
     {
         // Method parameters
         readonly ServiceException serviceException = NewServiceException(typeof(FabricException).FullName);
-        readonly Exception[] innerExceptions = [new InvalidOperationException(fuzzy.String())];
+        readonly Exception[] innerExceptions =
+        [
+            new InvalidOperationException(fuzzy.String()),
+            new InvalidOperationException(fuzzy.String()),
+        ];
 
         [Fact]
         public void ReturnsTrueAndConvertsServiceExceptionWithFirstInnerExceptionWhenTypeIsKnown()
