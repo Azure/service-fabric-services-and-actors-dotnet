@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.Actors.Remoting.Builder;
 using Microsoft.ServiceFabric.Actors.Remoting.Description;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
@@ -124,7 +125,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             Assert.Equal(typeof(ITestEventWithArg).FullName, actualInterfaceName);
             Assert.Equal(nameof(ITestEventWithArg.NotifyWithArg), actualMethodName);
             Assert.Equal(1, actualNumberOfParameters);
-            Assert.Equal(value, actualWrappedRequest.GetType().GetFields().Single().GetValue(actualWrappedRequest));
+            Assert.Equal(value, actualWrappedRequest.Field<int>().Value);
             subscriber.Verify(
                 _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
                 Times.Once);
