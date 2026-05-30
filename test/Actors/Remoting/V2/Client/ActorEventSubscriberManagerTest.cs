@@ -145,8 +145,11 @@ public abstract class ActorEventSubscriberManagerTest
         }
 
         [Fact]
-        public void DoesNotThrowWhenEventDispatchersIsNull() =>
+        public void IsNoOpWhenEventDispatchersIsNull()
+        {
             sut.RegisterEventDispatchers(null);
+            _ = Assert.Throws<ArgumentException>(() => sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
+        }
 
         [Fact]
         public void DoesNotReplaceExistingDispatcherWhenSameInterfaceIdRegisteredTwice()
