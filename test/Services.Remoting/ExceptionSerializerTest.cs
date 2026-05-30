@@ -4,7 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.Fabric;
+using System.IO;
 using System.Linq;
+using System.Runtime.Serialization;
+using System.Xml;
 using Microsoft.ServiceFabric.Services.Communication;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
@@ -129,5 +132,33 @@ public abstract class ExceptionSerializerTest
         }
     }
     
+    public class SerializeRemoteException : ExceptionSerializerTest
+    {
+        readonly ExceptionSerializer sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
+
+        [Fact]
+        public void ReturnsSingleSegmentDeserializableAsRemoteException2()
+        {
+            var originalException = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
+            RemoteException2 expected = sut.BuildRemoteException(originalException);
+
+            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(originalException);
+
+            ArraySegment<byte> segment = Assert.Single(segments);
+            Assert.NotEqual(0, segment.Count);
+            RemoteException2 actual = Deserialize(segment);
+            Assert.Equal(expected.Type, actual.Type);
+            Assert.Equal(expected.Message, actual.Message);
+        }
+
+        static RemoteException2 Deserialize(ArraySegment<byte> segment)
+        {
+            var serializer = new DataContractSerializer(typeof(RemoteException2));
+            using var stream = new MemoryStream(segment.Array, segment.Offset, segment.Count);
+            using var reader = XmlDictionaryReader.CreateBinaryReader(stream, XmlDictionaryReaderQuotas.Max);
+            return (RemoteException2)serializer.ReadObject(reader);
+        }
+    }
+
     class UnknownException(string message) : Exception(message) { }
 }
