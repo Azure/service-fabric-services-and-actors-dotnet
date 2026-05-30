@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 using Microsoft.ServiceFabric.Actors.Runtime;
@@ -49,5 +50,39 @@ public abstract class ActorMethodDispatcherMapTest
 
             Assert.Contains(unknown.ToString(CultureInfo.CurrentCulture), actual.Message);
         }
+
+        [Fact]
+        public void ReturnsDispatcherForEachInterfaceImplementedByActor()
+        {
+            var multiSut = new ActorMethodDispatcherMap(ActorTypeInformation.Get(typeof(MultiInterfaceActor)));
+            var first = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorFirst));
+            var second = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActorSecond));
+
+            Assert.Same(first, multiSut.GetDispatcher(first.InterfaceId, methodId));
+            Assert.Same(second, multiSut.GetDispatcher(second.InterfaceId, methodId));
+        }
     }
+}
+
+interface ITestActorFirst : IActor
+{
+    Task FirstMethod();
+}
+
+interface ITestActorSecond : IActor
+{
+    Task SecondMethod();
+}
+
+[ActorService(Name = nameof(MultiInterfaceActor))]
+sealed class MultiInterfaceActor : Actor, ITestActorFirst, ITestActorSecond
+{
+    public MultiInterfaceActor(ActorService actorService, ActorId actorId)
+        : base(actorService, actorId)
+    {
+    }
+
+    public Task FirstMethod() => throw new NotImplementedException();
+
+    public Task SecondMethod() => throw new NotImplementedException();
 }
