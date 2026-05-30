@@ -14,6 +14,7 @@ using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Services.Common;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Moq;
 using Xunit;
 
@@ -27,6 +28,8 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class HandleOneWayMessage : ActorEventSubscriberManagerTest
     {
+        new readonly IServiceRemotingCallbackMessageHandler sut;
+
         // Method parameters
         readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
 
@@ -39,8 +42,9 @@ public abstract class ActorEventSubscriberManagerTest
 
         public HandleOneWayMessage()
         {
-            sut.RegisterEventDispatchers(new[] { dispatcher });
-            info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), instance);
+            sut = base.sut;
+            base.sut.RegisterEventDispatchers(new[] { dispatcher });
+            info = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), instance);
 
             _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
             _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
@@ -69,7 +73,7 @@ public abstract class ActorEventSubscriberManagerTest
             // would not stop dispatch — leaving the dispatcher-lookup early-return as the sole protection.
             int eventBId = IdUtil.ComputeIdWithCRC(typeof(IEventB));
             SubscriptionInfo eventBInfo = new(new Subscriber(fuzzy.ActorId(), eventBId, new object()));
-            sut.Field<ConcurrentDictionary<Guid, SubscriptionInfo>>().Value[eventBInfo.Id] = eventBInfo;
+            base.sut.Field<ConcurrentDictionary<Guid, SubscriptionInfo>>().Value[eventBInfo.Id] = eventBInfo;
 
             headers.Object.ActorId = new ActorId(eventBInfo.Id);
             headers.Object.InterfaceId = eventBId;
@@ -94,8 +98,8 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNothingWhenSubscriberEventIdDiffersFromHeaderInterfaceId()
         {
-            sut.RegisterEventDispatchers(new[] { NewDispatcher(typeof(IEventB)) });
-            SubscriptionInfo otherInfo = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
+            base.sut.RegisterEventDispatchers(new[] { NewDispatcher(typeof(IEventB)) });
+            SubscriptionInfo otherInfo = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
 
             // Route to the IEventB subscription via its id, but keep header InterfaceId == eventA.
             headers.Object.ActorId = new ActorId(otherInfo.Id);
