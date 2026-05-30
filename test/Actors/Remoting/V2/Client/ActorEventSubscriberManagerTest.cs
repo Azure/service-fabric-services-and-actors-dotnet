@@ -155,7 +155,6 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class RegisterSubscriber : ActorEventSubscriberManagerTest
     {
-        // Method parameters
         readonly ActorId actorId = fuzzy.ActorId();
         readonly Type eventInterfaceType = typeof(IEventA);
         readonly object instance = new();
@@ -189,7 +188,6 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class TryUnregisterSubscriber : ActorEventSubscriberManagerTest
     {
-        // Method parameters
         readonly ActorId actorId = fuzzy.ActorId();
         readonly Type eventInterfaceType = typeof(IEventA);
         readonly object instance = new();
