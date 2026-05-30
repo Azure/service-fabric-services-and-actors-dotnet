@@ -88,7 +88,7 @@ public abstract class ExceptionSerializerTest
         }
     }
 
-    public class SerializeRemoteException : ExceptionSerializerTest
+    public class BuildRemoteException : ExceptionSerializerTest
     {
         [Fact]
         public void BuildsOriginalExceptionIfItIsKnownExceptionType()
