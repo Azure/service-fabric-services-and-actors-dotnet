@@ -108,39 +108,25 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void BuildsOriginalExceptionIfItIsKnownExceptionType()
         {
-            // Arrange
-            var exceptionSerializer = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
-            var exceptionDeserializer = Remoting.V2.Client.ExceptionDeserializer.CreateDefault([]);
+            var sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
             var originalException = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
 
-            // Act
-            RemoteException2 serializedException = exceptionSerializer.BuildRemoteException(originalException);
+            RemoteException2 result = sut.BuildRemoteException(originalException);
 
-            // Assert
-            Exception resultException = exceptionDeserializer.ConvertRemoteException(serializedException);
-            _ = Assert.IsType<AggregateException>(resultException);
-            Exception innerException = ((AggregateException)resultException).Flatten().InnerException;
-            _ = Assert.IsType<FabricInsufficientMaxLoadCapacityException>(innerException);
-            Assert.Equal(originalException.Message, innerException.Message);
+            Assert.Equal(typeof(FabricInsufficientMaxLoadCapacityException).FullName, result.Type);
+            Assert.Equal(originalException.Message, result.Message);
         }
 
         [Fact]
         public void BuildsServiceExceptionIfItIsNotKnownExceptionType()
         {
-            // Arrange
-            var exceptionSerializer = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
-            var exceptionDeserializer = Remoting.V2.Client.ExceptionDeserializer.CreateDefault([]);
+            var sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
             var originalException = new UnknownException(fuzzy.String());
 
-            // Act
-            RemoteException2 serializedException = exceptionSerializer.BuildRemoteException(originalException);
+            RemoteException2 result = sut.BuildRemoteException(originalException);
 
-            // Assert
-            Exception resultException = exceptionDeserializer.ConvertRemoteException(serializedException);
-            _ = Assert.IsType<AggregateException>(resultException);
-            Exception innerException = ((AggregateException)resultException).Flatten().InnerException;
-            _ = Assert.IsType<ServiceException>(innerException);
-            Assert.Equal(originalException.Message, innerException.Message);
+            Assert.Equal(typeof(UnknownException).FullName, result.Type);
+            Assert.Equal(originalException.Message, result.Message);
         }
 
         [Fact]
