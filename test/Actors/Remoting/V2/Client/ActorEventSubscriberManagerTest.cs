@@ -144,6 +144,7 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void DoesNotReplaceExistingDispatcherWhenSameInterfaceIdRegisteredTwice()
         {
+            // Arrange
             FakeDispatcher first = NewDispatcher(typeof(IEventA));
             FakeDispatcher second = NewDispatcher(typeof(IEventA));
 
@@ -159,8 +160,10 @@ public abstract class ActorEventSubscriberManagerTest
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
+            // Act
             ((IServiceRemotingCallbackMessageHandler)sut).HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(1, first.OnDispatchCount);
             Assert.Equal(0, second.OnDispatchCount);
         }
@@ -246,6 +249,7 @@ public abstract class ActorEventSubscriberManagerTest
         [Fact]
         public void RemovesSubscriberSoHandleOneWayMessageNoLongerDispatches()
         {
+            // Arrange
             SubscriptionInfo info = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
@@ -258,8 +262,10 @@ public abstract class ActorEventSubscriberManagerTest
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
+            // Act
             sut.HandleOneWayMessage(requestMessage.Object);
 
+            // Assert
             Assert.Equal(0, dispatcher.OnDispatchCount);
         }
 
