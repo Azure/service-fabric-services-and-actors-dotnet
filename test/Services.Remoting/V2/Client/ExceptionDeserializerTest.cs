@@ -212,7 +212,11 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Exception inner = ((AggregateException)result).InnerException;
             var svcEx = (ServiceException)inner;
-            Assert.True(Matches(svcEx, serialized));
+            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
+            Assert.Equal(serialized.Message, svcEx.Message);
+            Assert.Equal(serialized.StackTrace, svcEx.ActualExceptionStackTrace);
+            Assert.Equal(serialized.Data, svcEx.ActualExceptionData);
+            Assert.Null(svcEx.ActualInnerExceptions);
             Exception ignored;
             convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
