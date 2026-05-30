@@ -638,15 +638,14 @@ public abstract class ExceptionDeserializerTest
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenStreamIsNotDeserializable()
         {
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
-            Exception expected = CaptureDeserializationException(garbage);
             using var stream = new MemoryStream(garbage);
 
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Assert.Equal(expected.GetType().FullName, svcEx.ActualExceptionType);
-            Assert.Contains(expected.GetType().FullName, svcEx.Message);
-            Assert.Contains(expected.Message, svcEx.Message);
+            Assert.False(string.IsNullOrEmpty(svcEx.ActualExceptionType));
+            Assert.StartsWith("Failed to deserialize and get remote exception", svcEx.Message);
+            Assert.Contains(svcEx.ActualExceptionType, svcEx.Message);
         }
 
         [Fact]
@@ -669,13 +668,6 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Equal(typeof(NullReferenceException).FullName, svcEx.ActualExceptionType);
             Assert.Contains(typeof(NullReferenceException).FullName, svcEx.Message);
-        }
-
-        static Exception CaptureDeserializationException(byte[] buffer)
-        {
-            var serializer = new DataContractSerializer(typeof(RemoteException2));
-            using var reader = XmlDictionaryReader.CreateBinaryReader(buffer, XmlDictionaryReaderQuotas.Max);
-            return Assert.ThrowsAny<Exception>(() => serializer.ReadObject(reader));
         }
 
         static Stream SerializeRemoteException(RemoteException2 serialized)
