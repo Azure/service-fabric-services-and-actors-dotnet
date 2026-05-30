@@ -428,6 +428,40 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public async Task ThrowsOriginalServiceExceptionWhenNoConvertorHandlesIt()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = FuzzyData(),
+            };
+            Exception unused;
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out unused)).Returns(false);
+            Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            var svcEx = (ServiceException)result.InnerException;
+            Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
+            Assert.Equal(serialized.Message, svcEx.Message);
+            Assert.Equal(serialized.StackTrace, svcEx.ActualExceptionStackTrace);
+            Assert.Equal(serialized.Data, svcEx.ActualExceptionData);
+            Assert.Null(svcEx.ActualInnerExceptions);
+            Exception ignored;
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
+                Times.Once);
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+        }
+
+        [Fact]
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenStreamIsNotDeserializable()
         {
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
