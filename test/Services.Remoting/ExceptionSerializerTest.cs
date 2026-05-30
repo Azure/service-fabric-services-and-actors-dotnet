@@ -33,72 +33,6 @@ public abstract class ExceptionSerializerTest
 
     ExceptionSerializerTest() => sut = new ExceptionSerializer(convertors, settings);
 
-    public sealed class DefaultRemotingExceptionDepth : ExceptionSerializerTest
-    {
-        [Fact]
-        public void IsTwo() => Assert.Equal(2, ExceptionSerializer.DefaultRemotingExceptionDepth);
-    }
-
-    public sealed class Constructor : ExceptionSerializerTest
-    {
-        [Fact]
-        public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
-        {
-            var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
-            var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
-            Assert.Equal("settings", thrown.ParamName);
-        }
-    }
-
-    public sealed class CreateDefault : ExceptionSerializerTest
-    {
-        [Fact]
-        public void ConsultsCustomConvertorsBeforeFallingThroughToDefaults()
-        {
-            // Custom convertor returns false so processing falls through to the appended defaults.
-            var custom = new Mock<IExceptionConvertor>();
-            ServiceException ignored;
-            _ = custom.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored)).Returns(false);
-            var sut = ExceptionSerializer.CreateDefault(
-                [custom.Object],
-                new FabricTransportRemotingListenerSettings());
-            var originalException = new UnknownException(fuzzy.String());
-
-            RemoteException2 result = sut.BuildRemoteException(originalException);
-
-            custom.Verify(_ => _.TryConvertToServiceException(originalException, out ignored), Times.Once);
-            Assert.Equal(typeof(UnknownException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
-        }
-
-        [Fact]
-        public void UsesDefaultConvertorsIfNullPassed()
-        {
-            var sut = ExceptionSerializer.CreateDefault(null, new FabricTransportRemotingListenerSettings());
-            var originalException = new UnknownException(fuzzy.String());
-
-            RemoteException2 result = sut.BuildRemoteException(originalException);
-
-            Assert.Equal(typeof(UnknownException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
-        }
-
-        [Fact]
-        public void UsesPassedRemotingListenerSettings()
-        {
-            var settings = new Mock<IExceptionSerializerSettings>();
-            _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(1);
-            var sut = ExceptionSerializer.CreateDefault(null, settings.Object);
-            var root = new Exception(fuzzy.String(), new Exception(fuzzy.String()));
-
-            RemoteException2 result = sut.BuildRemoteException(root);
-
-            // Depth=1 from the passed settings truncates the inner exception.
-            Assert.Null(result.InnerExceptions);
-            settings.VerifyGet(_ => _.RemotingExceptionDepth, Times.AtLeastOnce);
-        }
-    }
-
     public sealed class BuildRemoteException : ExceptionSerializerTest
     {
         [Fact]
@@ -215,7 +149,73 @@ public abstract class ExceptionSerializerTest
             Assert.Equal(converted.Message, result.Message);
         }
     }
-    
+
+    public sealed class Constructor : ExceptionSerializerTest
+    {
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
+        {
+            var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
+            var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
+            Assert.Equal("settings", thrown.ParamName);
+        }
+    }
+
+    public sealed class CreateDefault : ExceptionSerializerTest
+    {
+        [Fact]
+        public void ConsultsCustomConvertorsBeforeFallingThroughToDefaults()
+        {
+            // Custom convertor returns false so processing falls through to the appended defaults.
+            var custom = new Mock<IExceptionConvertor>();
+            ServiceException ignored;
+            _ = custom.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored)).Returns(false);
+            var sut = ExceptionSerializer.CreateDefault(
+                [custom.Object],
+                new FabricTransportRemotingListenerSettings());
+            var originalException = new UnknownException(fuzzy.String());
+
+            RemoteException2 result = sut.BuildRemoteException(originalException);
+
+            custom.Verify(_ => _.TryConvertToServiceException(originalException, out ignored), Times.Once);
+            Assert.Equal(typeof(UnknownException).FullName, result.Type);
+            Assert.Equal(originalException.Message, result.Message);
+        }
+
+        [Fact]
+        public void UsesDefaultConvertorsIfNullPassed()
+        {
+            var sut = ExceptionSerializer.CreateDefault(null, new FabricTransportRemotingListenerSettings());
+            var originalException = new UnknownException(fuzzy.String());
+
+            RemoteException2 result = sut.BuildRemoteException(originalException);
+
+            Assert.Equal(typeof(UnknownException).FullName, result.Type);
+            Assert.Equal(originalException.Message, result.Message);
+        }
+
+        [Fact]
+        public void UsesPassedRemotingListenerSettings()
+        {
+            var settings = new Mock<IExceptionSerializerSettings>();
+            _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(1);
+            var sut = ExceptionSerializer.CreateDefault(null, settings.Object);
+            var root = new Exception(fuzzy.String(), new Exception(fuzzy.String()));
+
+            RemoteException2 result = sut.BuildRemoteException(root);
+
+            // Depth=1 from the passed settings truncates the inner exception.
+            Assert.Null(result.InnerExceptions);
+            settings.VerifyGet(_ => _.RemotingExceptionDepth, Times.AtLeastOnce);
+        }
+    }
+
+    public sealed class DefaultRemotingExceptionDepth : ExceptionSerializerTest
+    {
+        [Fact]
+        public void IsTwo() => Assert.Equal(2, ExceptionSerializer.DefaultRemotingExceptionDepth);
+    }
+
     public sealed class SerializeRemoteException : ExceptionSerializerTest
     {
         new readonly ExceptionSerializer sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
