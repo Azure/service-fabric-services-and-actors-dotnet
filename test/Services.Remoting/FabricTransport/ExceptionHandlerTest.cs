@@ -21,13 +21,13 @@ public abstract class ExceptionHandlerTest
         // Method parameters
         ExceptionInformation exceptionInformation;
         readonly OperationRetrySettings retrySettings;
-        readonly OperationRetrySettings retrySettingsWithStubPolicy;
 
         // Upper bound excludes int.MaxValue, which the SUT hardcodes as MaxRetryCount for transient errors.
         readonly int maxRetryCountForNonTransientErrors = fuzzy.Int32().Between(1, int.MaxValue - 1);
 
         readonly TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
         readonly Mock<IRetryPolicy> retryPolicy = new();
+        readonly OperationRetrySettings retrySettingsWithStubPolicy;
 
         public TryHandleException()
         {
