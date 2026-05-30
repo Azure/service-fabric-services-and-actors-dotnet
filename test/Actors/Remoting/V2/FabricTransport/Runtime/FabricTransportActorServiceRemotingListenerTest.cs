@@ -19,7 +19,6 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
 {
     readonly FabricTransportActorServiceRemotingListener sut = Type<FabricTransportActorServiceRemotingListener>.Uninitialized();
 
-    // Constructor parameters
     readonly ActorService actorService = Type<ActorService>.Uninitialized();
     readonly IServiceRemotingMessageHandler messageHandler = Mock.Of<IServiceRemotingMessageHandler>();
     readonly FabricTransportRemotingListenerSettings listenerSettings = new();
