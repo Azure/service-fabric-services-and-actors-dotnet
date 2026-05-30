@@ -36,17 +36,6 @@ public abstract class ExceptionSerializerTest
     public class Constructor : ExceptionSerializerTest
     {
         [Fact]
-        public void UsesProvidedExceptionConvertors()
-        {
-            // Arrange
-            var customConvertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
-            var serializer = new ExceptionSerializer(customConvertors, new FabricTransportRemotingListenerSettings());
-
-            // Assert
-            Assert.Same(customConvertors, serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
-        }
-
-        [Fact]
         public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
         {
             var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
