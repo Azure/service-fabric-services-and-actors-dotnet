@@ -152,6 +152,7 @@ public abstract class ExceptionSerializerTest
                 result.InnerExceptions,
                 inner => Assert.Equal(first.Message, inner.Message),
                 inner => Assert.Equal(second.Message, inner.Message));
+            convertor.Verify(_ => _.GetInnerExceptions(It.IsAny<Exception>()), Times.Once);
         }
 
         [Fact]
