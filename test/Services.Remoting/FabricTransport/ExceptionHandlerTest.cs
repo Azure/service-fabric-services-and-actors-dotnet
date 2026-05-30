@@ -28,7 +28,7 @@ public abstract class ExceptionHandlerTest
         public TryHandleException() => retrySettings = new OperationRetrySettings(
             fuzzy.TimeSpan(),
             fuzzy.TimeSpan(),
-            fuzzy.Int32().Between(1, int.MaxValue - 1),
+            fuzzy.Int32(),
             maxRetryCountForNonTransientErrors);
 
         [Fact]
