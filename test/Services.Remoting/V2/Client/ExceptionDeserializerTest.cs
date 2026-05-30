@@ -372,6 +372,8 @@ public abstract class ExceptionDeserializerTest
 
             // Assert
             Assert.Same(sentinel, ((AggregateException)result).InnerException);
+            Exception ignored;
+            custom.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
