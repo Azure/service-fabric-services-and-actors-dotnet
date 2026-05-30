@@ -54,16 +54,6 @@ public abstract class ActorMethodDispatcherMapTest
             Assert.Same(dispatcher, sut.GetDispatcher(interfaceId, methodId));
 
         [Fact]
-        public void ThrowsKeyNotFoundExceptionWhenInterfaceIdIsNotRegistered()
-        {
-            int unknown = interfaceId + fuzzy.SByte().Between(1, 5);
-
-            var actual = Assert.Throws<KeyNotFoundException>(() => sut.GetDispatcher(unknown, methodId));
-
-            Assert.Contains(unknown.ToString(CultureInfo.CurrentCulture), actual.Message);
-        }
-
-        [Fact]
         public void ReturnsDispatcherForEachInterfaceImplementedByActor()
         {
             var multiSut = new ActorMethodDispatcherMap(ActorTypeInformation.Get(typeof(MultiInterfaceActor)));
@@ -72,6 +62,16 @@ public abstract class ActorMethodDispatcherMapTest
 
             Assert.Same(first, multiSut.GetDispatcher(first.InterfaceId, methodId));
             Assert.Same(second, multiSut.GetDispatcher(second.InterfaceId, methodId));
+        }
+
+        [Fact]
+        public void ThrowsKeyNotFoundExceptionWhenInterfaceIdIsNotRegistered()
+        {
+            int unknown = interfaceId + fuzzy.SByte().Between(1, 5);
+
+            var actual = Assert.Throws<KeyNotFoundException>(() => sut.GetDispatcher(unknown, methodId));
+
+            Assert.Contains(unknown.ToString(CultureInfo.CurrentCulture), actual.Message);
         }
     }
 }
