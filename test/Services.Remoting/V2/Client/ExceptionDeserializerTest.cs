@@ -205,10 +205,10 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = FuzzyData(),
             };
-            Exception unused;
+            Exception ignored;
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Returns(false);
+                out ignored)).Returns(false);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
@@ -221,7 +221,6 @@ public abstract class ExceptionDeserializerTest
             Assert.Equal(serialized.StackTrace, svcEx.ActualExceptionStackTrace);
             Assert.Same(serialized.Data, svcEx.ActualExceptionData);
             Assert.Null(svcEx.ActualInnerExceptions);
-            Exception ignored;
             convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
@@ -284,10 +283,10 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var declining = new Mock<IExceptionConvertor>();
-            Exception unused;
+            Exception ignored;
             _ = declining.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Returns(false);
+                out ignored)).Returns(false);
             var succeeding = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
@@ -301,10 +300,10 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             declining.Verify(
-                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
-            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
-            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
@@ -319,10 +318,10 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var faulting = new Mock<IExceptionConvertor>();
-            Exception unused;
+            Exception ignored;
             _ = faulting.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Throws(new InvalidOperationException(fuzzy.String()));
+                out ignored)).Throws(new InvalidOperationException(fuzzy.String()));
             var succeeding = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
@@ -336,10 +335,10 @@ public abstract class ExceptionDeserializerTest
             // Assert
             Assert.Same(converted, ((AggregateException)result).InnerException);
             faulting.Verify(
-                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
-            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
-            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
     }
 
@@ -541,10 +540,10 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = FuzzyData(),
             };
-            Exception unused;
+            Exception ignored;
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Returns(false);
+                out ignored)).Returns(false);
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act & Assert
@@ -557,7 +556,6 @@ public abstract class ExceptionDeserializerTest
             Assert.Equal(serialized.StackTrace, svcEx.ActualExceptionStackTrace);
             Assert.Equal(serialized.Data, svcEx.ActualExceptionData);
             Assert.Null(svcEx.ActualInnerExceptions);
-            Exception ignored;
             convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
@@ -576,10 +574,10 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var declining = new Mock<IExceptionConvertor>();
-            Exception unused;
+            Exception ignored;
             _ = declining.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Returns(false);
+                out ignored)).Returns(false);
             var succeeding = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
@@ -594,10 +592,10 @@ public abstract class ExceptionDeserializerTest
 
             Assert.Same(converted, result.InnerException);
             declining.Verify(
-                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
-            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
-            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
@@ -612,10 +610,10 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var faulting = new Mock<IExceptionConvertor>();
-            Exception unused;
+            Exception ignored;
             _ = faulting.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
-                out unused)).Throws(new InvalidOperationException(fuzzy.String()));
+                out ignored)).Throws(new InvalidOperationException(fuzzy.String()));
             var succeeding = new Mock<IExceptionConvertor>();
             Exception converted = new InvalidOperationException(fuzzy.String());
             _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
@@ -630,10 +628,10 @@ public abstract class ExceptionDeserializerTest
 
             Assert.Same(converted, result.InnerException);
             faulting.Verify(
-                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out ignored),
                 Times.Once);
-            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
-            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
         }
 
         [Fact]
