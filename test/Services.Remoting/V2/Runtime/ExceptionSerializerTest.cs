@@ -102,6 +102,50 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
+        public void StopsConsultingConvertorsAfterFirstSuccess()
+        {
+            var original = new Exception(fuzzy.String());
+            var succeeding = new Mock<IExceptionConvertor>();
+            ServiceException converted = new(fuzzy.String(), fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            var unused1 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
+            var unused2 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
+            var sut = new ExceptionSerializer(
+                [succeeding.Object, unused1.Object, unused2.Object],
+                new FabricTransportRemotingListenerSettings());
+
+            _ = sut.BuildRemoteException(original);
+
+            ServiceException ignored = null;
+            unused1.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Never);
+            unused2.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Never);
+        }
+
+        [Fact]
+        public void StopsConsultingConvertorsAfterFirstSuccessWithInnerExceptions()
+        {
+            var inner = new Exception(fuzzy.String());
+            var original = new Exception(fuzzy.String(), inner);
+            ServiceException originalConverted = new(original.GetType().FullName, original.Message);
+            ServiceException innerConverted = new(inner.GetType().FullName, inner.Message);
+            var succeeding = new Mock<IExceptionConvertor>();
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(original, out originalConverted)).Returns(true);
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(inner, out innerConverted)).Returns(true);
+            _ = succeeding.Setup(_ => _.GetInnerExceptions(original)).Returns([inner]);
+            var unused1 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
+            var unused2 = new Mock<IExceptionConvertor>(MockBehavior.Strict);
+            var sut = new ExceptionSerializer(
+                [succeeding.Object, unused1.Object, unused2.Object],
+                new FabricTransportRemotingListenerSettings());
+
+            _ = sut.BuildRemoteException(original);
+
+            ServiceException ignored = null;
+            unused1.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Never);
+            unused2.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Never);
+        }
+
+        [Fact]
         public void TruncatesInnerExceptionChainAtRemotingExceptionDepth()
         {
             var settings = Mock.Of<IExceptionSerializerSettings>(_ => _.RemotingExceptionDepth == 2);
