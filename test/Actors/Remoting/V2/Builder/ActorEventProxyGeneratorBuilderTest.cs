@@ -111,7 +111,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
 
         public InvokeNotifiesSubscribers()
         {
-            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { (InterfaceDescription)description });
+            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { description });
             proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
             _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
             _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(new WrappedRequestMessageFactory());
