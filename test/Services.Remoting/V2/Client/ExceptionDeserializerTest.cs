@@ -265,7 +265,7 @@ public abstract class ExceptionDeserializerTest
                 InnerExceptions = [null],
             };
 
-            Exception expected = Assert.Throws<NullReferenceException>(() => ((object)null).ToString());
+            var expected = new NullReferenceException();
 
             // Act
             var result = (ServiceException)sut.ConvertRemoteException(serialized);
@@ -489,7 +489,7 @@ public abstract class ExceptionDeserializerTest
                 Message = fuzzy.String(),
                 InnerExceptions = [null],
             };
-            Exception expected = Assert.Throws<NullReferenceException>(() => ((object)null).ToString());
+            var expected = new NullReferenceException();
             using Stream stream = SerializeRemoteException(serialized);
 
             // Act
