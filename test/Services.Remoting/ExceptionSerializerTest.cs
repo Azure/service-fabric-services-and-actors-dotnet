@@ -234,5 +234,5 @@ public abstract class ExceptionSerializerTest
         }
     }
 
-    class UnknownException(string message) : Exception(message) { }
+    sealed class UnknownException(string message) : Exception(message) { }
 }
