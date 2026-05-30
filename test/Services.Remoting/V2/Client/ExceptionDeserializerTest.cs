@@ -264,12 +264,15 @@ public abstract class ExceptionDeserializerTest
                 InnerExceptions = [null],
             };
 
+            Exception expected = Assert.Throws<NullReferenceException>(() => ((object)null).ToString());
+
             // Act
             var result = (ServiceException)sut.ConvertRemoteException(serialized);
 
             // Assert
-            Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
-            Assert.NotEmpty(result.Message);
+            Assert.Equal(expected.GetType().FullName, result.ActualExceptionType);
+            Assert.Contains(expected.GetType().FullName, result.Message);
+            Assert.Contains(expected.Message, result.Message);
         }
 
         [Fact]
