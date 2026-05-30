@@ -19,9 +19,11 @@ public abstract class ExceptionHandlerTest
     public sealed class TryHandleException : ExceptionHandlerTest
     {
         // Method parameters
+        ExceptionInformation exceptionInformation;
+        readonly OperationRetrySettings retrySettings;
+
         // Upper bound excludes int.MaxValue, which the SUT hardcodes as MaxRetryCount for transient errors.
         readonly int maxRetryCountForNonTransientErrors = fuzzy.Int32().Between(1, int.MaxValue - 1);
-        readonly OperationRetrySettings retrySettings;
 
         public TryHandleException() => retrySettings = new OperationRetrySettings(
             fuzzy.TimeSpan(),
@@ -32,7 +34,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsFalseWhenExceptionIsNotFabricException()
         {
-            var exceptionInformation = new ExceptionInformation(new InvalidOperationException());
+            exceptionInformation = new ExceptionInformation(new InvalidOperationException());
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
@@ -44,7 +46,7 @@ public abstract class ExceptionHandlerTest
         public void ReturnsNonTransientRetryResultWhenExceptionIsFabricCannotConnectException()
         {
             var exception = new FabricCannotConnectException(fuzzy.String());
-            var exceptionInformation = new ExceptionInformation(exception);
+            exceptionInformation = new ExceptionInformation(exception);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
@@ -59,7 +61,7 @@ public abstract class ExceptionHandlerTest
         public void ReturnsNonTransientRetryResultWhenExceptionIsFabricEndpointNotFoundException()
         {
             var exception = new FabricEndpointNotFoundException(fuzzy.String());
-            var exceptionInformation = new ExceptionInformation(exception);
+            exceptionInformation = new ExceptionInformation(exception);
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
@@ -74,7 +76,7 @@ public abstract class ExceptionHandlerTest
         public void ReturnsTransientRetryResultWhenFabricErrorCodeIsServiceTooBusy()
         {
             var exception = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
-            var exceptionInformation = new ExceptionInformation(exception);
+            exceptionInformation = new ExceptionInformation(exception);
             TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
             Mock<IRetryPolicy> retryPolicy = new();
             _ = retryPolicy
@@ -95,7 +97,7 @@ public abstract class ExceptionHandlerTest
         [Fact]
         public void ReturnsFalseWhenFabricExceptionIsNotRetriable()
         {
-            var exceptionInformation = new ExceptionInformation(new FabricException(fuzzy.String(), FabricErrorCode.Unknown));
+            exceptionInformation = new ExceptionInformation(new FabricException(fuzzy.String(), FabricErrorCode.Unknown));
 
             bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
 
