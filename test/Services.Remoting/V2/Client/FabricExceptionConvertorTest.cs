@@ -50,6 +50,14 @@ public abstract class FabricExceptionConvertorTest
             // ArgumentNullException is out of scope.
             Assert.Throws<NullReferenceException>(() =>
                 sut.TryConvertFromServiceException(null, out _));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Does not validate serviceException.ActualExceptionType; passes null key to Dictionary.
+        public void ThrowsArgumentNullExceptionWhenServiceExceptionActualExceptionTypeIsNull() =>
+            // The SUT passes serviceException.ActualExceptionType straight to Dictionary.TryGetValue, which
+            // throws a low-level ArgumentNullException (ParamName="key") that does not reference any parameter
+            // of the SUT method. Fixing the SUT to validate or surface a meaningful exception is out of scope.
+            Assert.Throws<ArgumentNullException>(() =>
+                sut.TryConvertFromServiceException(new ServiceException(null, fuzzy.String()), out _));
     }
 
     public sealed class TryConvertFromServiceException_ServiceException_Exception : FabricExceptionConvertorTest
@@ -87,6 +95,14 @@ public abstract class FabricExceptionConvertorTest
             // ArgumentNullException is out of scope.
             Assert.Throws<NullReferenceException>(() =>
                 sut.TryConvertFromServiceException(null, innerException, out _));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Does not validate serviceException.ActualExceptionType; passes null key to Dictionary.
+        public void ThrowsArgumentNullExceptionWhenServiceExceptionActualExceptionTypeIsNull() =>
+            // The SUT passes serviceException.ActualExceptionType straight to Dictionary.TryGetValue, which
+            // throws a low-level ArgumentNullException (ParamName="key") that does not reference any parameter
+            // of the SUT method. Fixing the SUT to validate or surface a meaningful exception is out of scope.
+            Assert.Throws<ArgumentNullException>(() =>
+                sut.TryConvertFromServiceException(new ServiceException(null, fuzzy.String()), innerException, out _));
     }
 
     public sealed class TryConvertFromServiceException_ServiceException_ExceptionArray : FabricExceptionConvertorTest
@@ -128,6 +144,14 @@ public abstract class FabricExceptionConvertorTest
             // ArgumentNullException. Fixing the SUT to throw ArgumentNullException is out of scope.
             Assert.Throws<NullReferenceException>(() =>
                 sut.TryConvertFromServiceException(null, innerExceptions, out _));
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Does not validate serviceException.ActualExceptionType; passes null key to Dictionary.
+        public void ThrowsArgumentNullExceptionWhenServiceExceptionActualExceptionTypeIsNull() =>
+            // The SUT passes serviceException.ActualExceptionType straight to Dictionary.TryGetValue, which
+            // throws a low-level ArgumentNullException (ParamName="key") that does not reference any parameter
+            // of the SUT method. Fixing the SUT to validate or surface a meaningful exception is out of scope.
+            Assert.Throws<ArgumentNullException>(() =>
+                sut.TryConvertFromServiceException(new ServiceException(null, fuzzy.String()), innerExceptions, out _));
     }
 
     static ServiceException NewServiceException(string actualExceptionType) =>
