@@ -57,7 +57,7 @@ public abstract class ExceptionHandlerTest
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
+            var retryResult = (ExceptionHandlingRetryResult)result;
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
@@ -79,7 +79,7 @@ public abstract class ExceptionHandlerTest
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
+            var retryResult = (ExceptionHandlingRetryResult)result;
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
@@ -101,7 +101,7 @@ public abstract class ExceptionHandlerTest
             bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
-            var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
+            var retryResult = (ExceptionHandlingRetryResult)result;
             Assert.True(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(int.MaxValue, retryResult.MaxRetryCount);
