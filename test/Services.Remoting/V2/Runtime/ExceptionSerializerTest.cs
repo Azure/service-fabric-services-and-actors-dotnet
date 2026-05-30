@@ -210,29 +210,29 @@ public abstract class ExceptionSerializerTest
             // Custom convertor returns false so processing falls through to the appended defaults.
             var custom = new Mock<IExceptionConvertor>();
             ServiceException ignored;
-            var originalException = new UnknownException(fuzzy.String());
-            _ = custom.Setup(_ => _.TryConvertToServiceException(originalException, out ignored)).Returns(false);
+            var original = new UnknownException(fuzzy.String());
+            _ = custom.Setup(_ => _.TryConvertToServiceException(original, out ignored)).Returns(false);
             var sut = ExceptionSerializer.CreateDefault(
                 [custom.Object],
                 new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(originalException);
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             custom.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Once);
             Assert.Equal(typeof(UnknownException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
+            Assert.Equal(original.Message, result.Message);
         }
 
         [Fact]
         public void UsesDefaultConvertorsIfNullPassed()
         {
             var sut = ExceptionSerializer.CreateDefault(null, new FabricTransportRemotingListenerSettings());
-            var originalException = new UnknownException(fuzzy.String());
+            var original = new UnknownException(fuzzy.String());
 
-            RemoteException2 result = sut.BuildRemoteException(originalException);
+            RemoteException2 result = sut.BuildRemoteException(original);
 
             Assert.Equal(typeof(UnknownException).FullName, result.Type);
-            Assert.Equal(originalException.Message, result.Message);
+            Assert.Equal(original.Message, result.Message);
         }
 
         [Fact]
