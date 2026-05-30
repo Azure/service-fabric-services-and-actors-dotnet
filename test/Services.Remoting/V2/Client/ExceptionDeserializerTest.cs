@@ -568,6 +568,78 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public async Task TriesNextConvertorWhenPreviousReturnsFalse()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = FuzzyData(),
+            };
+            var declining = new Mock<IExceptionConvertor>();
+            Exception unused;
+            _ = declining.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out unused)).Returns(false);
+            var succeeding = new Mock<IExceptionConvertor>();
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([declining.Object, succeeding.Object]);
+            using Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            Assert.Same(converted, result.InnerException);
+            declining.Verify(
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                Times.Once);
+            declining.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+        }
+
+        [Fact]
+        public async Task TriesNextConvertorWhenPreviousThrows()
+        {
+            // Arrange
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = FuzzyData(),
+            };
+            var faulting = new Mock<IExceptionConvertor>();
+            Exception unused;
+            _ = faulting.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out unused)).Throws(new InvalidOperationException(fuzzy.String()));
+            var succeeding = new Mock<IExceptionConvertor>();
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out converted)).Returns(true);
+            var sut = new ExceptionDeserializer([faulting.Object, succeeding.Object]);
+            using Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            Assert.Same(converted, result.InnerException);
+            faulting.Verify(
+                _ => _.TryConvertFromServiceException(It.Is<ServiceException>(e => Matches(e, serialized)), out unused),
+                Times.Once);
+            faulting.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+            succeeding.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out unused), Times.Once);
+        }
+
+        [Fact]
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenStreamIsNotDeserializable()
         {
             byte[] garbage = [0x01, 0x02, 0x03, 0x04];
