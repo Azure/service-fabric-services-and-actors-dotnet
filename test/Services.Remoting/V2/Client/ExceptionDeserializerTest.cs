@@ -3,12 +3,13 @@
 
 using System;
 using System.Collections.Generic;
-using System.Fabric;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.Services.Communication;
 using Moq;
 using Xunit;
@@ -349,57 +350,28 @@ public abstract class ExceptionDeserializerTest
     public sealed class CreateDefault : ExceptionDeserializerTest
     {
         [Fact]
-        public void InvokesCustomConvertorsBeforeDefaults()
+        public void AppendsDefaultConvertorsAfterCustomConvertors()
         {
-            // Arrange - the custom convertor claims a type that SystemExceptionConvertor also handles.
-            // The Data dictionary is populated so that the default convertor would succeed if it ran;
-            // observing the custom convertor's sentinel result proves the custom convertor ran first.
-            var serialized = new RemoteException2
-            {
-                Type = typeof(InvalidOperationException).FullName,
-                Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1" },
-            };
-            var custom = new Mock<IExceptionConvertor>();
-            Exception sentinel = new ArgumentException(fuzzy.String());
-            _ = custom.Setup(_ => _.TryConvertFromServiceException(
-                It.Is<ServiceException>(e => e.ActualExceptionType == serialized.Type),
-                out sentinel)).Returns(true);
-            var sut = ExceptionDeserializer.CreateDefault([custom.Object]);
+            var custom = Mock.Of<IExceptionConvertor>();
 
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
+            var sut = ExceptionDeserializer.CreateDefault([custom]);
 
-            // Assert
-            Assert.Same(sentinel, ((AggregateException)result).InnerException);
-            Exception ignored;
-            custom.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            var convertors = sut.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
+            Assert.Equal(3, convertors.Count);
+            Assert.Same(custom, convertors[0]);
+            _ = Assert.IsType<SystemExceptionConvertor>(convertors[1]);
+            _ = Assert.IsType<FabricExceptionConvertor>(convertors[2]);
         }
 
         [Fact]
-        public void UsesDefaultConvertorsWhenExceptionConvertorsIsNull()
+        public void UsesOnlyDefaultConvertorsWhenExceptionConvertorsIsNull()
         {
-            // Arrange
             var sut = ExceptionDeserializer.CreateDefault(null);
 
-            // Act & Assert - SystemExceptionConvertor materializes System.InvalidOperationException.
-            Exception system = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
-            {
-                Type = typeof(InvalidOperationException).FullName,
-                Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1" },
-            })).InnerException;
-            _ = (InvalidOperationException)system;
-
-            // FabricExceptionConvertor materializes System.Fabric.FabricException.
-            // "FabricErrorCode" is a wire contract key consumed by FabricExceptionConvertor; no shared const exists.
-            Exception fabric = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
-            {
-                Type = typeof(FabricException).FullName,
-                Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1", ["FabricErrorCode"] = "1" },
-            })).InnerException;
-            _ = (FabricException)fabric;
+            var convertors = sut.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
+            Assert.Equal(2, convertors.Count);
+            _ = Assert.IsType<SystemExceptionConvertor>(convertors[0]);
+            _ = Assert.IsType<FabricExceptionConvertor>(convertors[1]);
         }
     }
 
