@@ -20,6 +20,8 @@ public abstract class ExceptionDeserializerTest
     readonly ExceptionDeserializer sut;
 
     // Constructor parameters
+    readonly List<IExceptionConvertor> convertors;
+
     readonly Mock<IExceptionConvertor> convertor = new();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
@@ -29,7 +31,11 @@ public abstract class ExceptionDeserializerTest
     delegate void TryConvertWithInnerCallback(ServiceException serviceException, Exception innerException, out Exception actualException);
     delegate void TryConvertWithInnersCallback(ServiceException serviceException, Exception[] innerExceptions, out Exception actualException);
 
-    ExceptionDeserializerTest() => sut = new ExceptionDeserializer([convertor.Object]);
+    ExceptionDeserializerTest()
+    {
+        convertors = [convertor.Object];
+        sut = new ExceptionDeserializer(convertors);
+    }
 
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
