@@ -155,6 +155,9 @@ public abstract class ExceptionDeserializerTest
             Exception ignored;
             convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Exactly(2));
             convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored),
+                Times.Never);
+            convertor.Verify(
                 _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
                 Times.Once);
         }
