@@ -44,5 +44,6 @@
     <Compile Include="Remoting\V2\ActorRemotingWrappingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\BasicDataContractActorHeaderSerializerTest.cs" />
     <Compile Include="Remoting\V2\Client\ActorEventSubscriberManagerTest.cs" />
+    <Compile Include="Remoting\V2\FabricTransport\Runtime\FabricTransportActorServiceRemotingListenerTest.cs" />
   </ItemGroup>
 </Project>
