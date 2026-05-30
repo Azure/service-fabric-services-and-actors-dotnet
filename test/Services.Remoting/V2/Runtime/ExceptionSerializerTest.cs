@@ -236,7 +236,7 @@ public abstract class ExceptionSerializerTest
         }
 
         [Fact]
-        public void UsesPassedRemotingListenerSettings()
+        public void UsesPassedSettings()
         {
             var settings = new Mock<IExceptionSerializerSettings>();
             _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(1);
