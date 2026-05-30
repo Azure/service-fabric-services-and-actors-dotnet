@@ -187,6 +187,14 @@ public abstract class ActorEventSubscriberManagerTest
         }
 
         [Fact]
+        public void ReturnsDistinctSubscriptionInfoWhenCalledWithDifferentActorId()
+        {
+            SubscriptionInfo first = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
+            SubscriptionInfo second = sut.RegisterSubscriber(new ActorId(actorId.ToString() + fuzzy.String()), eventInterfaceType, instance);
+            Assert.NotSame(first, second);
+        }
+
+        [Fact]
         public void ThrowsArgumentExceptionWhenEventInterfaceTypeHasNoRegisteredDispatcher() =>
             _ = Assert.Throws<ArgumentException>(() => sut.RegisterSubscriber(actorId, typeof(IEventB), instance));
     }
@@ -230,6 +238,22 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             bool result = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, new object(), out SubscriptionInfo info);
+
+            Assert.False(result);
+            Assert.Null(info);
+            Assert.True(expected.IsActive);
+
+            Assert.True(sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out SubscriptionInfo removed));
+            Assert.Same(expected, removed);
+        }
+
+        [Fact]
+        public void ReturnsFalseAndLeavesOriginalRegistrationIntactWhenActorIdDiffers()
+        {
+            SubscriptionInfo expected = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
+
+            var otherActorId = new ActorId(actorId.ToString() + fuzzy.String());
+            bool result = sut.TryUnregisterSubscriber(otherActorId, eventInterfaceType, instance, out SubscriptionInfo info);
 
             Assert.False(result);
             Assert.Null(info);
