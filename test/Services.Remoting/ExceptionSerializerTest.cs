@@ -193,6 +193,27 @@ public abstract class ExceptionSerializerTest
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
         }
+
+        [Fact]
+        public void TriesNextConvertorWhenPreviousReturnsFalse()
+        {
+            var declining = new Mock<IExceptionConvertor>();
+            ServiceException declined = null;
+            _ = declining.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out declined))
+                .Returns(false);
+            var succeeding = new Mock<IExceptionConvertor>();
+            ServiceException converted = new(fuzzy.String(), fuzzy.String());
+            _ = succeeding.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted))
+                .Returns(true);
+            var sut = new ExceptionSerializer(
+                [declining.Object, succeeding.Object],
+                new FabricTransportRemotingListenerSettings());
+
+            RemoteException2 result = sut.BuildRemoteException(new Exception(fuzzy.String()));
+
+            Assert.Equal(converted.ActualExceptionType, result.Type);
+            Assert.Equal(converted.Message, result.Message);
+        }
     }
     
     public sealed class SerializeRemoteException : ExceptionSerializerTest
