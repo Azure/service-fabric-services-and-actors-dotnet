@@ -143,7 +143,7 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
             Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, typeof(IEventA));
 
-            ((IServiceRemotingCallbackMessageHandler)sut).HandleOneWayMessage(requestMessage.Object);
+            sut.HandleOneWayMessage(requestMessage.Object);
 
             Assert.Equal(1, first.OnDispatchCount);
             Assert.Equal(0, second.OnDispatchCount);
