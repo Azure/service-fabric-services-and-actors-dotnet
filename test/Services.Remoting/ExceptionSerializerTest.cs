@@ -21,19 +21,26 @@ namespace Microsoft.ServiceFabric.Services.Remoting;
 
 public abstract class ExceptionSerializerTest
 {
-    // Test fixture
+    readonly ExceptionSerializer sut;
+
+    // Constructor parameters
+    readonly IEnumerable<IExceptionConvertor> convertors = [];
+    readonly IExceptionSerializerSettings settings = new FabricTransportRemotingListenerSettings();
+
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
     delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
 
-    public class DefaultRemotingExceptionDepth : ExceptionSerializerTest
+    ExceptionSerializerTest() => sut = new ExceptionSerializer(convertors, settings);
+
+    public sealed class DefaultRemotingExceptionDepth : ExceptionSerializerTest
     {
         [Fact]
         public void IsTwo() => Assert.Equal(2, ExceptionSerializer.DefaultRemotingExceptionDepth);
     }
 
-    public class Constructor : ExceptionSerializerTest
+    public sealed class Constructor : ExceptionSerializerTest
     {
         [Fact]
         public void ThrowsArgumentNullExceptionWhenSettingsIsNull()
@@ -44,7 +51,7 @@ public abstract class ExceptionSerializerTest
         }
     }
 
-    public class CreateDefault : ExceptionSerializerTest
+    public sealed class CreateDefault : ExceptionSerializerTest
     {
         [Fact]
         public void AppendsDefaultConvertorsToCustomList()
@@ -99,7 +106,7 @@ public abstract class ExceptionSerializerTest
         }
     }
 
-    public class BuildRemoteException : ExceptionSerializerTest
+    public sealed class BuildRemoteException : ExceptionSerializerTest
     {
         [Fact]
         public void BuildsOriginalExceptionIfItIsKnownExceptionType()
@@ -199,9 +206,9 @@ public abstract class ExceptionSerializerTest
         }
     }
     
-    public class SerializeRemoteException : ExceptionSerializerTest
+    public sealed class SerializeRemoteException : ExceptionSerializerTest
     {
-        readonly ExceptionSerializer sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
+        new readonly ExceptionSerializer sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
 
         [Fact]
         public void ReturnsSingleSegmentDeserializableAsRemoteException2()
