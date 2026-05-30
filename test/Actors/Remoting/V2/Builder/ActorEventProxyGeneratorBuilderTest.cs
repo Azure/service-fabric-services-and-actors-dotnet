@@ -24,6 +24,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 public abstract class ActorEventProxyGeneratorBuilderTest
 {
     readonly ActorEventProxyGeneratorBuilder sut;
+
+    // Constructor parameters
     readonly ICodeBuilder codeBuilder = new TestActorEventCodeBuilder();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
