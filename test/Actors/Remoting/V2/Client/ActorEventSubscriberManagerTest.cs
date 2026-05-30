@@ -209,6 +209,28 @@ public abstract class ActorEventSubscriberManagerTest
         }
 
         [Fact]
+        public void RemovesSubscriberSoHandleOneWayMessageNoLongerDispatches()
+        {
+            FakeDispatcher dispatcher = NewDispatcher(eventInterfaceType);
+            sut.RegisterEventDispatchers(new[] { dispatcher });
+            SubscriptionInfo info = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
+
+            _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
+
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
+            headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(eventInterfaceType));
+            headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
+            requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+
+            sut.HandleOneWayMessage(requestMessage.Object);
+
+            Assert.Equal(0, dispatcher.OnDispatchCount);
+        }
+
+        [Fact]
         public void ThrowsArgumentExceptionWhenEventInterfaceTypeHasNoRegisteredDispatcher() =>
             Assert.Throws<ArgumentException>(() => sut.TryUnregisterSubscriber(actorId, typeof(IEventB), instance, out _));
     }
