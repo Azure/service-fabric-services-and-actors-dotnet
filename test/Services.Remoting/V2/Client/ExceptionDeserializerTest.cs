@@ -220,7 +220,7 @@ public abstract class ExceptionDeserializerTest
             Assert.Equal(serialized.Type, svcEx.ActualExceptionType);
             Assert.Equal(serialized.Message, svcEx.Message);
             Assert.Equal(serialized.StackTrace, svcEx.ActualExceptionStackTrace);
-            Assert.Equal(serialized.Data, svcEx.ActualExceptionData);
+            Assert.Same(serialized.Data, svcEx.ActualExceptionData);
             Assert.Null(svcEx.ActualInnerExceptions);
             Exception ignored;
             convertor.Verify(
