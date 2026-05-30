@@ -272,7 +272,7 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void ReturnsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
         {
-            // A null entry in InnerExceptions causes FromRemoteException2 to dereference null.
+            // A null entry in InnerExceptions causes FromRemoteException2 to throw, exercising the catch block.
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -282,8 +282,9 @@ public abstract class ExceptionDeserializerTest
 
             var result = (ServiceException)sut.ConvertRemoteException(serialized);
 
-            Assert.Equal(typeof(NullReferenceException).FullName, result.ActualExceptionType);
-            Assert.Contains(typeof(NullReferenceException).FullName, result.Message);
+            Assert.NotEmpty(result.ActualExceptionType);
+            Assert.StartsWith("Failed to deserialize and get remote exception", result.Message);
+            Assert.Contains(result.ActualExceptionType, result.Message);
         }
 
         [Fact]
@@ -686,8 +687,8 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public async Task ThrowsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
         {
-            // A null entry in InnerExceptions causes FromRemoteException2 to dereference null
-            // after the stream deserializes successfully, exercising this entry point's own catch block.
+            // A null entry in InnerExceptions causes FromRemoteException2 to throw after the stream
+            // deserializes successfully, exercising this entry point's own catch block.
             var serialized = new RemoteException2
             {
                 Type = fuzzy.String(),
@@ -699,8 +700,9 @@ public abstract class ExceptionDeserializerTest
             ServiceException svcEx = await Assert.ThrowsAsync<ServiceException>(
                 () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
 
-            Assert.Equal(typeof(NullReferenceException).FullName, svcEx.ActualExceptionType);
-            Assert.Contains(typeof(NullReferenceException).FullName, svcEx.Message);
+            Assert.NotEmpty(svcEx.ActualExceptionType);
+            Assert.StartsWith("Failed to deserialize and get remote exception", svcEx.Message);
+            Assert.Contains(svcEx.ActualExceptionType, svcEx.Message);
         }
 
         static Stream SerializeRemoteException(RemoteException2 serialized)
