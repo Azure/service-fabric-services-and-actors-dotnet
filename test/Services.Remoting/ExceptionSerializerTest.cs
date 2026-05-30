@@ -9,6 +9,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using System.Xml;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.Services.Communication;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
@@ -157,7 +158,7 @@ public abstract class ExceptionSerializerTest
         {
             var convertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
             var thrown = Assert.Throws<ArgumentNullException>(() => new ExceptionSerializer(convertors, null));
-            Assert.Equal("settings", thrown.ParamName);
+            Assert.Equal(sut.Constructor().Parameter<IExceptionSerializerSettings>().Name, thrown.ParamName);
         }
     }
 
