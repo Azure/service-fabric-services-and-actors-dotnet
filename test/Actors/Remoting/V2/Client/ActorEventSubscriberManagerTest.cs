@@ -116,7 +116,7 @@ public abstract class ActorEventSubscriberManagerTest
         }
     }
 
-    public sealed class Instance_ : ActorEventSubscriberManagerTest
+    public sealed class Instance : ActorEventSubscriberManagerTest
     {
         [Fact]
         public void IsNotNull() =>
