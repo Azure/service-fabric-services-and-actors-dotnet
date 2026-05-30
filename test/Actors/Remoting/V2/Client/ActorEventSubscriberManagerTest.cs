@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
@@ -126,13 +127,13 @@ public abstract class ActorEventSubscriberManagerTest
 
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
     {
+        // Method parameters
+        readonly IEnumerable<ActorMethodDispatcherBase> eventDispatchers = [NewDispatcher(typeof(IEventA)), NewDispatcher(typeof(IEventB))];
+
         [Fact]
         public void EnablesSubscriberRegistrationForAllDispatchersInEnumerable()
         {
-            FakeDispatcher dispatcherA = NewDispatcher(typeof(IEventA));
-            FakeDispatcher dispatcherB = NewDispatcher(typeof(IEventB));
-
-            sut.RegisterEventDispatchers([dispatcherA, dispatcherB]);
+            sut.RegisterEventDispatchers(eventDispatchers);
 
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object()));
             Assert.NotNull(sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object()));
