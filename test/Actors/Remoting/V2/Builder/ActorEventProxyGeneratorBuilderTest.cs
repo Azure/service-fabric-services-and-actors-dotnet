@@ -50,7 +50,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         readonly ProxyGeneratorBuildResult result;
 
         public AddInterfaceImplementations() =>
-            result = sut.Build(proxyInterfaceType, new[] { (InterfaceDescription)ActorEventInterfaceDescription.CreateUsingCRCId(proxyInterfaceType) });
+            result = sut.Build(proxyInterfaceType, new InterfaceDescription[] { ActorEventInterfaceDescription.CreateUsingCRCId(proxyInterfaceType) });
 
         [Fact]
         public void BuildsProxyTypeThatImplementsGivenInterface() =>
@@ -73,7 +73,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         {
             ProxyGeneratorBuildResult result = sut.Build(
                 typeof(ITestEventWithArg),
-                new[] { (InterfaceDescription)ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg)) });
+                new InterfaceDescription[] { ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg)) });
             InterfaceMapping mapping = result.ProxyType.GetInterfaceMap(typeof(ITestEventWithArg));
             MethodInfo target = mapping.TargetMethods[Array.IndexOf(mapping.InterfaceMethods, typeof(ITestEventWithArg).GetMethod(nameof(ITestEventWithArg.NotifyWithArg)))];
             Assert.Equal($"{nameof(ITestEventWithArg)}.{nameof(ITestEventWithArg.NotifyWithArg)}", target.Name);
@@ -138,7 +138,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         readonly ProxyGeneratorBuildResult result;
 
         public CreateProxyGenerator() =>
-            result = sut.Build(proxyInterfaceType, new[] { (InterfaceDescription)ActorEventInterfaceDescription.CreateUsingCRCId(proxyInterfaceType) });
+            result = sut.Build(proxyInterfaceType, new InterfaceDescription[] { ActorEventInterfaceDescription.CreateUsingCRCId(proxyInterfaceType) });
 
         [Fact]
         public void ReturnsActorEventProxyGenerator() =>
