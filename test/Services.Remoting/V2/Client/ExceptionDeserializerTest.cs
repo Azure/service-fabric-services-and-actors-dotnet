@@ -205,6 +205,10 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = FuzzyData(),
             };
+            Exception unused;
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out unused)).Returns(false);
 
             // Act
             Exception result = sut.ConvertRemoteException(serialized);
