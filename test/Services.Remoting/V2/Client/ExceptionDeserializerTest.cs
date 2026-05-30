@@ -404,6 +404,111 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
+        public async Task ThrowsConvertedExceptionFromSingleInnerOverloadWhenInnerExceptionsHasOneItem()
+        {
+            // Arrange
+            Exception innerConverted = new InvalidOperationException(fuzzy.String());
+            Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = FuzzyData(),
+                InnerExceptions =
+                [
+                    new RemoteException2
+                    {
+                        Type = fuzzy.String(),
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = FuzzyData(),
+                    },
+                ],
+            };
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[0])),
+                out innerConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                innerConverted,
+                out outerConverted)).Returns(true);
+            using Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            Assert.Same(outerConverted, result.InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored),
+                Times.Once);
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task ThrowsConvertedExceptionFromInnerArrayOverloadWhenInnerExceptionsHasMultipleItems()
+        {
+            // Arrange
+            Exception firstConverted = new InvalidOperationException(fuzzy.String());
+            Exception secondConverted = new InvalidOperationException(fuzzy.String());
+            Exception outerConverted = new InvalidOperationException(fuzzy.String());
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = FuzzyData(),
+                InnerExceptions =
+                [
+                    new RemoteException2
+                    {
+                        Type = fuzzy.String(),
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = FuzzyData(),
+                    },
+                    new RemoteException2
+                    {
+                        Type = fuzzy.String(),
+                        Message = fuzzy.String(),
+                        StackTrace = fuzzy.String(),
+                        Data = FuzzyData(),
+                    },
+                ],
+            };
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[0])),
+                out firstConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized.InnerExceptions[1])),
+                out secondConverted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                It.Is<Exception[]>(a => a.Length == 2 && a[0] == firstConverted && a[1] == secondConverted),
+                out outerConverted)).Returns(true);
+            using Stream stream = SerializeRemoteException(serialized);
+
+            // Act & Assert
+            AggregateException result = await Assert.ThrowsAsync<AggregateException>(
+                () => sut.DeserializeRemoteExceptionAndThrowAsync(stream));
+
+            Assert.Same(outerConverted, result.InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Exactly(2));
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored),
+                Times.Never);
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
+                Times.Once);
+        }
+
+        [Fact]
         public async Task ThrowsConvertedExceptionAsIsWhenAlreadyAggregateException()
         {
             // Arrange
