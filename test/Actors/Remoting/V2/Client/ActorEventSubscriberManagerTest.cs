@@ -30,10 +30,12 @@ public abstract class ActorEventSubscriberManagerTest
     {
         new readonly IServiceRemotingCallbackMessageHandler sut;
 
+        // Method parameters
+        readonly Mock<IServiceRemotingRequestMessage> requestMessage;
+
         readonly FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
         readonly object instance = new();
         readonly SubscriptionInfo info;
-        readonly Mock<IServiceRemotingRequestMessage> requestMessage;
 
         public HandleOneWayMessage()
         {
