@@ -29,8 +29,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
     public sealed class Constructor_ActorService_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void DelegatesToOverloadWithActorServiceRemotingDispatcher()
-        {
+        public void DelegatesToOverloadWithActorServiceRemotingDispatcher() =>
             // The 3-arg constructor calls this(actorService, CreateActorRemotingDispatcher(actorService, listenerSettings),
             // SetEndPointResourceName(listenerSettings, actorService), exceptionConvertors: exceptionConvertors).
             // It cannot be observed because the chained constructor ultimately calls the base
@@ -38,37 +37,30 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportListener allocates native Service Fabric transport resources that are not present
             // in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDataContractRemotingMessageFactoryWhenFabricTransportRemotingListenerSettingsIsNull()
-        {
+        public void UsesDataContractRemotingMessageFactoryWhenFabricTransportRemotingListenerSettingsIsNull() =>
             // CreateActorRemotingDispatcher returns ActorServiceRemotingDispatcher with DataContractRemotingMessageFactory
             // when listenerSettings is null. The resulting dispatcher is forwarded to the chained constructor and
             // stored in the base FabricTransportMessageHandler, which is constructed by the base
             // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDataContractRemotingMessageFactoryWhenUseWrappedMessageIsFalse()
-        {
+        public void UsesDataContractRemotingMessageFactoryWhenUseWrappedMessageIsFalse() =>
             // CreateActorRemotingDispatcher returns ActorServiceRemotingDispatcher with DataContractRemotingMessageFactory
             // when listenerSettings.UseWrappedMessage is false. The resulting dispatcher is forwarded to the chained
             // constructor and stored in the base FabricTransportMessageHandler, which is constructed by the base
             // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue()
-        {
+        public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue() =>
             // CreateActorRemotingDispatcher returns ActorServiceRemotingDispatcher with WrappedRequestMessageFactory
             // when listenerSettings.UseWrappedMessage is true. The resulting dispatcher is forwarded to the chained
             // constructor and stored in the base FabricTransportMessageHandler, which is constructed by the base
             // FabricTransportServiceRemotingListener constructor that requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
@@ -85,19 +77,16 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PassesActorRemotingSerializationManagerToBase()
-        {
+        public void PassesActorRemotingSerializationManagerToBase() =>
             // The 3-arg constructor delegates to the 5-arg overload, which calls InitializeSerializerManager to
             // build an ActorRemotingSerializationManager wrapping an ActorRemotingMessageHeaderSerializer sized by
             // listenerSettings. The serialization manager is forwarded to the base constructor and stored in the
             // FabricTransportMessageHandler. The base constructor instantiates FabricTransportListener, which
             // allocates native Service Fabric transport resources that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull()
-        {
+        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
             // The 3-arg constructor delegates to the 5-arg overload, whose InitializeSerializerManager substitutes
             // FabricTransportRemotingListenerSettings.GetDefault() when listenerSettings is null, so the
             // ActorRemotingMessageHeaderSerializer is sized by the default buffer settings and UseWrappedMessage
@@ -105,179 +94,146 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // held by the base FabricTransportMessageHandler, which is constructed by the base constructor that
             // instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
             // SetEndPointResourceName, called directly by the 3-arg constructor, obtains listenerSettings from
             // FabricTransportActorRemotingProviderAttribute when null is given, then sets EndpointResourceName via
             // ActorNameFormat.GetFabricServiceV2EndpointName because the default settings have
             // UseWrappedMessage = false. The resulting listenerSettings is forwarded to the chained constructor
             // and used to configure FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse() =>
             // SetEndPointResourceName, called directly by the 3-arg constructor, replaces the default
             // EndpointResourceName with ActorNameFormat.GetFabricServiceV2EndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is false. The resulting listenerSettings is forwarded to the
             // chained constructor and used to configure FabricTransportListener, which requires the Service
             // Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue()
-        {
+        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue() =>
             // SetEndPointResourceName, called directly by the 3-arg constructor, replaces the default
             // EndpointResourceName with ActorNameFormat.GetFabricServiceWrappedMessageEndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is true. The resulting listenerSettings is forwarded to the
             // chained constructor and used to configure FabricTransportListener, which requires the Service
             // Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PreservesCallerSuppliedEndpointResourceName()
-        {
+        public void PreservesCallerSuppliedEndpointResourceName() =>
             // SetEndPointResourceName, called directly by the 3-arg constructor, leaves
             // listenerSettings.EndpointResourceName unchanged when the caller has already overridden the default.
             // The resulting listenerSettings is forwarded to the chained constructor and used to configure
             // FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors()
-        {
+        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors() =>
             // The 3-arg constructor delegates to the 5-arg overload, whose GetExceptionConvertors appends
             // FabricActorExceptionConvertor to the caller-supplied exceptionConvertors. The combined list is
             // forwarded to the base constructor and stored in the ExceptionSerializer owned by
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull()
-        {
+        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull() =>
             // The 3-arg constructor delegates to the 5-arg overload, whose GetExceptionConvertors handles the null
             // case by starting from an empty enumerable before appending FabricActorExceptionConvertor. The
             // resulting list is forwarded to the base constructor and stored in the ExceptionSerializer owned by
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
     }
 
     public sealed class Constructor_ActorService_IServiceRemotingMessageHandler_FabricTransportRemotingListenerSettings_IServiceRemotingMessageSerializationProvider_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PassesActorServiceContextToBase()
-        {
+        public void PassesActorServiceContextToBase() =>
             // GetContext returns actorService.Context, which is forwarded to the base constructor and used to
             // configure listen/publish addresses, partition id, replica id and telemetry. It cannot be observed
             // because the base FabricTransportServiceRemotingListener constructor instantiates FabricTransportListener,
             // which allocates native Service Fabric transport resources that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PassesGivenMessageHandlerToBase()
-        {
+        public void PassesGivenMessageHandlerToBase() =>
             // The constructor forwards messageHandler to the base constructor, which stores it in the
             // FabricTransportMessageHandler. The base constructor instantiates FabricTransportListener, which
             // allocates native Service Fabric transport resources that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PassesActorRemotingSerializationManagerToBase()
-        {
+        public void PassesActorRemotingSerializationManagerToBase() =>
             // InitializeSerializerManager constructs an ActorRemotingSerializationManager from the given
             // serializationProvider and an ActorRemotingMessageHeaderSerializer sized by listenerSettings.
             // The serialization manager is forwarded to the base constructor and stored in the
             // FabricTransportMessageHandler. The base constructor instantiates FabricTransportListener, which
             // allocates native Service Fabric transport resources that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull()
-        {
+        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
             // InitializeSerializerManager substitutes FabricTransportRemotingListenerSettings.GetDefault() when the
             // caller passes null, so the ActorRemotingMessageHeaderSerializer is sized by the default buffer
             // settings and UseWrappedMessage takes its default value. This branch is observable only through the
             // ActorRemotingSerializationManager held by the base FabricTransportMessageHandler, which is constructed
             // by the base constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
             // SetEndPointResourceName obtains listenerSettings from FabricTransportActorRemotingProviderAttribute
             // when null is given, then sets EndpointResourceName via ActorNameFormat.GetFabricServiceV2EndpointName
             // because the default settings have UseWrappedMessage = false. The resulting listenerSettings is
             // forwarded to the base FabricTransportServiceRemotingListener constructor and used to configure
             // FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse() =>
             // SetEndPointResourceName replaces the default EndpointResourceName with
             // ActorNameFormat.GetFabricServiceV2EndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is false. The resulting listenerSettings is forwarded to the
             // base FabricTransportServiceRemotingListener constructor and used to configure FabricTransportListener,
             // which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue()
-        {
+        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue() =>
             // SetEndPointResourceName replaces the default EndpointResourceName with
             // ActorNameFormat.GetFabricServiceWrappedMessageEndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is true. The resulting listenerSettings is forwarded to the
             // base FabricTransportServiceRemotingListener constructor and used to configure FabricTransportListener,
             // which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PreservesCallerSuppliedEndpointResourceName()
-        {
+        public void PreservesCallerSuppliedEndpointResourceName() =>
             // SetEndPointResourceName leaves listenerSettings.EndpointResourceName unchanged when the caller has
             // already overridden the default. The resulting listenerSettings is forwarded to the base
             // FabricTransportServiceRemotingListener constructor and used to configure FabricTransportListener,
             // which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors()
-        {
+        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors() =>
             // GetExceptionConvertors appends FabricActorExceptionConvertor to the caller-supplied exceptionConvertors
             // (or an empty enumerable when null). The combined list is forwarded to the base constructor and
             // stored in the ExceptionSerializer owned by FabricTransportMessageHandler, which is constructed by
             // the base FabricTransportServiceRemotingListener constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull()
-        {
+        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull() =>
             // GetExceptionConvertors handles the null case by starting from an empty enumerable before appending
             // FabricActorExceptionConvertor. The resulting list is forwarded to the base constructor and stored in
             // the ExceptionSerializer owned by FabricTransportMessageHandler, which is constructed by the base
             // FabricTransportServiceRemotingListener constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
@@ -298,8 +254,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
     public sealed class Constructor_ActorService_IServiceRemotingMessageSerializationProvider_FabricTransportRemotingListenerSettings_IEnumerableOfIExceptionConvertor : FabricTransportActorServiceRemotingListenerTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void DelegatesToOverloadWithActorServiceRemotingDispatcher()
-        {
+        public void DelegatesToOverloadWithActorServiceRemotingDispatcher() =>
             // The 4-arg constructor calls this(actorService, new ActorServiceRemotingDispatcher(actorService,
             // serializationProvider.CreateMessageBodyFactory()), SetEndPointResourceName(listenerSettings, actorService),
             // serializationProvider, exceptionConvertors). It cannot be observed because the chained constructor
@@ -307,11 +262,9 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // FabricTransportListener. FabricTransportListener allocates native Service Fabric transport resources
             // that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PassesActorRemotingSerializationManagerToBase()
-        {
+        public void PassesActorRemotingSerializationManagerToBase() =>
             // The 4-arg constructor delegates to the 5-arg overload, which calls InitializeSerializerManager to
             // build an ActorRemotingSerializationManager from the given serializationProvider and an
             // ActorRemotingMessageHeaderSerializer sized by listenerSettings. The serialization manager is
@@ -319,11 +272,9 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // constructor instantiates FabricTransportListener, which allocates native Service Fabric transport
             // resources that are not present in unit tests.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull()
-        {
+        public void UsesDefaultListenerSettingsForSerializationManagerWhenFabricTransportRemotingListenerSettingsIsNull() =>
             // The 4-arg constructor delegates to the 5-arg overload, whose InitializeSerializerManager substitutes
             // FabricTransportRemotingListenerSettings.GetDefault() when listenerSettings is null, so the
             // ActorRemotingMessageHeaderSerializer is sized by the default buffer settings and UseWrappedMessage
@@ -331,72 +282,59 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // held by the base FabricTransportMessageHandler, which is constructed by the base constructor that
             // instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenListenerSettingsIsNull() =>
             // SetEndPointResourceName, called directly by the 4-arg constructor, obtains listenerSettings from
             // FabricTransportActorRemotingProviderAttribute when null is given, then sets EndpointResourceName via
             // ActorNameFormat.GetFabricServiceV2EndpointName because the default settings have
             // UseWrappedMessage = false. The resulting listenerSettings is forwarded to the chained constructor
             // and used to configure FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse()
-        {
+        public void SetsEndpointResourceNameToFabricServiceV2EndpointNameWhenUseWrappedMessageIsFalse() =>
             // SetEndPointResourceName, called directly by the 4-arg constructor, replaces the default
             // EndpointResourceName with ActorNameFormat.GetFabricServiceV2EndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is false. The resulting listenerSettings is forwarded to the
             // chained constructor and used to configure FabricTransportListener, which requires the Service
             // Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue()
-        {
+        public void SetsEndpointResourceNameToFabricServiceWrappedMessageEndpointNameWhenUseWrappedMessageIsTrue() =>
             // SetEndPointResourceName, called directly by the 4-arg constructor, replaces the default
             // EndpointResourceName with ActorNameFormat.GetFabricServiceWrappedMessageEndpointName(actorService.ActorTypeInformation.ImplementationType)
             // when listenerSettings.UseWrappedMessage is true. The resulting listenerSettings is forwarded to the
             // chained constructor and used to configure FabricTransportListener, which requires the Service
             // Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void PreservesCallerSuppliedEndpointResourceName()
-        {
+        public void PreservesCallerSuppliedEndpointResourceName() =>
             // SetEndPointResourceName, called directly by the 4-arg constructor, leaves
             // listenerSettings.EndpointResourceName unchanged when the caller has already overridden the default.
             // The resulting listenerSettings is forwarded to the chained constructor and used to configure
             // FabricTransportListener, which requires the Service Fabric runtime.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors()
-        {
+        public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors() =>
             // The 4-arg constructor delegates to the 5-arg overload, whose GetExceptionConvertors appends
             // FabricActorExceptionConvertor to the caller-supplied exceptionConvertors. The combined list is
             // forwarded to the base constructor and stored in the ExceptionSerializer owned by
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
-        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull()
-        {
+        public void AppendsFabricActorExceptionConvertorWhenExceptionConvertorsIsNull() =>
             // The 4-arg constructor delegates to the 5-arg overload, whose GetExceptionConvertors handles the null
             // case by starting from an empty enumerable before appending FabricActorExceptionConvertor. The
             // resulting list is forwarded to the base constructor and stored in the ExceptionSerializer owned by
             // FabricTransportMessageHandler, which is constructed by the base FabricTransportServiceRemotingListener
             // constructor that instantiates FabricTransportListener.
             throw new NotImplementedException();
-        }
 
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
