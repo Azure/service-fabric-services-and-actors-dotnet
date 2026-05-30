@@ -27,6 +27,10 @@ public abstract class ExceptionConvertorBaseTest
 
             Assert.Equal([inner], result);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
+            Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
     }
 
     sealed class TestConvertor : ExceptionConvertorBase
