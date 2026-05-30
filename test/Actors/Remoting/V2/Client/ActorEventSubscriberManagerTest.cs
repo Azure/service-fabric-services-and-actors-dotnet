@@ -117,7 +117,7 @@ public abstract class ActorEventSubscriberManagerTest
     public sealed class RegisterEventDispatchers : ActorEventSubscriberManagerTest
     {
         [Fact]
-        public void DoesNothingWhenEventDispatchersIsNull() =>
+        public void DoesNotThrowWhenEventDispatchersIsNull() =>
             sut.RegisterEventDispatchers(null);
 
         [Fact]
