@@ -169,8 +169,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             // be instantiated.
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: null,
-                listenerSettings: null,
-                exceptionConvertors: null));
+                listenerSettings: listenerSettings,
+                exceptionConvertors: exceptionConvertors));
             Assert.Equal(nameof(actorService), exception.ParamName);
         }
     }
@@ -297,9 +297,9 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: null,
                 messageHandler: messageHandler,
-                listenerSettings: null,
-                serializationProvider: null,
-                exceptionConvertors: null));
+                listenerSettings: listenerSettings,
+                serializationProvider: serializationProvider,
+                exceptionConvertors: exceptionConvertors));
             Assert.Equal(nameof(actorService), exception.ParamName);
         }
     }
@@ -427,8 +427,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
                 actorService: null,
                 serializationProvider: serializationProvider,
-                listenerSettings: null,
-                exceptionConvertors: null));
+                listenerSettings: listenerSettings,
+                exceptionConvertors: exceptionConvertors));
             Assert.Equal(nameof(actorService), exception.ParamName);
         }
 
