@@ -169,6 +169,7 @@ public abstract class ExceptionSerializerTest
 
             Assert.Null(result.InnerExceptions);
             convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
+            convertor.Verify(_ => _.GetInnerExceptions(It.IsAny<Exception>()), Times.Once);
         }
 
         [Fact]
