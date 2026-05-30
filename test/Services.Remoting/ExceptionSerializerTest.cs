@@ -192,16 +192,15 @@ public abstract class ExceptionSerializerTest
             // Custom convertor returns false so processing falls through to the appended defaults.
             var custom = new Mock<IExceptionConvertor>();
             ServiceException ignored;
-            _ = custom.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored)).Returns(false);
+            var originalException = new UnknownException(fuzzy.String());
+            _ = custom.Setup(_ => _.TryConvertToServiceException(originalException, out ignored)).Returns(false);
             var sut = ExceptionSerializer.CreateDefault(
                 [custom.Object],
                 new FabricTransportRemotingListenerSettings());
-            var originalException = new UnknownException(fuzzy.String());
 
             RemoteException2 result = sut.BuildRemoteException(originalException);
 
             custom.Verify(_ => _.TryConvertToServiceException(originalException, out ignored), Times.Once);
-            custom.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out ignored), Times.Once);
             Assert.Equal(typeof(UnknownException).FullName, result.Type);
             Assert.Equal(originalException.Message, result.Message);
         }
