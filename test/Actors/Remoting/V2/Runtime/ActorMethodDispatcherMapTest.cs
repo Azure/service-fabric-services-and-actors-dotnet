@@ -73,24 +73,24 @@ public abstract class ActorMethodDispatcherMapTest
 
             Assert.Contains(unknown.ToString(CultureInfo.CurrentCulture), actual.Message);
         }
+
+        interface ITestActorFirst : IActor
+        {
+            Task FirstMethod();
+        }
+
+        interface ITestActorSecond : IActor
+        {
+            Task SecondMethod();
+        }
+
+        [ActorService(Name = nameof(MultiInterfaceActor))]
+        sealed class MultiInterfaceActor(ActorService actorService, ActorId actorId)
+            : Actor(actorService, actorId), ITestActorFirst, ITestActorSecond
+        {
+            Task ITestActorFirst.FirstMethod() => throw new NotImplementedException();
+
+            Task ITestActorSecond.SecondMethod() => throw new NotImplementedException();
+        }
     }
-}
-
-interface ITestActorFirst : IActor
-{
-    Task FirstMethod();
-}
-
-interface ITestActorSecond : IActor
-{
-    Task SecondMethod();
-}
-
-[ActorService(Name = nameof(MultiInterfaceActor))]
-sealed class MultiInterfaceActor(ActorService actorService, ActorId actorId)
-    : Actor(actorService, actorId), ITestActorFirst, ITestActorSecond
-{
-    Task ITestActorFirst.FirstMethod() => throw new NotImplementedException();
-
-    Task ITestActorSecond.SecondMethod() => throw new NotImplementedException();
 }
