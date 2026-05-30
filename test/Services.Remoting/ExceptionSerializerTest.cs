@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Fabric;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization;
@@ -219,21 +218,21 @@ public abstract class ExceptionSerializerTest
 
     public sealed class SerializeRemoteException : ExceptionSerializerTest
     {
-        new readonly ExceptionSerializer sut = ExceptionSerializer.CreateDefault([], new FabricTransportRemotingListenerSettings());
-
         [Fact]
         public void ReturnsSingleSegmentDeserializableAsRemoteException2()
         {
-            var originalException = new FabricInsufficientMaxLoadCapacityException(fuzzy.String());
-            RemoteException2 expected = sut.BuildRemoteException(originalException);
+            ServiceException converted = new(fuzzy.String(), fuzzy.String());
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted)).Returns(true);
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(originalException);
+            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(new Exception(fuzzy.String()));
 
             ArraySegment<byte> segment = Assert.Single(segments);
             Assert.NotEqual(0, segment.Count);
             RemoteException2 actual = Deserialize(segment);
-            Assert.Equal(expected.Type, actual.Type);
-            Assert.Equal(expected.Message, actual.Message);
+            Assert.Equal(converted.ActualExceptionType, actual.Type);
+            Assert.Equal(converted.Message, actual.Message);
         }
 
         static RemoteException2 Deserialize(ArraySegment<byte> segment)
