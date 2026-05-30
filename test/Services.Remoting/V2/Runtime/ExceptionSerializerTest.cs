@@ -126,7 +126,7 @@ public abstract class ExceptionSerializerTest
             RemoteException2 inner = Assert.Single(result.InnerExceptions);
             Assert.Equal(middle.Message, inner.Message);
             Assert.Null(inner.InnerExceptions);
-            convertor.Verify(_ => _.GetInnerExceptions(leaf), Times.Never);
+            convertor.Verify(_ => _.GetInnerExceptions(It.IsAny<Exception>()), Times.Once);
         }
 
         [Fact]
