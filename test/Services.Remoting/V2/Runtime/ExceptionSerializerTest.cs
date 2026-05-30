@@ -327,6 +327,12 @@ public abstract class ExceptionSerializerTest
         sealed class UnknownException(string message) : Exception(message) { }
     }
 
+    public sealed class DefaultRemotingExceptionDepth : ExceptionSerializerTest
+    {
+        [Fact]
+        public void IsTwo() => Assert.Equal(2, ExceptionSerializer.DefaultRemotingExceptionDepth);
+    }
+
     public sealed class SerializeRemoteException : ExceptionSerializerTest
     {
         readonly Exception exception = new(fuzzy.String());
