@@ -30,28 +30,17 @@ public abstract class ActorEventSubscriberManagerTest
     {
         new readonly IServiceRemotingCallbackMessageHandler sut;
 
-        // Method parameters
-        readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
-
         readonly FakeDispatcher dispatcher = NewDispatcher(typeof(IEventA));
-        readonly Mock<IActorRemotingMessageHeaders> headers = new();
-        readonly IServiceRemotingRequestMessageBody body = Mock.Of<IServiceRemotingRequestMessageBody>();
-        readonly int methodId = fuzzy.Int32();
         readonly object instance = new();
         readonly SubscriptionInfo info;
+        readonly Mock<IServiceRemotingRequestMessage> requestMessage;
 
         public HandleOneWayMessage()
         {
             sut = base.sut;
             base.sut.RegisterEventDispatchers(new[] { dispatcher });
             info = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), instance);
-
-            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
-            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
-            _ = headers.SetupProperty(_ => _.MethodId, methodId);
-
-            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            _ = requestMessage.Setup(_ => _.GetBody()).Returns(body);
+            requestMessage = NewRequestMessage(info, typeof(IEventA));
         }
 
         [Fact]
@@ -61,8 +50,8 @@ public abstract class ActorEventSubscriberManagerTest
 
             Assert.Equal(1, dispatcher.OnDispatchCount);
             Assert.Same(instance, dispatcher.LastRemotedObject);
-            Assert.Equal(methodId, dispatcher.LastMethodId);
-            Assert.Same(body, dispatcher.LastRequestBody);
+            Assert.Equal(requestMessage.Object.GetHeader().MethodId, dispatcher.LastMethodId);
+            Assert.Same(requestMessage.Object.GetBody(), dispatcher.LastRequestBody);
         }
 
         [Fact]
@@ -75,8 +64,9 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo eventBInfo = new(new Subscriber(fuzzy.ActorId(), eventBId, new object()));
             base.sut.Field<ConcurrentDictionary<Guid, SubscriptionInfo>>().Value[eventBInfo.Id] = eventBInfo;
 
-            headers.Object.ActorId = new ActorId(eventBInfo.Id);
-            headers.Object.InterfaceId = eventBId;
+            var headers = (IActorRemotingMessageHeaders)requestMessage.Object.GetHeader();
+            headers.ActorId = new ActorId(eventBInfo.Id);
+            headers.InterfaceId = eventBId;
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
@@ -89,7 +79,7 @@ public abstract class ActorEventSubscriberManagerTest
         {
             byte[] bytes = info.Id.ToByteArray();
             bytes[0] ^= 0xFF;
-            headers.Object.ActorId = new ActorId(new Guid(bytes));
+            ((IActorRemotingMessageHeaders)requestMessage.Object.GetHeader()).ActorId = new ActorId(new Guid(bytes));
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
@@ -104,7 +94,7 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo otherInfo = base.sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventB), new object());
 
             // Route to the IEventB subscription via its id, but keep header InterfaceId == eventA.
-            headers.Object.ActorId = new ActorId(otherInfo.Id);
+            ((IActorRemotingMessageHeaders)requestMessage.Object.GetHeader()).ActorId = new ActorId(otherInfo.Id);
 
             sut.HandleOneWayMessage(requestMessage.Object);
 
@@ -152,13 +142,7 @@ public abstract class ActorEventSubscriberManagerTest
             sut.RegisterEventDispatchers(new[] { second });
 
             SubscriptionInfo info = sut.RegisterSubscriber(fuzzy.ActorId(), typeof(IEventA), new object());
-            var headers = new Mock<IActorRemotingMessageHeaders>();
-            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
-            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(typeof(IEventA)));
-            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
-            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
-            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+            Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, typeof(IEventA));
 
             // Act
             ((IServiceRemotingCallbackMessageHandler)sut).HandleOneWayMessage(requestMessage.Object);
@@ -254,13 +238,7 @@ public abstract class ActorEventSubscriberManagerTest
 
             _ = sut.TryUnregisterSubscriber(actorId, eventInterfaceType, instance, out _);
 
-            var headers = new Mock<IActorRemotingMessageHeaders>();
-            _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
-            _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(eventInterfaceType));
-            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
-            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
-            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+            Mock<IServiceRemotingRequestMessage> requestMessage = NewRequestMessage(info, eventInterfaceType);
 
             // Act
             sut.HandleOneWayMessage(requestMessage.Object);
@@ -279,6 +257,18 @@ public abstract class ActorEventSubscriberManagerTest
         var dispatcher = new FakeDispatcher();
         dispatcher.SetInterfaceId(IdUtil.ComputeIdWithCRC(eventInterfaceType));
         return dispatcher;
+    }
+
+    static Mock<IServiceRemotingRequestMessage> NewRequestMessage(SubscriptionInfo info, Type eventInterfaceType)
+    {
+        var headers = new Mock<IActorRemotingMessageHeaders>();
+        _ = headers.SetupProperty(_ => _.ActorId, new ActorId(info.Id));
+        _ = headers.SetupProperty(_ => _.InterfaceId, IdUtil.ComputeIdWithCRC(eventInterfaceType));
+        _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+        var requestMessage = new Mock<IServiceRemotingRequestMessage>();
+        _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+        _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+        return requestMessage;
     }
 
     interface IEventA
