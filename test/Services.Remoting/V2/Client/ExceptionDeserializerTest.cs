@@ -254,7 +254,7 @@ public abstract class ExceptionDeserializerTest
         }
 
         [Fact]
-        public void ReturnsServiceExceptionWrappingDeserializationFailureWhenRemoteExceptionIsMalformed()
+        public void ReturnsServiceExceptionWrappingDeserializationFailureWhenInnerExceptionsContainsNull()
         {
             // Arrange - a null entry in InnerExceptions causes FromRemoteException2 to dereference null.
             var serialized = new RemoteException2
