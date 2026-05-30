@@ -35,7 +35,7 @@ public abstract class ActorEventProxyGeneratorTest
         public void ThrowsArgumentNullExceptionWhenProxyActivatorIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new ActorEventProxyGenerator(proxyInterfaceType, null));
-            Assert.Equal("proxyActivator", exception.ParamName);
+            Assert.Equal(nameof(proxyActivator), exception.ParamName);
         }
     }
 
