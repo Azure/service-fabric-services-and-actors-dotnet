@@ -47,14 +47,21 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricCannotConnectException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
+            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
+            Mock<IRetryPolicy> retryPolicy = new();
+            _ = retryPolicy
+                .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && !p.IsTransient)))
+                .Returns(expectedRetryDelay);
+            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
-            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
         }
 
         [Fact]
@@ -62,14 +69,21 @@ public abstract class ExceptionHandlerTest
         {
             var exception = new FabricEndpointNotFoundException(fuzzy.String());
             exceptionInformation = new ExceptionInformation(exception);
+            TimeSpan expectedRetryDelay = fuzzy.TimeSpan();
+            Mock<IRetryPolicy> retryPolicy = new();
+            _ = retryPolicy
+                .Setup(_ => _.GetNextRetryDelay(It.Is<RetryDelayParameters>(p => p.RetryAttempt == 0 && !p.IsTransient)))
+                .Returns(expectedRetryDelay);
+            var retrySettingsWithStubPolicy = new OperationRetrySettings(retryPolicy.Object);
 
-            bool handled = sut.TryHandleException(exceptionInformation, retrySettings, out ExceptionHandlingResult result);
+            bool handled = sut.TryHandleException(exceptionInformation, retrySettingsWithStubPolicy, out ExceptionHandlingResult result);
 
             Assert.True(handled);
             var retryResult = Assert.IsType<ExceptionHandlingRetryResult>(result);
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
-            Assert.Equal(maxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(retrySettingsWithStubPolicy.DefaultMaxRetryCountForNonTransientErrors, retryResult.MaxRetryCount);
+            Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
         }
 
         [Fact]
