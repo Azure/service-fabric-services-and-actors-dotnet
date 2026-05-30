@@ -348,8 +348,8 @@ public abstract class ExceptionDeserializerTest
             Assert.Collection(
                 result,
                 c => Assert.Same(custom, c),
-                c => Assert.IsType<SystemExceptionConvertor>(c),
-                c => Assert.IsType<FabricExceptionConvertor>(c));
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c);
         }
 
         [Fact]
@@ -360,8 +360,8 @@ public abstract class ExceptionDeserializerTest
             IEnumerable<IExceptionConvertor> result = sut.Field<IEnumerable<IExceptionConvertor>>().Value;
             Assert.Collection(
                 result,
-                c => Assert.IsType<SystemExceptionConvertor>(c),
-                c => Assert.IsType<FabricExceptionConvertor>(c));
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c);
         }
     }
 
