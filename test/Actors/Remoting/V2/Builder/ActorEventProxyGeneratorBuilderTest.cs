@@ -7,13 +7,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Remoting.Builder;
 using Microsoft.ServiceFabric.Actors.Remoting.Description;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Client;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Microsoft.ServiceFabric.Services.Remoting.Description;
+using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
@@ -22,6 +25,8 @@ public abstract class ActorEventProxyGeneratorBuilderTest
 {
     readonly ActorEventProxyGeneratorBuilder sut;
     readonly ICodeBuilder codeBuilder = new TestActorEventCodeBuilder();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     ActorEventProxyGeneratorBuilderTest() =>
         sut = new ActorEventProxyGeneratorBuilder(codeBuilder);
@@ -99,6 +104,51 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         public interface ITestEvent : IActorEvents
         {
             void Notify();
+        }
+    }
+
+    public sealed class InvokeNotifiesSubscribers : ActorEventProxyGeneratorBuilderTest
+    {
+        static readonly InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg));
+
+        readonly ActorEventProxy proxy;
+        readonly Mock<IActorEventSubscriberProxy> subscriber = new() { DefaultValue = DefaultValue.Mock };
+
+        public InvokeNotifiesSubscribers()
+        {
+            ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { (InterfaceDescription)description });
+            proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
+            _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
+            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(new WrappedRequestMessageFactory());
+        }
+
+        [Fact]
+        public void RaisesEventOnSubscriberWithInterfaceMethodIdsAndBodyCarryingArgument()
+        {
+            int actualInterfaceId = 0;
+            int actualMethodId = 0;
+            IServiceRemotingRequestMessageBody actualBody = null;
+            _ = subscriber.Setup(_ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()))
+                .Callback((int interfaceId, int methodId, IServiceRemotingRequestMessageBody body) =>
+                {
+                    actualInterfaceId = interfaceId;
+                    actualMethodId = methodId;
+                    actualBody = body;
+                });
+            proxy.AddSubscriber(subscriber.Object);
+            int value = fuzzy.Int32();
+
+            ((ITestEventWithArg)proxy).NotifyWithArg(value);
+
+            Assert.Equal(description.Id, actualInterfaceId);
+            Assert.Equal(description.Methods.Single().Id, actualMethodId);
+            object wrappedRequest = Assert.IsType<WrappedRemotingMessageBody>(actualBody).Value;
+            Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
+        }
+
+        public interface ITestEventWithArg : IActorEvents
+        {
+            void NotifyWithArg(int value);
         }
     }
 
