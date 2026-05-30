@@ -81,7 +81,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 actorService: null,
                 listenerSettings: null,
                 exceptionConvertors: null));
-            Assert.Equal("actorService", exception.ParamName);
+            Assert.Equal(nameof(actorService), exception.ParamName);
         }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
@@ -291,7 +291,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 listenerSettings: null,
                 serializationProvider: null,
                 exceptionConvertors: null));
-            Assert.Equal("actorService", exception.ParamName);
+            Assert.Equal(nameof(actorService), exception.ParamName);
         }
     }
 
@@ -323,7 +323,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 serializationProvider: serializationProvider,
                 listenerSettings: null,
                 exceptionConvertors: null));
-            Assert.Equal("actorService", exception.ParamName);
+            Assert.Equal(nameof(actorService), exception.ParamName);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializationProvider.
@@ -337,7 +337,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
                 serializationProvider: null,
                 listenerSettings: null,
                 exceptionConvertors: null));
-            Assert.Equal("serializationProvider", exception.ParamName);
+            Assert.Equal(nameof(serializationProvider), exception.ParamName);
         }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
