@@ -772,20 +772,14 @@ public abstract class ExceptionDeserializerTest
             Assert.Null(actual);
             return;
         }
-        Assert.NotNull(actual);
-        Assert.Equal(expected.Count, actual.Count);
-        foreach (KeyValuePair<string, string> kvp in expected)
-        {
-            Assert.True(actual.TryGetValue(kvp.Key, out string v), $"Missing key '{kvp.Key}'");
-            Assert.Equal(kvp.Value, v);
-        }
+        Assert.Equal(expected, actual);
     }
 
     static void AssertInnerExceptionsEqual(IList<RemoteException2> expected, IList<ServiceException> actual)
     {
         if (expected == null || expected.Count == 0)
         {
-            Assert.True(actual == null || actual.Count == 0);
+            if (actual != null) Assert.Empty(actual);
             return;
         }
         Assert.NotNull(actual);
