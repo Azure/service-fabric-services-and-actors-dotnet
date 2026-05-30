@@ -117,9 +117,7 @@ public abstract class ActorEventSubscriberManagerTest
         public void SwallowsExceptionsThrownByDispatcher()
         {
             dispatcher.ToThrow = new InvalidOperationException();
-
             sut.HandleOneWayMessage(requestMessage.Object);
-
             Assert.Equal(1, dispatcher.OnDispatchCount);
         }
     }
