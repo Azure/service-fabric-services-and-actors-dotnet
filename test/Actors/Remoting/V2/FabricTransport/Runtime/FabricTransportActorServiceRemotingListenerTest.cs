@@ -4,6 +4,8 @@
 // ------------------------------------------------------------
 
 using System;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.V2.FabricTransport.Runtime;
@@ -82,15 +84,19 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
             throw new NotImplementedException();
         }
 
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
+        [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
-            // GetContext calls Requires.ThrowIfNull(actorService, "actorService") before any other initialization,
-            // but the chained call to SetEndPointResourceName(listenerSettings, actorService) on the same constructor
-            // also dereferences actorService and would throw NullReferenceException first. Either way the failure
-            // occurs inside the constructor chain that eventually reaches the base FabricTransportServiceRemotingListener
-            // constructor, which instantiates FabricTransportListener and is not reachable in unit tests.
-            throw new NotImplementedException();
+            // GetContext is the first argument evaluated when chaining to the base constructor and calls
+            // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener
+            // would be instantiated.
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
+                actorService: null,
+                messageHandler: Mock.Of<IServiceRemotingMessageHandler>(),
+                listenerSettings: null,
+                serializationProvider: null,
+                exceptionConvertors: null));
+            Assert.Equal("actorService", exception.ParamName);
         }
 
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Constructor opens Fabric transport.
