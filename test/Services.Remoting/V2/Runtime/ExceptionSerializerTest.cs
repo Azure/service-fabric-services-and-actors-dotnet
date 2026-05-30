@@ -210,6 +210,17 @@ public abstract class ExceptionSerializerTest
             _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(original));
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. BuildRemoteException does not validate exception; null propagates to convertors and ToServiceException's catch handler dereferences originalException.GetType().Name.
+        public void ThrowsNullReferenceExceptionWhenExceptionIsNull()
+        {
+            ServiceException ignored = null;
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(null, out ignored)).Throws<InvalidOperationException>();
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            _ = Assert.Throws<NullReferenceException>(() => sut.BuildRemoteException(null));
+        }
+
         // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
         delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
     }
@@ -316,6 +327,17 @@ public abstract class ExceptionSerializerTest
             Assert.Equal(converted.ActualExceptionType, actual.Type);
             Assert.Equal(converted.Message, actual.Message);
             convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. SerializeRemoteException does not validate exception; null propagates to BuildRemoteException and ToServiceException's catch handler dereferences originalException.GetType().Name.
+        public void ThrowsNullReferenceExceptionWhenExceptionIsNull()
+        {
+            ServiceException ignored = null;
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(null, out ignored)).Throws<InvalidOperationException>();
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            _ = Assert.Throws<NullReferenceException>(() => sut.SerializeRemoteException(null));
         }
 
         static RemoteException2 Deserialize(ArraySegment<byte> segment)
