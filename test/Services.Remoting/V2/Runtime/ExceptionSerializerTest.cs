@@ -31,6 +31,8 @@ public abstract class ExceptionSerializerTest
 
     public sealed class BuildRemoteException : ExceptionSerializerTest
     {
+        readonly Exception exception = new(fuzzy.String());
+
         [Fact]
         public void PropagatesFieldsFromConvertedServiceException()
         {
@@ -39,12 +41,11 @@ public abstract class ExceptionSerializerTest
                 ActualExceptionStackTrace = fuzzy.String(),
                 ActualExceptionData = new Dictionary<string, string> { [fuzzy.String()] = fuzzy.String() },
             };
-            var original = new Exception(fuzzy.String());
             var convertor = new Mock<IExceptionConvertor>();
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(exception, out converted)).Returns(true);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            RemoteException2 result = sut.BuildRemoteException(original);
+            RemoteException2 result = sut.BuildRemoteException(exception);
 
             Assert.Equal(converted.ActualExceptionType, result.Type);
             Assert.Equal(converted.Message, result.Message);
@@ -232,6 +233,9 @@ public abstract class ExceptionSerializerTest
 
     public sealed class CreateDefault : ExceptionSerializerTest
     {
+        readonly IEnumerable<IExceptionConvertor> exceptionConvertors = null;
+        new readonly IExceptionSerializerSettings settings = new FabricTransportRemotingListenerSettings();
+
         [Fact]
         public void ConsultsCustomConvertorsBeforeFallingThroughToDefaults()
         {
@@ -240,9 +244,7 @@ public abstract class ExceptionSerializerTest
             ServiceException ignored;
             var original = new UnknownException(fuzzy.String());
             _ = custom.Setup(_ => _.TryConvertToServiceException(original, out ignored)).Returns(false);
-            var sut = ExceptionSerializer.CreateDefault(
-                [custom.Object],
-                new FabricTransportRemotingListenerSettings());
+            var sut = ExceptionSerializer.CreateDefault([custom.Object], settings);
 
             RemoteException2 result = sut.BuildRemoteException(original);
 
@@ -254,7 +256,7 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void UsesDefaultConvertorsIfNullPassed()
         {
-            var sut = ExceptionSerializer.CreateDefault(null, new FabricTransportRemotingListenerSettings());
+            var sut = ExceptionSerializer.CreateDefault(exceptionConvertors, settings);
             var original = new UnknownException(fuzzy.String());
 
             RemoteException2 result = sut.BuildRemoteException(original);
@@ -268,7 +270,7 @@ public abstract class ExceptionSerializerTest
         {
             var settings = new Mock<IExceptionSerializerSettings>();
             _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(1);
-            var sut = ExceptionSerializer.CreateDefault(null, settings.Object);
+            var sut = ExceptionSerializer.CreateDefault(exceptionConvertors, settings.Object);
             var root = new Exception(fuzzy.String(), new Exception(fuzzy.String()));
 
             RemoteException2 result = sut.BuildRemoteException(root);
@@ -288,16 +290,17 @@ public abstract class ExceptionSerializerTest
 
     public sealed class SerializeRemoteException : ExceptionSerializerTest
     {
+        readonly Exception exception = new(fuzzy.String());
+
         [Fact]
         public void ReturnsSingleSegmentDeserializableAsRemoteException2()
         {
-            var original = new Exception(fuzzy.String());
             ServiceException converted = new(fuzzy.String(), fuzzy.String());
             var convertor = new Mock<IExceptionConvertor>();
-            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(exception, out converted)).Returns(true);
             var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
 
-            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(original);
+            List<ArraySegment<byte>> segments = sut.SerializeRemoteException(exception);
 
             ArraySegment<byte> segment = Assert.Single(segments);
             Assert.NotEqual(0, segment.Count);
