@@ -77,6 +77,7 @@ public abstract class ActorEventSubscriberManagerTest
             sut.HandleOneWayMessage(requestMessage.Object);
 
             Assert.Equal(0, dispatcher.OnDispatchCount);
+            requestMessage.Verify(_ => _.GetBody(), Times.Never);
         }
 
         [Fact]
@@ -87,6 +88,7 @@ public abstract class ActorEventSubscriberManagerTest
             sut.HandleOneWayMessage(requestMessage.Object);
 
             Assert.Equal(0, dispatcher.OnDispatchCount);
+            requestMessage.Verify(_ => _.GetBody(), Times.Never);
         }
 
         [Fact]
@@ -103,6 +105,7 @@ public abstract class ActorEventSubscriberManagerTest
 
             Assert.Equal(0, dispatcher.OnDispatchCount);
             Assert.Equal(0, otherDispatcher.OnDispatchCount);
+            requestMessage.Verify(_ => _.GetBody(), Times.Never);
         }
 
         [Fact]
