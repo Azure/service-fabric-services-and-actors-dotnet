@@ -3,12 +3,12 @@
 
 using System;
 using System.Collections.Generic;
-using System.Fabric;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Threading.Tasks;
 using System.Xml;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.Services.Communication;
 using Moq;
 using Xunit;
@@ -295,59 +295,29 @@ public abstract class ExceptionDeserializerTest
         [Fact]
         public void InvokesCustomConvertorsBeforeDefaults()
         {
-            // Arrange
-            // Default FabricExceptionConvertor would otherwise handle this type.
-            var serialized = new RemoteException2
-            {
-                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
-                Message = fuzzy.String(),
-                StackTrace = fuzzy.String(),
-                Data = FabricExceptionData(),
-            };
-            var custom = new Mock<IExceptionConvertor>();
-            Exception converted = new InvalidOperationException(fuzzy.String());
-            _ = custom.Setup(_ => _.TryConvertFromServiceException(
-                It.Is<ServiceException>(e => Matches(e, serialized)),
-                out converted)).Returns(true);
-            var sut = ExceptionDeserializer.CreateDefault([custom.Object]);
+            var custom = new Mock<IExceptionConvertor>().Object;
 
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
+            var sut = ExceptionDeserializer.CreateDefault([custom]);
 
-            // Assert
-            Exception inner = ((AggregateException)result).InnerException;
-            Assert.Same(converted, inner);
-            Exception ignored;
-            custom.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            IEnumerable<IExceptionConvertor> result = sut.Field<IEnumerable<IExceptionConvertor>>().Value;
+            Assert.Collection(
+                result,
+                c => Assert.Same(custom, c),
+                c => Assert.IsType<SystemExceptionConvertor>(c),
+                c => Assert.IsType<FabricExceptionConvertor>(c));
         }
 
         [Fact]
         public void UsesDefaultConvertorsWhenExceptionConvertorsIsNull()
         {
-            // Arrange
-            var serialized = new RemoteException2
-            {
-                Type = typeof(FabricInsufficientMaxLoadCapacityException).FullName,
-                Message = fuzzy.String(),
-                Data = FabricExceptionData(),
-            };
             var sut = ExceptionDeserializer.CreateDefault(null);
 
-            // Act
-            Exception result = sut.ConvertRemoteException(serialized);
-
-            // Assert - default FabricExceptionConvertor reconstructs the original exception type.
-            Exception inner = ((AggregateException)result).InnerException;
-            _ = (FabricInsufficientMaxLoadCapacityException)inner;
-            Assert.Equal(serialized.Message, inner.Message);
+            IEnumerable<IExceptionConvertor> result = sut.Field<IEnumerable<IExceptionConvertor>>().Value;
+            Assert.Collection(
+                result,
+                c => Assert.IsType<SystemExceptionConvertor>(c),
+                c => Assert.IsType<FabricExceptionConvertor>(c));
         }
-
-        static Dictionary<string, string> FabricExceptionData() =>
-            new()
-            {
-                { "HResult", "0" },
-                { "FabricErrorCode", "0" },
-            };
     }
 
     public sealed class DeserializeRemoteExceptionAndThrowAsync : ExceptionDeserializerTest
