@@ -356,9 +356,9 @@ public abstract class ExceptionDeserializerTest
             // observing the custom convertor's sentinel result proves the custom convertor ran first.
             var serialized = new RemoteException2
             {
-                Type = "System.InvalidOperationException",
+                Type = typeof(InvalidOperationException).FullName,
                 Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { ["HResult"] = "1" },
+                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1" },
             };
             var custom = new Mock<IExceptionConvertor>();
             Exception sentinel = new ArgumentException(fuzzy.String());
@@ -383,18 +383,19 @@ public abstract class ExceptionDeserializerTest
             // Act & Assert - SystemExceptionConvertor materializes System.InvalidOperationException.
             Exception system = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
             {
-                Type = "System.InvalidOperationException",
+                Type = typeof(InvalidOperationException).FullName,
                 Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { ["HResult"] = "1" },
+                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1" },
             })).InnerException;
             _ = (InvalidOperationException)system;
 
             // FabricExceptionConvertor materializes System.Fabric.FabricException.
+            // "FabricErrorCode" is a wire contract key consumed by FabricExceptionConvertor; no shared const exists.
             Exception fabric = ((AggregateException)sut.ConvertRemoteException(new RemoteException2
             {
-                Type = "System.Fabric.FabricException",
+                Type = typeof(FabricException).FullName,
                 Message = fuzzy.String(),
-                Data = new Dictionary<string, string> { ["HResult"] = "1", ["FabricErrorCode"] = "1" },
+                Data = new Dictionary<string, string> { [nameof(Exception.HResult)] = "1", ["FabricErrorCode"] = "1" },
             })).InnerException;
             _ = (FabricException)fabric;
         }
