@@ -163,8 +163,8 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
-            // CreateActorRemotingDispatcher is the first argument evaluated when chaining to the 5-arg constructor
-            // and instantiates ActorServiceRemotingDispatcher, whose constructor calls
+            // CreateActorRemotingDispatcher is the first argument that performs work when chaining to the 5-arg
+            // constructor and instantiates ActorServiceRemotingDispatcher, whose constructor calls
             // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener would
             // be instantiated.
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
@@ -291,7 +291,7 @@ public abstract class FabricTransportActorServiceRemotingListenerTest
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
-            // GetContext is the first argument evaluated when chaining to the base constructor and calls
+            // GetContext is the first argument that performs work when chaining to the base constructor and calls
             // Requires.ThrowIfNull(actorService, "actorService"), so it throws before FabricTransportListener
             // would be instantiated.
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportActorServiceRemotingListener(
