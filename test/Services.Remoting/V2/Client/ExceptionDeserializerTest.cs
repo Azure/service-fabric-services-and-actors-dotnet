@@ -226,7 +226,7 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = FuzzyData(),
             };
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actual = null;
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = null; }))
@@ -298,7 +298,7 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var declining = new Mock<IExceptionConvertor>();
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actualDeclining = null;
             _ = declining.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actualDeclining = e; result = null; }))
@@ -331,7 +331,7 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var faulting = new Mock<IExceptionConvertor>();
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actualFaulting = null;
             _ = faulting.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actualFaulting = e; result = null; }))
@@ -576,7 +576,7 @@ public abstract class ExceptionDeserializerTest
                 StackTrace = fuzzy.String(),
                 Data = FuzzyData(),
             };
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actual = null;
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actual = e; result = null; }))
@@ -608,7 +608,7 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var declining = new Mock<IExceptionConvertor>();
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actualDeclining = null;
             _ = declining.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actualDeclining = e; result = null; }))
@@ -644,7 +644,7 @@ public abstract class ExceptionDeserializerTest
                 Data = FuzzyData(),
             };
             var faulting = new Mock<IExceptionConvertor>();
-            Exception ignored = null;
+            Exception ignored;
             ServiceException actualFaulting = null;
             _ = faulting.Setup(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored))
                 .Callback(new TryConvertCallback((e, out result) => { actualFaulting = e; result = null; }))
