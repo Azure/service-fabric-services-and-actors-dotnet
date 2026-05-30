@@ -170,6 +170,24 @@ public abstract class ExceptionSerializerTest
             convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
         }
 
+        [Fact]
+        public void LeavesInnerExceptionsNullWhenConvertedServiceExceptionHasEmptyInnerExceptionsList()
+        {
+            var original = new Exception(fuzzy.String());
+            ServiceException converted = new(fuzzy.String(), fuzzy.String())
+            {
+                ActualInnerExceptions = [],
+            };
+            var convertor = new Mock<IExceptionConvertor>();
+            _ = convertor.Setup(_ => _.TryConvertToServiceException(original, out converted)).Returns(true);
+            var sut = new ExceptionSerializer([convertor.Object], new FabricTransportRemotingListenerSettings());
+
+            RemoteException2 result = sut.BuildRemoteException(original);
+
+            Assert.Null(result.InnerExceptions);
+            convertor.Verify(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out converted), Times.Once);
+        }
+
         // Custom delegate required to Callback-capture out parameter of TryConvertToServiceException.
         delegate void TryConvertCallback(Exception originalException, out ServiceException serviceException);
     }
