@@ -169,7 +169,7 @@ public abstract class ActorEventSubscriberManagerTest
             SubscriptionInfo info = sut.RegisterSubscriber(actorId, eventInterfaceType, instance);
 
             Assert.True(info.IsActive);
-            Assert.Equal(actorId, info.Subscriber.ActorId);
+            Assert.Same(actorId, info.Subscriber.ActorId);
             Assert.Equal(IdUtil.ComputeIdWithCRC(eventInterfaceType), info.Subscriber.EventId);
             Assert.Same(instance, info.Subscriber.Instance);
         }
