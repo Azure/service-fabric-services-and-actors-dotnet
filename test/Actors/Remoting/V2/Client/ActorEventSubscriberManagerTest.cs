@@ -183,7 +183,7 @@ public abstract class ActorEventSubscriberManagerTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventInterfaceTypeHasNoRegisteredDispatcher() =>
-            Assert.Throws<ArgumentException>(() => sut.RegisterSubscriber(actorId, typeof(IEventB), instance));
+            _ = Assert.Throws<ArgumentException>(() => sut.RegisterSubscriber(actorId, typeof(IEventB), instance));
     }
 
     public sealed class TryUnregisterSubscriber : ActorEventSubscriberManagerTest
@@ -251,7 +251,7 @@ public abstract class ActorEventSubscriberManagerTest
 
         [Fact]
         public void ThrowsArgumentExceptionWhenEventInterfaceTypeHasNoRegisteredDispatcher() =>
-            Assert.Throws<ArgumentException>(() => sut.TryUnregisterSubscriber(actorId, typeof(IEventB), instance, out _));
+            _ = Assert.Throws<ArgumentException>(() => sut.TryUnregisterSubscriber(actorId, typeof(IEventB), instance, out _));
     }
 
     static FakeDispatcher NewDispatcher(Type eventInterfaceType)
