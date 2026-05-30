@@ -2,6 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
+using Fuzzy;
 using Microsoft.ServiceFabric.Services.Communication;
 using Xunit;
 
@@ -9,19 +10,21 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 
 public abstract class ExceptionConvertorBaseTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     readonly IExceptionConvertor sut = new TestConvertor();
 
     public sealed class GetInnerExceptions : ExceptionConvertorBaseTest
     {
         [Fact]
         public void ReturnsNullWhenExceptionHasNoInnerException() =>
-            Assert.Null(sut.GetInnerExceptions(new Exception("outer")));
+            Assert.Null(sut.GetInnerExceptions(new Exception(fuzzy.String())));
 
         [Fact]
         public void ReturnsArrayContainingInnerExceptionWhenExceptionHasInnerException()
         {
-            var inner = new InvalidOperationException("inner");
-            var exception = new Exception("outer", inner);
+            var inner = new InvalidOperationException(fuzzy.String());
+            var exception = new Exception(fuzzy.String(), inner);
 
             Exception[] result = sut.GetInnerExceptions(exception);
 
