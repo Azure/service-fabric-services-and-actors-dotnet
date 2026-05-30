@@ -84,9 +84,24 @@ public abstract class ActorEventProxyGeneratorBuilderTest
             InterfaceDescription description = ActorEventInterfaceDescription.CreateUsingCRCId(typeof(ITestEventWithArg));
             ProxyGeneratorBuildResult result = sut.Build(typeof(ITestEventWithArg), new[] { description });
             ActorEventProxy proxy = ((ActorEventProxyGenerator)result.ProxyGenerator).CreateActorEventProxy();
+            IServiceRemotingRequestMessageBody expectedBody = Mock.Of<IServiceRemotingRequestMessageBody>();
+            string actualInterfaceName = null;
+            string actualMethodName = null;
+            int actualNumberOfParameters = 0;
+            object actualWrappedRequest = null;
+            var factory = new Mock<IServiceRemotingMessageBodyFactory>();
+            _ = factory.Setup(_ => _.CreateRequest(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<object>()))
+                .Callback((string interfaceName, string methodName, int numberOfParameters, object wrappedRequestObject) =>
+                {
+                    actualInterfaceName = interfaceName;
+                    actualMethodName = methodName;
+                    actualNumberOfParameters = numberOfParameters;
+                    actualWrappedRequest = wrappedRequestObject;
+                })
+                .Returns(expectedBody);
             var subscriber = new Mock<IActorEventSubscriberProxy>() { DefaultValue = DefaultValue.Mock };
             _ = subscriber.Setup(_ => _.Id).Returns(Guid.NewGuid());
-            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(new WrappedRequestMessageFactory());
+            _ = subscriber.Setup(_ => _.GetRemotingMessageBodyFactory()).Returns(factory.Object);
             int actualInterfaceId = 0;
             int actualMethodId = 0;
             IServiceRemotingRequestMessageBody actualBody = null;
@@ -104,9 +119,11 @@ public abstract class ActorEventProxyGeneratorBuilderTest
 
             Assert.Equal(description.Id, actualInterfaceId);
             Assert.Equal(description.Methods.Single().Id, actualMethodId);
-            var actualWrappedBody = (WrappedRemotingMessageBody)actualBody;
-            object wrappedRequest = actualWrappedBody.Value;
-            Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
+            Assert.Same(expectedBody, actualBody);
+            Assert.Equal(typeof(ITestEventWithArg).FullName, actualInterfaceName);
+            Assert.Equal(nameof(ITestEventWithArg.NotifyWithArg), actualMethodName);
+            Assert.Equal(1, actualNumberOfParameters);
+            Assert.Equal(value, actualWrappedRequest.GetType().GetFields().Single().GetValue(actualWrappedRequest));
             subscriber.Verify(
                 _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
                 Times.Once);
