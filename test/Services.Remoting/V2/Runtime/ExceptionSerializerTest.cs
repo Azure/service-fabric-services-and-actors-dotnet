@@ -104,8 +104,7 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void TruncatesInnerExceptionChainAtRemotingExceptionDepth()
         {
-            var settings = new Mock<IExceptionSerializerSettings>();
-            _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(2);
+            IExceptionSerializerSettings settings = Mock.Of<IExceptionSerializerSettings>(_ => _.RemotingExceptionDepth == 2);
             var convertor = new Mock<IExceptionConvertor>();
             ServiceException placeholder;
             _ = convertor.Setup(_ => _.TryConvertToServiceException(It.IsAny<Exception>(), out placeholder))
@@ -117,7 +116,7 @@ public abstract class ExceptionSerializerTest
             var leaf = new Exception(fuzzy.String());
             var middle = new Exception(fuzzy.String(), leaf);
             var root = new Exception(fuzzy.String(), middle);
-            var sut = new ExceptionSerializer([convertor.Object], settings.Object);
+            var sut = new ExceptionSerializer([convertor.Object], settings);
 
             RemoteException2 result = sut.BuildRemoteException(root);
 
@@ -131,8 +130,7 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void TruncatesInnerExceptionListAtRemotingExceptionDepth()
         {
-            var settings = new Mock<IExceptionSerializerSettings>();
-            _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(2);
+            IExceptionSerializerSettings settings = Mock.Of<IExceptionSerializerSettings>(_ => _.RemotingExceptionDepth == 2);
             var first = new Exception(fuzzy.String());
             var second = new Exception(fuzzy.String());
             var third = new Exception(fuzzy.String());
@@ -144,7 +142,7 @@ public abstract class ExceptionSerializerTest
                     result = new ServiceException(e.GetType().FullName, e.Message)))
                 .Returns(true);
             _ = convertor.Setup(_ => _.GetInnerExceptions(root)).Returns([first, second, third]);
-            var sut = new ExceptionSerializer([convertor.Object], settings.Object);
+            var sut = new ExceptionSerializer([convertor.Object], settings);
 
             RemoteException2 result = sut.BuildRemoteException(root);
 
@@ -287,9 +285,8 @@ public abstract class ExceptionSerializerTest
         [Fact]
         public void UsesPassedSettings()
         {
-            var settings = new Mock<IExceptionSerializerSettings>();
-            _ = settings.SetupGet(_ => _.RemotingExceptionDepth).Returns(1);
-            var sut = ExceptionSerializer.CreateDefault(exceptionConvertors, settings.Object);
+            IExceptionSerializerSettings settings = Mock.Of<IExceptionSerializerSettings>(_ => _.RemotingExceptionDepth == 1);
+            var sut = ExceptionSerializer.CreateDefault(exceptionConvertors, settings);
             var root = new Exception(fuzzy.String(), new Exception(fuzzy.String()));
 
             RemoteException2 result = sut.BuildRemoteException(root);
