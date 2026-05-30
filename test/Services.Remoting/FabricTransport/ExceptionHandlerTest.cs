@@ -66,6 +66,7 @@ public abstract class ExceptionHandlerTest
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
+            retryPolicy.Verify(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>()), Times.Once);
         }
 
         [Fact]
@@ -97,6 +98,7 @@ public abstract class ExceptionHandlerTest
             Assert.False(retryResult.IsTransient);
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
+            retryPolicy.Verify(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>()), Times.Once);
         }
 
         [Fact]
@@ -129,6 +131,7 @@ public abstract class ExceptionHandlerTest
             Assert.Equal(exception.GetType().FullName, retryResult.ExceptionId);
             Assert.Equal(int.MaxValue, retryResult.MaxRetryCount);
             Assert.Equal(expectedRetryDelay, retryResult.RetryDelay);
+            retryPolicy.Verify(_ => _.GetNextRetryDelay(It.IsAny<RetryDelayParameters>()), Times.Once);
         }
 
         [Fact]
