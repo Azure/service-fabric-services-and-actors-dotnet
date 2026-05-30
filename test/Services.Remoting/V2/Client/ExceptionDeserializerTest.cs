@@ -29,6 +29,37 @@ public abstract class ExceptionDeserializerTest
     public sealed class ConvertRemoteException : ExceptionDeserializerTest
     {
         [Fact]
+        public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsNull()
+        {
+            // Arrange
+            Exception converted = new InvalidOperationException(fuzzy.String());
+            var serialized = new RemoteException2
+            {
+                Type = fuzzy.String(),
+                Message = fuzzy.String(),
+                StackTrace = fuzzy.String(),
+                Data = Data(),
+            };
+            _ = convertor.Setup(_ => _.TryConvertFromServiceException(
+                It.Is<ServiceException>(e => Matches(e, serialized)),
+                out converted)).Returns(true);
+
+            // Act
+            Exception result = sut.ConvertRemoteException(serialized);
+
+            // Assert
+            Assert.Same(converted, ((AggregateException)result).InnerException);
+            Exception ignored;
+            convertor.Verify(_ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), out ignored), Times.Once);
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception>(), out ignored),
+                Times.Never);
+            convertor.Verify(
+                _ => _.TryConvertFromServiceException(It.IsAny<ServiceException>(), It.IsAny<Exception[]>(), out ignored),
+                Times.Never);
+        }
+
+        [Fact]
         public void InvokesConvertorOverloadWithoutInnerWhenInnerExceptionsIsEmpty()
         {
             // Arrange
@@ -39,6 +70,7 @@ public abstract class ExceptionDeserializerTest
                 Message = fuzzy.String(),
                 StackTrace = fuzzy.String(),
                 Data = Data(),
+                InnerExceptions = [],
             };
             _ = convertor.Setup(_ => _.TryConvertFromServiceException(
                 It.Is<ServiceException>(e => Matches(e, serialized)),
