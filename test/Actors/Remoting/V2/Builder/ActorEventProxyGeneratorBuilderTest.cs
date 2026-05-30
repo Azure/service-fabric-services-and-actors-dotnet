@@ -87,7 +87,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
 
         [Fact]
         public void ReturnsActorEventProxyGenerator() =>
-            Assert.IsType<ActorEventProxyGenerator>(result.ProxyGenerator);
+            Assert.Equal(typeof(ActorEventProxyGenerator), result.ProxyGenerator.GetType());
 
         [Fact]
         public void ReturnsGeneratorWithGivenProxyInterfaceType() =>
@@ -98,7 +98,7 @@ public abstract class ActorEventProxyGeneratorBuilderTest
         {
             var generator = (ActorEventProxyGenerator)result.ProxyGenerator;
             ActorEventProxy proxy = generator.CreateActorEventProxy();
-            Assert.IsType(result.ProxyType, proxy);
+            Assert.Equal(result.ProxyType, proxy.GetType());
         }
 
         public interface ITestEvent : IActorEvents
@@ -142,7 +142,8 @@ public abstract class ActorEventProxyGeneratorBuilderTest
 
             Assert.Equal(description.Id, actualInterfaceId);
             Assert.Equal(description.Methods.Single().Id, actualMethodId);
-            object wrappedRequest = Assert.IsType<WrappedRemotingMessageBody>(actualBody).Value;
+            var actualWrappedBody = (WrappedRemotingMessageBody)actualBody;
+            object wrappedRequest = actualWrappedBody.Value;
             Assert.Equal(value, wrappedRequest.GetType().GetFields().Single().GetValue(wrappedRequest));
             subscriber.Verify(
                 _ => _.RaiseEvent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<IServiceRemotingRequestMessageBody>()),
