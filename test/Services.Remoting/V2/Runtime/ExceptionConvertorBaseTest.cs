@@ -9,27 +9,28 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 
 public abstract class ExceptionConvertorBaseTest
 {
-    readonly ExceptionConvertorBase sut = new TestConvertor();
+    readonly IExceptionConvertor sut = new TestConvertor();
 
     public sealed class GetInnerExceptions : ExceptionConvertorBaseTest
     {
         [Fact]
-        public void ReturnsNullWhenOriginalExceptionHasNoInnerException() =>
+        public void ReturnsNullWhenExceptionHasNoInnerException() =>
             Assert.Null(sut.GetInnerExceptions(new Exception("outer")));
 
         [Fact]
-        public void ReturnsArrayContainingInnerExceptionWhenOriginalExceptionHasInnerException()
+        public void ReturnsArrayContainingInnerExceptionWhenExceptionHasInnerException()
         {
             var inner = new InvalidOperationException("inner");
-            var original = new Exception("outer", inner);
+            var exception = new Exception("outer", inner);
 
-            Exception[] result = sut.GetInnerExceptions(original);
+            Exception[] result = sut.GetInnerExceptions(exception);
 
-            Assert.Equal([inner], result);
+            Exception actual = Assert.Single(result);
+            Assert.Same(inner, actual);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException; null dereference throws NullReferenceException.
-        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate exception; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenExceptionIsNull() =>
             Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
     }
 
