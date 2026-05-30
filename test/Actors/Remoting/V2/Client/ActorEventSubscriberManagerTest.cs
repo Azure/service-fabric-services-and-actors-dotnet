@@ -242,11 +242,11 @@ public abstract class ActorEventSubscriberManagerTest
         return dispatcher;
     }
 
-    public interface IEventA
+    interface IEventA
     {
     }
 
-    public interface IEventB
+    interface IEventB
     {
     }
 
