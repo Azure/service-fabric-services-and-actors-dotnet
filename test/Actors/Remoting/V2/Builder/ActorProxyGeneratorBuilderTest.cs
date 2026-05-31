@@ -19,8 +19,6 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 public abstract class ActorProxyGeneratorBuilderTest
 {
     readonly ActorProxyGeneratorBuilder sut;
-
-    // Constructor parameters
     readonly ICodeBuilder codeBuilder = new TestActorCodeBuilder();
 
     ActorProxyGeneratorBuilderTest() =>
