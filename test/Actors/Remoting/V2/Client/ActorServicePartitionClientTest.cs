@@ -60,9 +60,11 @@ public abstract class ActorServicePartitionClientTest
 
     public abstract class SendsRequestThroughCommunicationClient : ActorServicePartitionClientTest
     {
-        protected readonly Mock<IServiceRemotingClient> client = new();
+        // Method parameters
         protected readonly int eventInterfaceId = fuzzy.Int32();
         protected readonly Guid subscriberId = Guid.NewGuid();
+
+        protected readonly Mock<IServiceRemotingClient> client = new();
 
         protected IServiceRemotingRequestMessage actualMessage;
 
