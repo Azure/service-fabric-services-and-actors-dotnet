@@ -11,6 +11,7 @@ public abstract class FabricTransportCallbackNotFoundExceptionTest
 {
     readonly FabricTransportCallbackNotFoundException sut;
 
+    // Constructor parameters
     readonly string message = fuzzy.String();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
