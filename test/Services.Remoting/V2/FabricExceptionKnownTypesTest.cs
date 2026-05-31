@@ -18,52 +18,6 @@ public abstract class FabricExceptionKnownTypesTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    // Independent expected list. Derived from typeof(T).FullName rather than the SUT dictionary so that
-    // removing an entry from the dictionary fails the Keys test instead of silently dropping theory cases.
-    static readonly string[] ExpectedKeys =
-    [
-        typeof(FabricException).FullName,
-        typeof(FabricInsufficientMaxLoadCapacityException).FullName,
-        typeof(FabricInvalidPartitionKeyException).FullName,
-        typeof(FabricElementAlreadyExistsException).FullName,
-        typeof(FabricElementNotFoundException).FullName,
-        typeof(FabricNotPrimaryException).FullName,
-        typeof(FabricTransientException).FullName,
-        typeof(FabricObjectClosedException).FullName,
-        typeof(FabricConnectionDeniedException).FullName,
-        typeof(FabricServerAuthenticationFailedException).FullName,
-        typeof(FabricSkipRestoreOperationException).FullName,
-        typeof(FabricInvalidAddressException).FullName,
-        typeof(FabricInvalidAtomicGroupException).FullName,
-        typeof(FabricMissingFullBackupException).FullName,
-        typeof(FabricNotReadableException).FullName,
-        typeof(FabricImageStoreException).FullName,
-        typeof(FabricBackupInProgressException).FullName,
-        typeof(FabricBackupDirectoryNotEmptyException).FullName,
-        typeof(FabricBackupNotFoundException).FullName,
-        typeof(FabricReplicationOperationTooLargeException).FullName,
-        typeof(FabricServiceNotFoundException).FullName,
-        typeof(FabricCannotConnectException).FullName,
-        typeof(FabricMessageTooLargeException).FullName,
-        typeof(FabricEndpointNotFoundException).FullName,
-        typeof(FabricDeleteBackupFileFailedException).FullName,
-        typeof(FabricInvalidTestCommandStateException).FullName,
-        typeof(FabricTestCommandOperationIdAlreadyExistsException).FullName,
-        typeof(FabricChaosAlreadyRunningException).FullName,
-        typeof(FabricChaosEngineException).FullName,
-        typeof(FabricRestoreSafeCheckFailedException).FullName,
-        typeof(FabricInvalidPartitionSelectorException).FullName,
-        typeof(FabricInvalidReplicaSelectorException).FullName,
-        typeof(FabricInvalidForStatefulServicesException).FullName,
-        typeof(FabricInvalidForStatelessServicesException).FullName,
-        typeof(FabricOnlyValidForStatefulPersistentServicesException).FullName,
-        typeof(FabricPeriodicBackupNotEnabledException).FullName,
-        typeof(FabricValidationException).FullName,
-        typeof(FabricTransportCallbackNotFoundException).FullName,
-    ];
-
-    public static IEnumerable<object[]> KeysData => ExpectedKeys.Select(k => new object[] { k });
-
     public sealed class FromServiceExFunc : FabricExceptionKnownTypesTest
     {
         [Theory, MemberData(nameof(KeysData))]
@@ -357,4 +311,50 @@ public abstract class FabricExceptionKnownTypesTest
             }
         }
     }
+
+    // Independent expected list. Derived from typeof(T).FullName rather than the SUT dictionary so that
+    // removing an entry from the dictionary fails the Keys test instead of silently dropping theory cases.
+    static readonly string[] ExpectedKeys =
+    [
+        typeof(FabricException).FullName,
+        typeof(FabricInsufficientMaxLoadCapacityException).FullName,
+        typeof(FabricInvalidPartitionKeyException).FullName,
+        typeof(FabricElementAlreadyExistsException).FullName,
+        typeof(FabricElementNotFoundException).FullName,
+        typeof(FabricNotPrimaryException).FullName,
+        typeof(FabricTransientException).FullName,
+        typeof(FabricObjectClosedException).FullName,
+        typeof(FabricConnectionDeniedException).FullName,
+        typeof(FabricServerAuthenticationFailedException).FullName,
+        typeof(FabricSkipRestoreOperationException).FullName,
+        typeof(FabricInvalidAddressException).FullName,
+        typeof(FabricInvalidAtomicGroupException).FullName,
+        typeof(FabricMissingFullBackupException).FullName,
+        typeof(FabricNotReadableException).FullName,
+        typeof(FabricImageStoreException).FullName,
+        typeof(FabricBackupInProgressException).FullName,
+        typeof(FabricBackupDirectoryNotEmptyException).FullName,
+        typeof(FabricBackupNotFoundException).FullName,
+        typeof(FabricReplicationOperationTooLargeException).FullName,
+        typeof(FabricServiceNotFoundException).FullName,
+        typeof(FabricCannotConnectException).FullName,
+        typeof(FabricMessageTooLargeException).FullName,
+        typeof(FabricEndpointNotFoundException).FullName,
+        typeof(FabricDeleteBackupFileFailedException).FullName,
+        typeof(FabricInvalidTestCommandStateException).FullName,
+        typeof(FabricTestCommandOperationIdAlreadyExistsException).FullName,
+        typeof(FabricChaosAlreadyRunningException).FullName,
+        typeof(FabricChaosEngineException).FullName,
+        typeof(FabricRestoreSafeCheckFailedException).FullName,
+        typeof(FabricInvalidPartitionSelectorException).FullName,
+        typeof(FabricInvalidReplicaSelectorException).FullName,
+        typeof(FabricInvalidForStatefulServicesException).FullName,
+        typeof(FabricInvalidForStatelessServicesException).FullName,
+        typeof(FabricOnlyValidForStatefulPersistentServicesException).FullName,
+        typeof(FabricPeriodicBackupNotEnabledException).FullName,
+        typeof(FabricValidationException).FullName,
+        typeof(FabricTransportCallbackNotFoundException).FullName,
+    ];
+
+    public static IEnumerable<object[]> KeysData => ExpectedKeys.Select(k => new object[] { k });
 }
