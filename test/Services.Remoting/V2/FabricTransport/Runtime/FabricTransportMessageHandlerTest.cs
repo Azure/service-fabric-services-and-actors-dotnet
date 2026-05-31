@@ -54,7 +54,7 @@ public abstract class FabricTransportMessageHandlerTest
 
         // Distinct values per read so tests verify the captured begin time, not a re-read clock.
         // Order matches clock.UtcNow reads in RequestResponseAsync: outer scope, CreateRemotingRequestMessage, CreateFabricTransportMessage.
-        _ = Mock.Get(clock).SetupSequence(c => c.UtcNow)
+        _ = Mock.Get(clock).SetupSequence(_ => _.UtcNow)
             .Returns(requestResponseStartTime)
             .Returns(remotingRequestStartTime)
             .Returns(createTransportMessageStartTime);
@@ -131,8 +131,8 @@ public abstract class FabricTransportMessageHandlerTest
         {
             sut.Dispose();
 
-            diagnosticEvents.Verify(d => d.Dispose(), Times.Once);
-            serviceRemotingMessageHandler.As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
+            diagnosticEvents.Verify(_ => _.Dispose(), Times.Once);
+            serviceRemotingMessageHandler.As<IDisposable>().Verify(_ => _.Dispose(), Times.Once);
         }
 
         [Fact]
@@ -200,9 +200,9 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            diagnosticEvents.Verify(d => d.OnRequestResponseBegin(), Times.Once);
-            diagnosticEvents.Verify(d => d.OnRequestResponseEnd(requestResponseStartTime), Times.Once);
-            diagnosticEvents.Verify(d => d.OnRequestResponseEnd(It.IsAny<DateTime>()), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRequestResponseBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(requestResponseStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -210,9 +210,9 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            diagnosticEvents.Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
-            diagnosticEvents.Verify(d => d.OnCreateTransportMessageEnd(createTransportMessageStartTime), Times.Once);
-            diagnosticEvents.Verify(d => d.OnCreateTransportMessageEnd(It.IsAny<DateTime>()), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(createTransportMessageStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -220,9 +220,9 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            diagnosticEvents.Verify(d => d.OnRemotingRequestBegin(), Times.Once);
-            diagnosticEvents.Verify(d => d.OnRemotingRequestEnd(remotingRequestStartTime), Times.Once);
-            diagnosticEvents.Verify(d => d.OnRemotingRequestEnd(It.IsAny<DateTime>()), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(remotingRequestStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
