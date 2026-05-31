@@ -18,7 +18,6 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Compile Remove="**\*.cs" />
     <Compile Include="ActorEventSourceTest.cs" />
-    <Compile Include="ActorServiceRemotingDispatcherTest.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Client\ActorProxyEventExtensionsTest.cs" />
     <Compile Include="Client\ActorProxyFactoryTest.cs" />
@@ -50,6 +49,7 @@
     <Compile Include="Remoting\V2\FabricTransport\Runtime\FabricTransportActorServiceRemotingListenerTest.cs" />
     <Compile Include="Remoting\V2\Runtime\ActorEventSubscriptionTest.cs" />
     <Compile Include="Remoting\V2\Runtime\ActorMethodDispatcherMapTest.cs" />
+    <Compile Include="Remoting\V2\Runtime\ActorServiceRemotingDispatcherTest.cs" />
     <Compile Include="Runtime\TestActor.cs" />
     <Compile Include="TestMocksRepository.cs" />
   </ItemGroup>
