@@ -66,8 +66,13 @@ public abstract class FabricExceptionKnownTypesTest
 
     // FabricTransportCallbackNotFoundException's constructor accepts only a message, so the inner exception
     // passed to FromServiceExFunc is discarded.
+    static readonly string[] KeysWithMessageOnlyConstructor = [typeof(FabricTransportCallbackNotFoundException).FullName];
+
     public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
-        ExpectedKeys.Where(k => k != typeof(FabricTransportCallbackNotFoundException).FullName).Select(k => new object[] { k });
+        ExpectedKeys.Except(KeysWithMessageOnlyConstructor).Select(k => new object[] { k });
+
+    public static IEnumerable<object[]> KeysWithMessageOnlyConstructorData =>
+        KeysWithMessageOnlyConstructor.Select(k => new object[] { k });
 
     static ServiceException NewServiceException(string actualExceptionType) =>
         new(actualExceptionType, fuzzy.String())
@@ -143,18 +148,25 @@ public abstract class FabricExceptionKnownTypesTest
 
     public sealed class InnerEx : FabricExceptionKnownTypesTest
     {
-        [Theory, MemberData(nameof(KeysData))]
+        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
         public void ReturnsArrayContainingInnerExceptionOfFabricException(string key)
         {
             var inner = new InvalidOperationException(fuzzy.String());
-            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [inner]);
+            var original = new FabricException(fuzzy.String(), inner);
 
             Exception[] result = sut[key].InnerExFunc(original);
 
-            if (original.InnerException == null)
-                Assert.Null(result);
-            else
-                Assert.Same(original.InnerException, Assert.Single(result));
+            Assert.Same(inner, Assert.Single(result));
+        }
+
+        [Theory, MemberData(nameof(KeysWithMessageOnlyConstructorData))]
+        public void ReturnsNullWhenFabricExceptionHasNoInnerException(string key)
+        {
+            var original = new FabricException(fuzzy.String());
+
+            Exception[] result = sut[key].InnerExFunc(original);
+
+            Assert.Null(result);
         }
     }
 
