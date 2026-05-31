@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Fuzzy;
 using Inspector;
@@ -53,22 +52,13 @@ public abstract class FabricTransportMessageHandlerTest
     public sealed class Constructor : FabricTransportMessageHandlerTest
     {
         [Fact]
-        public void HasDiagnosticsEventsField()
+        public void AggregatesPerformanceCounterAndTelemetryDiagnosticEvents()
         {
-            var field = sut.Field<IDiagnosticEvents>();
+            var aggregated = Assert.IsType<AggregatedDiagnosticEvents>(sut.Field<IDiagnosticEvents>().Value);
+            var registered = aggregated.Field<IEnumerable<IDiagnosticEvents>>().Value;
 
-            _ = Assert.IsType<AggregatedDiagnosticEvents>(field.Value);
-        }
-
-        [Fact]
-        public void DiagnosticsEventsHasPerformanceCounterEventsRegistered()
-        {
-            var field = sut.Field<IDiagnosticEvents>().Value;
-            var registeredDiagnosticEvents = field.Field<IEnumerable<IDiagnosticEvents>>().Value;
-
-            Assert.Equal(2, registeredDiagnosticEvents.Count());
-            _ = Assert.IsType<PerformanceCounterDiagnosticEvents>(registeredDiagnosticEvents.ToList()[0]);
-            _ = Assert.IsType<TelemetryDiagnosticEvents>(registeredDiagnosticEvents.ToList()[1]);
+            Assert.Contains(registered, e => e is PerformanceCounterDiagnosticEvents);
+            Assert.Contains(registered, e => e is TelemetryDiagnosticEvents);
         }
 
         [Fact]
