@@ -116,7 +116,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => sut.HandleRequestResponseAsync(requestContext, null));
-            Assert.Equal("requestMessage", exception.ParamName);
+            Assert.Equal(nameof(requestMessage), exception.ParamName);
         }
 
         [Fact]
