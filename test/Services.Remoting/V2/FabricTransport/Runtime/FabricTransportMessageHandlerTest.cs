@@ -27,8 +27,6 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
 
 public abstract class FabricTransportMessageHandlerTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
-
     readonly FabricTransportMessageHandler sut;
 
     // Constructor parameters
@@ -45,6 +43,8 @@ public abstract class FabricTransportMessageHandlerTest
     readonly DateTime remotingRequestStartTime = fuzzy.DateTime();
     readonly DateTime createTransportMessageStartTime = fuzzy.DateTime();
     readonly IClock clock = Mock.Of<IClock>();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportMessageHandlerTest()
     {
