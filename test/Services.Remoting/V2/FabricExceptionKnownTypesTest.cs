@@ -185,7 +185,7 @@ public abstract class FabricExceptionKnownTypesTest
         [Theory]
         [InlineData(typeof(FabricInvalidPartitionSelectorException), FabricErrorCode.InvalidPartitionSelector)]
         [InlineData(typeof(FabricInvalidReplicaSelectorException), FabricErrorCode.InvalidReplicaSelector)]
-        public void SetsInnerExceptionAndIgnoresErrorCodeForSelectorBranchWhenInnerProvided(Type type, FabricErrorCode expected)
+        public void SetsInnerExceptionAndLeavesErrorCodeAtTypeSpecificDefaultForSelectorBranchWhenInnerProvided(Type type, FabricErrorCode expected)
         {
             string key = type.FullName;
             var inner = new InvalidOperationException(fuzzy.String());
