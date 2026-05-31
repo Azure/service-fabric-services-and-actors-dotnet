@@ -19,7 +19,7 @@ using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors
 {
-    public class ActorServiceRemotingDispatcherTest
+    public abstract class ActorServiceRemotingDispatcherTest
     {
         readonly internal ActorServiceRemotingDispatcher sut;
 
@@ -28,7 +28,7 @@ namespace Microsoft.ServiceFabric.Actors
 
         readonly DateTime startTime = DateTime.Now;
 
-        public ActorServiceRemotingDispatcherTest()
+        private ActorServiceRemotingDispatcherTest()
         {
             _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
 
@@ -41,10 +41,10 @@ namespace Microsoft.ServiceFabric.Actors
             sut = new ActorServiceRemotingDispatcher(actorService, Mock.Of<IServiceRemotingMessageBodyFactory>());
         }
 
-        public class Diagnostics : ActorServiceRemotingDispatcherTest
+        public sealed class HandleRequestResponseAsync : ActorServiceRemotingDispatcherTest
         {
             [Fact]
-            public async Task EmitDiagnosticsOnHandleActorMethodDispatchAsync1()
+            public async Task EmitsActorRequestProcessingStartAndFinishEvents()
             {
                 var headers = new ActorRemotingDispatchHeaders
                 {
