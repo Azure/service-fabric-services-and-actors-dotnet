@@ -102,7 +102,7 @@ public abstract class ActorProxyGeneratorTest
             // ProxyBase produces an InvalidCastException leaking the cast detail instead of a descriptive
             // ArgumentException identifying proxyActivator as the misconfigured collaborator.
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ProxyBase>());
-            Assert.Throws<ArgumentException>(() => sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory));
+            _ = Assert.Throws<ArgumentException>(() => sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory));
         }
     }
 
