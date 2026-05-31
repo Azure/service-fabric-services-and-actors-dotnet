@@ -53,6 +53,16 @@ public abstract class ActorServiceRemotingDispatcherTest
     internal void ReplaceActorManager(IActorManager manager) =>
         actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
 
+    public sealed class Constructor : ActorServiceRemotingDispatcherTest
+    {
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(null, bodyFactory));
+            Assert.Equal("actorService", exception.ParamName);
+        }
+    }
+
     public sealed class HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
         : ActorServiceRemotingDispatcherTest
     {
@@ -77,6 +87,28 @@ public abstract class ActorServiceRemotingDispatcherTest
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task ReturnsNullWithoutDispatchingWhenCancellationRequested()
+        {
+            var actorManager = Mock.Of<IActorManager>();
+            ReplaceActorManager(actorManager);
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, fuzzy.Int32());
+            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            _ = headers.SetupProperty(_ => _.InvocationId, fuzzy.String());
+            byte[] cancellationHeader = null;
+            _ = headers.Setup(_ => _.TryGetHeaderValue(ServiceRemotingRequestMessageHeader.CancellationHeaderName, out cancellationHeader)).Returns(true);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+
+            IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
+
+            Assert.Null(result);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
+            Mock.Get(actorManager).VerifyNoOtherCalls();
         }
 
         [Fact]
