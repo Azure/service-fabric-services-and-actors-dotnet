@@ -6,6 +6,7 @@
 using System;
 using System.Fabric;
 using Fuzzy;
+using Microsoft.ServiceFabric.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Xunit;
 
@@ -36,6 +37,15 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         }
     }
 
+    public sealed class DefaultEndpointResourceName : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact]
+        public void IsValueExposedByFabricTransportListenerSettings() =>
+            Assert.Equal(
+                FabricTransportListenerSettings.DefaultEndpointResourceName,
+                FabricTransportRemotingListenerSettings.DefaultEndpointResourceName);
+    }
+
     public sealed class EndpointResourceName : FabricTransportRemotingListenerSettingsTest
     {
         [Fact]
@@ -44,6 +54,38 @@ public abstract class FabricTransportRemotingListenerSettingsTest
             string expected = fuzzy.String();
             sut.EndpointResourceName = expected;
             Assert.Equal(expected, sut.EndpointResourceName);
+        }
+    }
+
+    public sealed class GetInternalSettings : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact]
+        public void ReturnsListenerSettingsCarryingDelegatedProperties()
+        {
+            string endpointResourceName = fuzzy.String();
+            TimeSpan operationTimeout = fuzzy.TimeSpan();
+            TimeSpan keepAliveTimeout = fuzzy.TimeSpan();
+            long maxMessageSize = fuzzy.Int64();
+            long maxQueueSize = fuzzy.Int64();
+            long maxConcurrentCalls = fuzzy.Int64();
+            var securityCredentials = new WindowsCredentials();
+            sut.EndpointResourceName = endpointResourceName;
+            sut.OperationTimeout = operationTimeout;
+            sut.KeepAliveTimeout = keepAliveTimeout;
+            sut.MaxMessageSize = maxMessageSize;
+            sut.MaxQueueSize = maxQueueSize;
+            sut.MaxConcurrentCalls = maxConcurrentCalls;
+            sut.SecurityCredentials = securityCredentials;
+
+            FabricTransportListenerSettings actual = sut.GetInternalSettings();
+
+            Assert.Equal(endpointResourceName, actual.EndpointResourceName);
+            Assert.Equal(operationTimeout, actual.OperationTimeout);
+            Assert.Equal(keepAliveTimeout, actual.KeepAliveTimeout);
+            Assert.Equal(maxMessageSize, actual.MaxMessageSize);
+            Assert.Equal(maxQueueSize, actual.MaxQueueSize);
+            Assert.Equal(maxConcurrentCalls, actual.MaxConcurrentCalls);
+            Assert.Same(securityCredentials, actual.SecurityCredentials);
         }
     }
 
