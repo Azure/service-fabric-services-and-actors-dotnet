@@ -116,38 +116,46 @@ public abstract class ActorServiceRemotingDispatcherTest
             _ = dispatchMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
             CancellationToken capturedToken = default;
-            var dispatchStarted = new TaskCompletionSource<bool>();
+            var dispatchStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var dispatchRelease = new TaskCompletionSource<IServiceRemotingResponseMessageBody>(TaskCreationOptions.RunContinuationsAsynchronously);
             _ = actorManager
                 .Setup(_ => _.InvokeAsync(
                     It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
                     It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(),
                     It.IsAny<CancellationToken>()))
-                .Returns(async (ActorId _, int _, int _, string _, IServiceRemotingRequestMessageBody _, IServiceRemotingMessageBodyFactory _, CancellationToken ct) =>
+                .Returns((ActorId _, int _, int _, string _, IServiceRemotingRequestMessageBody _, IServiceRemotingMessageBodyFactory _, CancellationToken ct) =>
                 {
                     capturedToken = ct;
+                    _ = ct.Register(() => dispatchRelease.TrySetCanceled(ct));
                     dispatchStarted.SetResult(true);
-                    await Task.Delay(Timeout.Infinite, ct);
-                    return (IServiceRemotingResponseMessageBody)null;
+                    return dispatchRelease.Task;
                 });
 
-            Task<IServiceRemotingResponseMessage> dispatchTask = sut.HandleRequestResponseAsync(requestContext, dispatchMessage.Object);
-            await dispatchStarted.Task;
+            try
+            {
+                Task<IServiceRemotingResponseMessage> dispatchTask = sut.HandleRequestResponseAsync(requestContext, dispatchMessage.Object);
+                await dispatchStarted.Task;
 
-            var cancelHeaders = new Mock<IActorRemotingMessageHeaders>();
-            _ = cancelHeaders.SetupProperty(_ => _.ActorId, actorId);
-            _ = cancelHeaders.SetupProperty(_ => _.InterfaceId, interfaceId);
-            _ = cancelHeaders.SetupProperty(_ => _.MethodId, methodId);
-            _ = cancelHeaders.SetupProperty(_ => _.InvocationId, invocationId);
-            byte[] cancellationHeader = null;
-            _ = cancelHeaders.Setup(_ => _.TryGetHeaderValue(ServiceRemotingRequestMessageHeader.CancellationHeaderName, out cancellationHeader)).Returns(true);
-            var cancelMessage = new Mock<IServiceRemotingRequestMessage>();
-            _ = cancelMessage.Setup(_ => _.GetHeader()).Returns(cancelHeaders.Object);
-            _ = cancelMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+                var cancelHeaders = new Mock<IActorRemotingMessageHeaders>();
+                _ = cancelHeaders.SetupProperty(_ => _.ActorId, actorId);
+                _ = cancelHeaders.SetupProperty(_ => _.InterfaceId, interfaceId);
+                _ = cancelHeaders.SetupProperty(_ => _.MethodId, methodId);
+                _ = cancelHeaders.SetupProperty(_ => _.InvocationId, invocationId);
+                byte[] cancellationHeader = null;
+                _ = cancelHeaders.Setup(_ => _.TryGetHeaderValue(ServiceRemotingRequestMessageHeader.CancellationHeaderName, out cancellationHeader)).Returns(true);
+                var cancelMessage = new Mock<IServiceRemotingRequestMessage>();
+                _ = cancelMessage.Setup(_ => _.GetHeader()).Returns(cancelHeaders.Object);
+                _ = cancelMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
-            Assert.Null(await sut.HandleRequestResponseAsync(requestContext, cancelMessage.Object));
+                Assert.Null(await sut.HandleRequestResponseAsync(requestContext, cancelMessage.Object));
+                Assert.True(capturedToken.IsCancellationRequested);
 
-            _ = await Assert.ThrowsAsync<TaskCanceledException>(() => dispatchTask);
-            Assert.True(capturedToken.IsCancellationRequested);
+                _ = await Assert.ThrowsAsync<TaskCanceledException>(() => dispatchTask);
+            }
+            finally
+            {
+                _ = dispatchRelease.TrySetResult(null);
+            }
         }
 
         [Fact]
