@@ -4,7 +4,6 @@
 // ------------------------------------------------------------
 
 using System;
-using System.Threading.Tasks;
 using Inspector;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Moq;
@@ -45,8 +44,5 @@ public abstract class ActorProxyGeneratorBuilderTest
         }
     }
 
-    public interface ITestActor : IActor
-    {
-        Task TestAsync();
-    }
+    public interface ITestActor : IActor;
 }
