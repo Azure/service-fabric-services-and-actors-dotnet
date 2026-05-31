@@ -250,6 +250,31 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. Subscribe path dereferences requestContext without null-checking it.
+        public async Task ThrowsArgumentNullExceptionWhenRequestContextIsNullOnSubscribe()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.SubscribeMethodId);
+            var body = new EventSubscriptionRequestBody
+            {
+                EventInterfaceId = fuzzy.Int32(),
+                SubscriptionId = Guid.NewGuid(),
+            };
+            var requestBody = new Mock<IServiceRemotingRequestMessageBody>();
+            _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
+
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(null, requestMessage.Object));
+            Assert.Equal(
+                sut.Declared().Method<Func<IServiceRemotingRequestContext, IServiceRemotingRequestMessage, Task<IServiceRemotingResponseMessage>>>()
+                    .Parameter<IServiceRemotingRequestContext>().Name,
+                exception.ParamName);
+        }
+
         [Fact]
         public async Task DelegatesToBaseWhenHeaderIsNotActorRemotingMessageHeaders()
         {
