@@ -43,10 +43,11 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
             Assert.True(task.IsCompletedSuccessfully);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT testability. The SUT does not validate the fabricTransportServiceRemotingCallback argument and
-                                // dereferences it in AddCallBackConnection, throwing NullReferenceException instead of ArgumentNullException.
+        [Fact(Explicit = true)] // TODO: SUT bug. ConnectAsync does not validate fabricTransportServiceRemotingCallback.
         public async Task ThrowsArgumentNullExceptionWhenFabricTransportServiceRemotingCallbackIsNull()
         {
+            // SUT dereferences the argument in AddCallBackConnection.GetClientId(),
+            // throwing NullReferenceException instead of ArgumentNullException.
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.ConnectAsync(null, timeout));
             Assert.Equal(nameof(fabricTransportServiceRemotingCallback), exception.ParamName);
         }
@@ -74,10 +75,11 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
             // this test from observing that the callback was removed from the registry.
             throw new NotImplementedException();
 
-        [Fact(Explicit = true)] // TODO: SUT testability. The SUT does not validate the clientId argument and forwards it to
-                                // ConcurrentDictionary.TryRemove, which throws ArgumentNullException with ParamName "key" instead of "clientId".
+        [Fact(Explicit = true)] // TODO: SUT bug. DisconnectAsync does not validate clientId.
         public async Task ThrowsArgumentNullExceptionWhenClientIdIsNull()
         {
+            // SUT forwards the argument to ConcurrentDictionary.TryRemove, which throws
+            // ArgumentNullException with ParamName "key" instead of "clientId".
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.DisconnectAsync(null, timeout));
             Assert.Equal(nameof(clientId), exception.ParamName);
         }
@@ -92,10 +94,11 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
         public void ReturnsNullWhenClientIdIsNotRegistered() =>
             Assert.Null(sut.GetCallBack(clientId));
 
-        [Fact(Explicit = true)] // TODO: SUT testability. The SUT does not validate the clientId argument and forwards it to
-                                // ConcurrentDictionary.TryGetValue, which throws ArgumentNullException with ParamName "key" instead of "clientId".
+        [Fact(Explicit = true)] // TODO: SUT bug. GetCallBack does not validate clientId.
         public void ThrowsArgumentNullExceptionWhenClientIdIsNull()
         {
+            // SUT forwards the argument to ConcurrentDictionary.TryGetValue, which throws
+            // ArgumentNullException with ParamName "key" instead of "clientId".
             var exception = Assert.Throws<ArgumentNullException>(() => sut.GetCallBack(null));
             Assert.Equal(nameof(clientId), exception.ParamName);
         }
