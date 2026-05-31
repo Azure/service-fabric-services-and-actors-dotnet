@@ -153,8 +153,8 @@ public abstract class FabricTransportMessageHandlerTest
     public sealed class HandleOneWay : FabricTransportMessageHandlerTest
     {
         // Method parameters
-        readonly FabricTransportRequestContext requestContext = new(null, null);
-        readonly FabricTransportMessage requesTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>())); // matches typo in IFabricTransportMessageHandler.HandleOneWay
+        readonly FabricTransportRequestContext requestContext = null;
+        readonly FabricTransportMessage requesTransportMessage = null; // matches typo in IFabricTransportMessageHandler.HandleOneWay
 
         [Fact]
         public void ThrowsNotImplementedException() =>
