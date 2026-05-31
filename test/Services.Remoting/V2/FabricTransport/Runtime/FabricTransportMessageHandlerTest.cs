@@ -78,6 +78,38 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.NotNull(field.Value);
             _ = (SystemClock)field.Value;
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingMessageHandler; null causes NullReferenceException in RequestResponseAsync.
+        public void ThrowsArgumentNullExceptionWhenRemotingMessageHandlerIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
+                null, serializersManager, exceptionSerializer, partitionId, replicaOrInstanceId, meterProvider));
+            Assert.Equal("remotingMessageHandler", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializersManager; null causes NullReferenceException when GetHeaderSerializer is called.
+        public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
+                serviceRemotingMessageHandler, null, exceptionSerializer, partitionId, replicaOrInstanceId, meterProvider));
+            Assert.Equal("serializersManager", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate exceptionConvertorHandler; null causes NullReferenceException when an exception is serialized.
+        public void ThrowsArgumentNullExceptionWhenExceptionConvertorHandlerIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
+                serviceRemotingMessageHandler, serializersManager, null, partitionId, replicaOrInstanceId, meterProvider));
+            Assert.Equal("exceptionConvertorHandler", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate meterProvider; null causes NullReferenceException in TelemetryDiagnosticEvents.
+        public void ThrowsArgumentNullExceptionWhenMeterProviderIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
+                serviceRemotingMessageHandler, serializersManager, exceptionSerializer, partitionId, replicaOrInstanceId, null));
+            Assert.Equal("meterProvider", exception.ParamName);
+        }
     }
 
     public sealed class Dispose : FabricTransportMessageHandlerTest
@@ -373,6 +405,13 @@ public abstract class FabricTransportMessageHandlerTest
 
             Assert.True(headerDisposed);
             Assert.True(bodyDisposed);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
+        public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
+            Assert.Equal("fabricTransportMessage", exception.ParamName);
         }
     }
 }
