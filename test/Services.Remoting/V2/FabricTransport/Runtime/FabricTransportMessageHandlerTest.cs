@@ -26,9 +26,15 @@ public abstract class FabricTransportMessageHandlerTest
 
     readonly FabricTransportMessageHandler sut;
 
-    readonly IDiagnosticEvents diagnosticEvents = Mock.Of<IDiagnosticEvents>();
+    // Constructor parameters
     readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = (IServiceRemotingMessageHandler)new Mock<IServiceRemotingMessageHandler>() { DefaultValue = DefaultValue.Mock }.As<IDisposable>().Object;
     readonly IServiceRemotingMessageSerializersManager serializersManager = new Mock<IServiceRemotingMessageSerializersManager>() { DefaultValue = DefaultValue.Mock }.Object;
+    readonly ExceptionSerializer exceptionSerializer = new([new DefaultExceptionConvertor()], new FabricTransportRemotingListenerSettings { RemotingExceptionDepth = 2 });
+    readonly Guid partitionId = Guid.NewGuid();
+    readonly long replicaOrInstanceId = fuzzy.Int64();
+    readonly IMeterProvider<TimeSpan> meterProvider = new Mock<IMeterProvider<TimeSpan>>() { DefaultValue = DefaultValue.Mock }.Object;
+
+    readonly IDiagnosticEvents diagnosticEvents = Mock.Of<IDiagnosticEvents>();
     readonly IServiceRemotingMessageHeaderSerializer headerSerializer;
     readonly DateTime currentTime = fuzzy.DateTime();
     readonly IClock clock = Mock.Of<IClock>();
@@ -43,10 +49,10 @@ public abstract class FabricTransportMessageHandlerTest
         sut = new FabricTransportMessageHandler(
             serviceRemotingMessageHandler,
             serializersManager,
-            new ExceptionSerializer([new DefaultExceptionConvertor()], new FabricTransportRemotingListenerSettings { RemotingExceptionDepth = 2 }),
-            Guid.NewGuid(),
-            fuzzy.Int64(),
-            new Mock<IMeterProvider<TimeSpan>>() { DefaultValue = DefaultValue.Mock }.Object);
+            exceptionSerializer,
+            partitionId,
+            replicaOrInstanceId,
+            meterProvider);
     }
 
     public sealed class Constructor : FabricTransportMessageHandlerTest
