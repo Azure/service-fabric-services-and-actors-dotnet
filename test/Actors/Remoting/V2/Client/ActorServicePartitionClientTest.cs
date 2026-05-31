@@ -56,6 +56,26 @@ public abstract class ActorServicePartitionClientTest
 
         [Fact]
         public void UsesDefaultTargetReplicaSelector() => Assert.Equal(TargetReplicaSelector.Default, sut.TargetReplicaSelector);
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingClientFactory.
+        public void ThrowsArgumentNullExceptionWhenRemotingClientFactoryIsNull()
+        {
+            // The constructor dereferences remotingClientFactory.GetRemotingMessageBodyFactory() without
+            // validation. The defect surfaces as a NullReferenceException.
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => new ActorServicePartitionClient(null, serviceUri, actorId, listenerName, retrySettings));
+            Assert.Equal("remotingClientFactory", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate actorId.
+        public void ThrowsArgumentNullExceptionWhenActorIdIsNull()
+        {
+            // The base initializer dereferences actorId.GetPartitionKey() without validation. The defect
+            // surfaces as a NullReferenceException.
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => new ActorServicePartitionClient(remotingClientFactory.Object, serviceUri, null, listenerName, retrySettings));
+            Assert.Equal(nameof(actorId), exception.ParamName);
+        }
     }
 
     public abstract class SendsRequestThroughCommunicationClient : ActorServicePartitionClientTest
