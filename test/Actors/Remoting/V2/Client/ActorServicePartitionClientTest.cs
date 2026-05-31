@@ -64,7 +64,7 @@ public abstract class ActorServicePartitionClientTest
         protected readonly int eventInterfaceId = fuzzy.Int32();
         protected readonly Guid subscriberId = Guid.NewGuid();
 
-        protected IServiceRemotingRequestMessage sentMessage;
+        protected IServiceRemotingRequestMessage actualMessage;
 
         protected SendsRequestThroughCommunicationClient()
         {
@@ -80,7 +80,7 @@ public abstract class ActorServicePartitionClientTest
 
             _ = client
                 .Setup(_ => _.RequestResponseAsync(It.IsAny<IServiceRemotingRequestMessage>()))
-                .Callback<IServiceRemotingRequestMessage>(m => sentMessage = m)
+                .Callback<IServiceRemotingRequestMessage>(message => actualMessage = message)
                 .ReturnsAsync(Mock.Of<IServiceRemotingResponseMessage>());
         }
     }
@@ -92,7 +92,7 @@ public abstract class ActorServicePartitionClientTest
         {
             await sut.SubscribeAsync(eventInterfaceId, subscriberId);
 
-            var headers = (ActorRemotingMessageHeaders)sentMessage.GetHeader();
+            var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
             Assert.Same(actorId, headers.ActorId);
             Assert.Equal(ActorEventSubscription.InterfaceId, headers.InterfaceId);
             Assert.Equal(ActorEventSubscription.SubscribeMethodId, headers.MethodId);
@@ -105,7 +105,7 @@ public abstract class ActorServicePartitionClientTest
         {
             await sut.SubscribeAsync(eventInterfaceId, subscriberId);
 
-            var body = (EventSubscriptionRequestBody)sentMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
+            var body = (EventSubscriptionRequestBody)actualMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
             Assert.Equal(eventInterfaceId, body.EventInterfaceId);
             Assert.Equal(subscriberId, body.SubscriptionId);
         }
@@ -118,7 +118,7 @@ public abstract class ActorServicePartitionClientTest
         {
             await sut.UnsubscribeAsync(eventInterfaceId, subscriberId);
 
-            var headers = (ActorRemotingMessageHeaders)sentMessage.GetHeader();
+            var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
             Assert.Same(actorId, headers.ActorId);
             Assert.Equal(ActorEventSubscription.InterfaceId, headers.InterfaceId);
             Assert.Equal(ActorEventSubscription.UnSubscribeMethodId, headers.MethodId);
@@ -131,7 +131,7 @@ public abstract class ActorServicePartitionClientTest
         {
             await sut.UnsubscribeAsync(eventInterfaceId, subscriberId);
 
-            var body = (EventSubscriptionRequestBody)sentMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
+            var body = (EventSubscriptionRequestBody)actualMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
             Assert.Equal(eventInterfaceId, body.EventInterfaceId);
             Assert.Equal(subscriberId, body.SubscriptionId);
         }
