@@ -81,6 +81,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             Assert.Contains(registered, e => e is PerformanceCounterDiagnosticEvents);
             Assert.Contains(registered, e => e is TelemetryDiagnosticEvents);
+            Assert.Equal(2, registered.Count());
         }
 
         [Fact]
