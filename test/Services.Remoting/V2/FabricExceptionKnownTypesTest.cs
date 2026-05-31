@@ -71,7 +71,7 @@ public abstract class FabricExceptionKnownTypesTest
     public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
         ExpectedKeys.Except(KeysWithMessageOnlyConstructor).Select(k => new object[] { k });
 
-    public sealed class FromServiceEx : FabricExceptionKnownTypesTest
+    public sealed class FromServiceExFunc : FabricExceptionKnownTypesTest
     {
         [Theory, MemberData(nameof(KeysData))]
         public void ProducesFabricExceptionWhoseTypeFullNameMatchesKey(string key)
@@ -167,23 +167,24 @@ public abstract class FabricExceptionKnownTypesTest
         }
 
         // Selector exceptions use (message, inner) when an inner exception is supplied; ErrorCode is not passed
-        // to the constructor and therefore is not set from ActualExceptionData.
+        // to the constructor and therefore is not set from ActualExceptionData. The type-specific ctor defaults
+        // ErrorCode to its own constant (e.g. InvalidPartitionSelector / InvalidReplicaSelector).
         [Theory]
-        [InlineData(typeof(FabricInvalidPartitionSelectorException))]
-        [InlineData(typeof(FabricInvalidReplicaSelectorException))]
-        public void SetsInnerExceptionAndIgnoresErrorCodeForSelectorBranchWhenInnerProvided(Type type)
+        [InlineData(typeof(FabricInvalidPartitionSelectorException), FabricErrorCode.InvalidPartitionSelector)]
+        [InlineData(typeof(FabricInvalidReplicaSelectorException), FabricErrorCode.InvalidReplicaSelector)]
+        public void SetsInnerExceptionAndIgnoresErrorCodeForSelectorBranchWhenInnerProvided(Type type, FabricErrorCode expected)
         {
             string key = type.FullName;
             var inner = new InvalidOperationException(fuzzy.String());
             ServiceException svcEx = NewServiceException(key);
-            // Force a non-default FabricErrorCode so the "not used as ctor arg" assertion below cannot
-            // accidentally match FabricErrorCode.Unknown (the ctor default when no error code is passed).
+            // Force a value distinct from the type-specific ctor default so the assertion below cannot
+            // accidentally match if the SUT regressed to passing FabricErrorCode from ActualExceptionData.
             svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [inner]);
 
             Assert.Same(inner, result.InnerException);
-            Assert.NotEqual(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
+            Assert.Equal(expected, result.ErrorCode);
         }
 
         // Selector exceptions use (message, FabricErrorCode) when no inner exception is supplied.
@@ -216,7 +217,7 @@ public abstract class FabricExceptionKnownTypesTest
             };
     }
 
-    public sealed class InnerEx : FabricExceptionKnownTypesTest
+    public sealed class InnerExFunc : FabricExceptionKnownTypesTest
     {
         [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
         public void ReturnsArrayContainingInnerExceptionOfFabricException(string key)
@@ -253,7 +254,7 @@ public abstract class FabricExceptionKnownTypesTest
     // StackTrace, HResult, and ErrorCode from the input. None of these vary by key, so a single
     // representative FabricException constructed directly (without relying on FromServiceExFunc)
     // covers the behavior for every entry.
-    public sealed class ToServiceEx : FabricExceptionKnownTypesTest
+    public sealed class ToServiceExFunc : FabricExceptionKnownTypesTest
     {
         readonly string key = typeof(FabricException).FullName;
 
