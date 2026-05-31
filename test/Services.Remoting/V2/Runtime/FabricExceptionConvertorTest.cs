@@ -54,12 +54,6 @@ public abstract class FabricExceptionConvertorTest
         // Method parameters
         readonly FabricException originalException = Throw(new FabricException(fuzzy.String()));
 
-        static FabricException Throw(FabricException e)
-        {
-            try { throw e; }
-            catch (FabricException caught) { return caught; }
-        }
-
         [Fact]
         public void ReturnsTrueAndBuildsServiceExceptionWhenExceptionTypeIsKnown()
         {
@@ -101,6 +95,12 @@ public abstract class FabricExceptionConvertorTest
 
             Assert.False(result);
             Assert.Null(serviceException);
+        }
+
+        static FabricException Throw(FabricException e)
+        {
+            try { throw e; }
+            catch (FabricException caught) { return caught; }
         }
     }
 
