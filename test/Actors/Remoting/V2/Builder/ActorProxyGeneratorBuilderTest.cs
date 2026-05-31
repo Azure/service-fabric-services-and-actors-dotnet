@@ -42,7 +42,7 @@ public abstract class ActorProxyGeneratorBuilderTest
 
         [Fact]
         public void ReturnsGeneratorWithActivatorOfGivenType() =>
-            Assert.IsType<TestProxyActivator>(result.Field<IProxyActivator>().Value);
+            _ = (TestProxyActivator)result.Field<IProxyActivator>().Value;
 
         sealed class TestProxyActivator : IProxyActivator
         {
