@@ -147,7 +147,7 @@ public abstract class WcfActorRemotingClientFactoryTest
     public sealed class Constructor_Binding_IServiceRemotingCallbackMessageHandler_IEnumerableOfIExceptionHandler_IServicePartitionResolver_String_IServiceRemotingMessageSerializationProvider_Boolean : WcfActorRemotingClientFactoryTest
     {
         [Fact]
-        public void DelegatesToOverloadWithNullExceptionConvertors()
+        public void AppendsFabricActorExceptionConvertor()
         {
             var sut = new WcfActorRemotingClientFactory(
                 clientBinding, callbackClient, exceptionHandlers,
@@ -163,7 +163,7 @@ public abstract class WcfActorRemotingClientFactoryTest
     public sealed class Constructor_IServiceRemotingCallbackMessageHandler : WcfActorRemotingClientFactoryTest
     {
         [Fact]
-        public void DelegatesToOverloadWithNullClientBinding()
+        public void AppendsFabricActorExceptionConvertor()
         {
             var sut = new WcfActorRemotingClientFactory(callbackClient);
 
