@@ -100,6 +100,9 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
             Mock.Get(remotingCallbackClient).Verify(
                 _ => _.HandleOneWayMessage(It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeader && m.GetBody() == null)),
                 Times.Once);
+            Mock.Get(remotingCallbackClient).Verify(
+                _ => _.HandleOneWayMessage(It.IsAny<IServiceRemotingRequestMessage>()),
+                Times.Once);
             bodySerializer.Verify(_ => _.Deserialize(It.IsAny<IIncomingMessageBody>()), Times.Never);
         }
 
