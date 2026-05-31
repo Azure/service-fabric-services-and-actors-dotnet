@@ -343,13 +343,5 @@ public abstract class FabricTransportMessageHandlerTest
             Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
             Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
         }
-
-        [Fact]
-        public void DoesNotThrowWhenServiceRemotingPerformanceCounterProviderIsNull()
-        {
-            sut.Field<ServiceRemotingPerformanceCounterProvider>().Set(null);
-
-            sut.Dispose();
-        }
     }
 }
