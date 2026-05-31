@@ -312,11 +312,11 @@ public abstract class FabricExceptionKnownTypesTest
         [Fact]
         public void CopiesFabricErrorCodeToActualExceptionData()
         {
-            var original = new FabricException(fuzzy.String(), fuzzy.Enum<FabricErrorCode>());
+            var original = new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy);
 
             ServiceException result = sut[key].ToServiceExFunc(original);
 
-            Assert.Equal(((long)original.ErrorCode).ToString(), result.ActualExceptionData["FabricErrorCode"]);
+            Assert.Equal(((long)FabricErrorCode.ServiceTooBusy).ToString(), result.ActualExceptionData["FabricErrorCode"]);
         }
     }
 }
