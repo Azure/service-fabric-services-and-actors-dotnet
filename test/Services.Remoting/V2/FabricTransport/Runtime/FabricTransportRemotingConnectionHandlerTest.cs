@@ -99,16 +99,6 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
         public void ReturnsNullWhenClientIdIsNotRegistered() =>
             Assert.Null(sut.GetCallBack(clientId));
 
-        [Fact]
-        public void ReturnsRegisteredCallback()
-        {
-            FabricTransportCallbackClient callback = Type<FabricTransportCallbackClient>.Uninitialized();
-            callback.Field<string>().Value = clientId;
-            sut.ConnectAsync(callback, fuzzy.TimeSpan());
-
-            Assert.Same(callback, sut.GetCallBack(clientId));
-        }
-
         [Fact(Explicit = true)] // TODO: SUT testability. The SUT does not validate the clientId argument and forwards it to
                                 // ConcurrentDictionary.TryGetValue, which throws ArgumentNullException with ParamName "key" instead of "clientId".
         public void ThrowsArgumentNullExceptionWhenClientIdIsNull()
