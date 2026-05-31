@@ -84,6 +84,48 @@ public abstract class FabricTransportMessageHandlerTest
         }
     }
 
+    public sealed class Dispose : FabricTransportMessageHandlerTest
+    {
+        public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+
+        [Fact]
+        public void DisposesAllDisposables()
+        {
+            sut.Dispose();
+
+            Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
+            Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
+        }
+
+        [Fact]
+        public void DoesNotThrowWhenRemotingMessageHandlerIsNotDisposable()
+        {
+            var nonDisposableHandler = Mock.Of<IServiceRemotingMessageHandler>();
+            var sutWithNonDisposableHandler = new FabricTransportMessageHandler(
+                nonDisposableHandler,
+                serializersManager,
+                exceptionSerializer,
+                partitionId,
+                replicaOrInstanceId,
+                meterProvider);
+
+            sutWithNonDisposableHandler.Dispose();
+
+            Assert.False(nonDisposableHandler is IDisposable);
+        }
+    }
+
+    public sealed class HandleOneWay : FabricTransportMessageHandlerTest
+    {
+        // Method parameters
+        readonly FabricTransportRequestContext requestContext = new(null, null);
+        readonly FabricTransportMessage requestTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
+
+        [Fact]
+        public void ThrowsNotImplementedException() =>
+            _ = Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requestTransportMessage));
+    }
+
     public sealed class RequestResponseAsync : FabricTransportMessageHandlerTest
     {
         readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
@@ -316,48 +358,6 @@ public abstract class FabricTransportMessageHandlerTest
 
             Assert.True(headerDisposed);
             Assert.True(bodyDisposed);
-        }
-    }
-
-    public sealed class HandleOneWay : FabricTransportMessageHandlerTest
-    {
-        // Method parameters
-        readonly FabricTransportRequestContext requestContext = new(null, null);
-        readonly FabricTransportMessage requestTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
-
-        [Fact]
-        public void ThrowsNotImplementedException() =>
-            _ = Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requestTransportMessage));
-    }
-
-    public sealed class Dispose : FabricTransportMessageHandlerTest
-    {
-        public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
-
-        [Fact]
-        public void DisposesAllDisposables()
-        {
-            sut.Dispose();
-
-            Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
-            Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public void DoesNotThrowWhenRemotingMessageHandlerIsNotDisposable()
-        {
-            var nonDisposableHandler = Mock.Of<IServiceRemotingMessageHandler>();
-            var sutWithNonDisposableHandler = new FabricTransportMessageHandler(
-                nonDisposableHandler,
-                serializersManager,
-                exceptionSerializer,
-                partitionId,
-                replicaOrInstanceId,
-                meterProvider);
-
-            sutWithNonDisposableHandler.Dispose();
-
-            Assert.False(nonDisposableHandler is IDisposable);
         }
     }
 }
