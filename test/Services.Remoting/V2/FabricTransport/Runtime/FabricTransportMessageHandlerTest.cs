@@ -86,7 +86,6 @@ public abstract class FabricTransportMessageHandlerTest
 
     public sealed class RequestResponseAsync : FabricTransportMessageHandlerTest
     {
-
         readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
         readonly FabricTransportRequestContext requestContext = new(null, null);
 
