@@ -113,9 +113,7 @@ public abstract class FabricTransportMessageHandlerTest
                 replicaOrInstanceId,
                 meterProvider);
 
-            sutWithNonDisposableHandler.Dispose();
-
-            Assert.False(nonDisposableHandler is IDisposable);
+            sutWithNonDisposableHandler.Dispose(); // does not throw
         }
     }
 
