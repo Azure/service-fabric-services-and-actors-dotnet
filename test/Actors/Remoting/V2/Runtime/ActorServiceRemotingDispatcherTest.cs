@@ -346,7 +346,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
 
-            Assert.False(string.IsNullOrEmpty(capturedCallContext));
+            Assert.NotEmpty(capturedCallContext);
         }
 
         [Fact]
