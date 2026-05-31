@@ -226,7 +226,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
             actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
 
-            await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
+            _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
 
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
