@@ -445,6 +445,23 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
+        public async Task DisposingResultDisposesSerializedHeaderWhenRemotingMessageHandlerThrows()
+        {
+            _ = serviceRemotingMessageHandler
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
+            var serializedHeader = new Mock<IMessageHeader>();
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
+                .Returns(serializedHeader.Object);
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+            result.Dispose();
+
+            serializedHeader.Verify(_ => _.Dispose(), Times.Once);
+        }
+
+        [Fact]
         public async Task DisposesInputMessageOnSuccess()
         {
             bool headerDisposed = false;
