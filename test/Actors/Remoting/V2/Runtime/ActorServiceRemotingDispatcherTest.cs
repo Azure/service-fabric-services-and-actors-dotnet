@@ -418,5 +418,5 @@ public abstract class ActorServiceRemotingDispatcherTest
     }
 
     void ReplaceActorManager(IActorManager manager) =>
-        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
+        actorService.Field<ActorManagerAdapter>().Value.ActorManager = manager;
 }
