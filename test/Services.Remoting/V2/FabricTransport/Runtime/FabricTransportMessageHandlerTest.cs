@@ -202,6 +202,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             diagnosticEvents.Verify(d => d.OnRequestResponseBegin(), Times.Once);
             diagnosticEvents.Verify(d => d.OnRequestResponseEnd(requestResponseStartTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRequestResponseEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -211,6 +212,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             diagnosticEvents.Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
             diagnosticEvents.Verify(d => d.OnCreateTransportMessageEnd(createTransportMessageStartTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnCreateTransportMessageEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -220,6 +222,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             diagnosticEvents.Verify(d => d.OnRemotingRequestBegin(), Times.Once);
             diagnosticEvents.Verify(d => d.OnRemotingRequestEnd(remotingRequestStartTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRemotingRequestEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
