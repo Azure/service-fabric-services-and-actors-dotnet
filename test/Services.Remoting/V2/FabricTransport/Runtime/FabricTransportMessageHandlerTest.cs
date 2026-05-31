@@ -188,14 +188,6 @@ public abstract class FabricTransportMessageHandlerTest
                 .Returns(requestBody);
         }
 
-        Expression<Func<IServiceRemotingRequestContext, bool>> ExpectedRequestContext =>
-            c => c is FabricTransportServiceRemotingRequestContext
-                && c.Field<FabricTransportRequestContext>().Value == requestContext
-                && c.Field<IServiceRemotingMessageSerializersManager>().Value == serializersManager;
-
-        Expression<Func<IServiceRemotingRequestMessage, bool>> ExpectedRequestMessage =>
-            m => m.GetHeader() == requestHeader && m.GetBody() == requestBody;
-
         [Fact]
         public async Task EmitsRequestResponseDiagnosticEvents()
         {
@@ -601,5 +593,13 @@ public abstract class FabricTransportMessageHandlerTest
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
             Assert.Equal("fabricTransportMessage", exception.ParamName);
         }
+
+        Expression<Func<IServiceRemotingRequestContext, bool>> ExpectedRequestContext =>
+            c => c is FabricTransportServiceRemotingRequestContext
+                && c.Field<FabricTransportRequestContext>().Value == requestContext
+                && c.Field<IServiceRemotingMessageSerializersManager>().Value == serializersManager;
+
+        Expression<Func<IServiceRemotingRequestMessage, bool>> ExpectedRequestMessage =>
+            m => m.GetHeader() == requestHeader && m.GetBody() == requestBody;
     }
 }
