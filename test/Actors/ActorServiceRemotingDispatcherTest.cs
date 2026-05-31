@@ -34,7 +34,7 @@ namespace Microsoft.ServiceFabric.Actors
 
             ActorService actorService = TestMocksRepository.GetActorService<TestActor>();
             actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
-            Mock.Get(clock).Setup(clock => clock.UtcNow).Returns(startTime);
+            _ = Mock.Get(clock).Setup(_ => _.UtcNow).Returns(startTime);
             actorService.Field<IClock>().Set(clock);
             actorService.Field<IDiagnostics>().Set(diagnosticEvents);
 
@@ -52,11 +52,13 @@ namespace Microsoft.ServiceFabric.Actors
                     ActorInterfaceName = typeof(ITestActor).FullName,
                     MethodName = nameof(ITestActor.TestMethod),
                 };
+                IServiceRemotingRequestMessageBody body = Mock.Of<IServiceRemotingRequestMessageBody>();
 
-                await sut.HandleRequestResponseAsync(headers, Mock.Of<IServiceRemotingRequestMessageBody>(), TestContext.Current.CancellationToken);
+                await sut.HandleRequestResponseAsync(headers, body, TestContext.Current.CancellationToken);
 
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+                Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
             }
         }
     }
