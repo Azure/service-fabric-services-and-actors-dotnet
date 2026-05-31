@@ -57,7 +57,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
 
         readonly Stream header = Mock.Of<Stream>();
         readonly Stream body = Mock.Of<Stream>();
-        readonly int interfaceId = fuzzy.Int32().Minimum(1);
+        readonly int interfaceId = fuzzy.Int32().Minimum(1); // Avoid colliding with default 0 from Mock.Of<IServiceRemotingRequestMessageHeader>(); not a SUT contract.
         readonly IServiceRemotingRequestMessageHeader requestHeader;
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
         readonly Mock<IServiceRemotingRequestMessageBodySerializer> bodySerializer = new();
