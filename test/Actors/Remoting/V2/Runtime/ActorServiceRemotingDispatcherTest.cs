@@ -423,7 +423,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         [Fact]
         public async Task ThrowsNotSupportedExceptionWhenActorInterfaceNameIsUnknown()
         {
-            actorDispatchHeaders.ActorInterfaceName = fuzzy.String();
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName + fuzzy.String();
             actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
 
             _ = await Assert.ThrowsAsync<NotSupportedException>(
@@ -435,7 +435,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         public async Task ThrowsNotSupportedExceptionWhenMethodNameIsUnknown()
         {
             actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
-            actorDispatchHeaders.MethodName = fuzzy.String();
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod) + fuzzy.String();
 
             _ = await Assert.ThrowsAsync<NotSupportedException>(
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
