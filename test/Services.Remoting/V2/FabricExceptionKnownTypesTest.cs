@@ -104,6 +104,16 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Same(inner, result.InnerException);
         }
 
+        // Covers the `innerExceptions == null` short-circuit in FromServiceException<T>, distinct from the
+        // empty-array path exercised by SetsErrorCodeFromActualExceptionDataForSelectorBranchWhenInnerOmitted.
+        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
+        public void LeavesInnerExceptionNullWhenInnerExceptionsIsNull(string key)
+        {
+            FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), null);
+
+            Assert.Null(result.InnerException);
+        }
+
         [Fact]
         public void CopiesHResultFromActualExceptionDataToRemoteHResult()
         {
