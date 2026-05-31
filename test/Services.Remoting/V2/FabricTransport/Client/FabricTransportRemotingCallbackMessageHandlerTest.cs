@@ -55,8 +55,8 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         // Method parameters
         readonly FabricTransportMessage message;
 
-        readonly Stream headerStream = Mock.Of<Stream>();
-        readonly Stream bodyStream = Mock.Of<Stream>();
+        readonly Stream header = Mock.Of<Stream>();
+        readonly Stream body = Mock.Of<Stream>();
         readonly int interfaceId = fuzzy.Int32().Minimum(1);
         readonly IServiceRemotingRequestMessageHeader requestHeader;
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
@@ -65,16 +65,16 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         public OneWayMessage()
         {
             requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
-            message = new FabricTransportMessage(new FabricTransportRequestHeader(headerStream), new FabricTransportRequestBody(bodyStream));
+            message = new FabricTransportMessage(new FabricTransportRequestHeader(header), new FabricTransportRequestBody(body));
 
             _ = headerSerializer
-                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
+                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == header)))
                 .Returns(requestHeader);
             _ = manager
                 .Setup(_ => _.CreateSerializers(interfaceId))
                 .Returns(new CacheEntry(bodySerializer.Object, null));
             _ = bodySerializer
-                .Setup(_ => _.Deserialize(It.Is<IIncomingMessageBody>(b => b.GetReceivedBuffer() == bodyStream)))
+                .Setup(_ => _.Deserialize(It.Is<IIncomingMessageBody>(b => b.GetReceivedBuffer() == body)))
                 .Returns(requestBody);
         }
 
@@ -94,7 +94,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         [Fact]
         public void PassesNullBodyToRemotingCallbackClientWhenMessageBodyIsNull()
         {
-            var messageWithoutBody = new FabricTransportMessage(new FabricTransportRequestHeader(headerStream), null);
+            var messageWithoutBody = new FabricTransportMessage(new FabricTransportRequestHeader(header), null);
 
             sut.OneWayMessage(messageWithoutBody);
 
