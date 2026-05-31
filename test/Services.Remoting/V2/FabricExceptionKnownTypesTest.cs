@@ -263,6 +263,17 @@ public abstract class FabricExceptionKnownTypesTest
         [Fact]
         public void ContainExactlyExpectedExceptionTypeFullNames() =>
             Assert.Equal(ExpectedKeys.OrderBy(k => k), sut.Keys.OrderBy(k => k));
+
+        [Fact]
+        public void HavePopulatedConvertorFuncDelegates()
+        {
+            foreach (var funcs in sut.Values)
+            {
+                Assert.NotNull(funcs.ToServiceExFunc);
+                Assert.NotNull(funcs.FromServiceExFunc);
+                Assert.NotNull(funcs.InnerExFunc);
+            }
+        }
     }
 
     // All keys wire ToServiceExFunc to the same shared helper that reads GetType().FullName, Message,
