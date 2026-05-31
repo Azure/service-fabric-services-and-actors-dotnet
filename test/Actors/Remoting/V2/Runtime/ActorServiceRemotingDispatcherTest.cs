@@ -36,7 +36,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    private ActorServiceRemotingDispatcherTest()
+    ActorServiceRemotingDispatcherTest()
     {
         _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
 
