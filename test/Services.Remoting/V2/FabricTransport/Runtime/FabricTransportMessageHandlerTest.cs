@@ -190,7 +190,9 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         Expression<Func<IServiceRemotingRequestContext, bool>> ExpectedRequestContext =>
-            c => c is FabricTransportServiceRemotingRequestContext;
+            c => c is FabricTransportServiceRemotingRequestContext
+                && c.Field<FabricTransportRequestContext>().Value == requestContext
+                && c.Field<IServiceRemotingMessageSerializersManager>().Value == serializersManager;
 
         Expression<Func<IServiceRemotingRequestMessage, bool>> ExpectedRequestMessage =>
             m => m.GetHeader() == requestHeader && m.GetBody() == requestBody;
