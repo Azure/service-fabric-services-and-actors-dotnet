@@ -36,6 +36,9 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingCallbackClient; null causes NullReferenceException in OneWayMessage.
         public void ThrowsArgumentNullExceptionWhenRemotingCallbackClientIsNull()
         {
+            // The constructor stores remotingCallbackClient without validation, so the null is silently accepted and only
+            // observed later as a NullReferenceException when OneWayMessage dereferences the field. This test documents the
+            // desired fail-fast behavior: throw ArgumentNullException at construction time naming the offending parameter.
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new FabricTransportRemotingCallbackMessageHandler(null, manager.Object));
             Assert.Equal(nameof(remotingCallbackClient), exception.ParamName);
@@ -44,6 +47,9 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate manager; null causes NullReferenceException in OneWayMessage.
         public void ThrowsArgumentNullExceptionWhenManagerIsNull()
         {
+            // The constructor stores manager without validation, so the null is silently accepted and only observed later as
+            // a NullReferenceException when OneWayMessage calls manager.CreateSerializers. This test documents the desired
+            // fail-fast behavior: throw ArgumentNullException at construction time naming the offending parameter.
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient.Object, null));
             Assert.Equal(nameof(manager), exception.ParamName);
@@ -110,6 +116,9 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         [Fact(Explicit = true)] // TODO: SUT bug. message not validated; null dereference throws NullReferenceException.
         public void ThrowsArgumentNullExceptionWhenMessageIsNull()
         {
+            // OneWayMessage dereferences message.GetHeader() without a prior null check, so passing null surfaces as a
+            // NullReferenceException instead of the expected ArgumentNullException. This test documents the desired
+            // fail-fast behavior: throw ArgumentNullException naming the offending parameter.
             var exception = Assert.Throws<ArgumentNullException>(() => sut.OneWayMessage(null));
             Assert.Equal(nameof(message), exception.ParamName);
         }
