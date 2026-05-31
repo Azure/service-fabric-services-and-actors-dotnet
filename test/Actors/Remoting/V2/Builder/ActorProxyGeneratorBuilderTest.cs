@@ -24,8 +24,10 @@ public abstract class ActorProxyGeneratorBuilderTest
 
     public sealed class CreateProxyGenerator : ActorProxyGeneratorBuilderTest
     {
+        // Method parameters
         readonly Type proxyInterfaceType = typeof(ITestActor);
         readonly Type proxyActivatorType = typeof(TestProxyActivator);
+
         readonly ActorProxyGenerator result;
 
         public CreateProxyGenerator() =>
