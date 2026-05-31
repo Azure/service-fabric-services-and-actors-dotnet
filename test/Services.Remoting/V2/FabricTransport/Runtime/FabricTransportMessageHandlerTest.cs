@@ -4,7 +4,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Runtime.Serialization;
 using System.Threading.Tasks;
+using System.Xml;
 using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Diagnostics;
@@ -330,6 +333,23 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.NotNull(result);
             Assert.NotNull(actualHeader);
             Assert.True(actualHeader.TryGetHeaderValue("HasRemoteException", out _));
+        }
+
+        [Fact]
+        public async Task ReturnsMessageWithSerializedExceptionBodyWhenRemotingMessageHandlerThrows()
+        {
+            var thrown = new InvalidOperationException(fuzzy.String());
+            _ = Mock.Get(serviceRemotingMessageHandler)
+                .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
+                .ThrowsAsync(thrown);
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            ArraySegment<byte> buffer = result.GetBody().GetBodyBuffers().Single();
+            using var reader = XmlDictionaryReader.CreateBinaryReader(buffer.Array, buffer.Offset, buffer.Count, XmlDictionaryReaderQuotas.Max);
+            var deserialized = (RemoteException2)new DataContractSerializer(typeof(RemoteException2)).ReadObject(reader);
+            Assert.Equal(thrown.GetType().FullName, deserialized.Type);
+            Assert.Equal(thrown.Message, deserialized.Message);
         }
 
         [Fact]
