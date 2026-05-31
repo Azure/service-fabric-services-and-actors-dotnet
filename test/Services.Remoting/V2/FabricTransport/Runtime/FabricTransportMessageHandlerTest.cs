@@ -418,6 +418,60 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.True(bodyDisposed);
         }
 
+        [Fact]
+        public async Task ReturnsMessageWithHasRemoteExceptionHeaderWhenRequestMessageCreationThrows()
+        {
+            _ = headerSerializer
+                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Throws(new InvalidOperationException(fuzzy.String()));
+            ServiceRemotingResponseMessageHeader actualHeader = null;
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
+                .Callback<IServiceRemotingResponseMessageHeader>(h => actualHeader = (ServiceRemotingResponseMessageHeader)h)
+                .Returns(Mock.Of<IMessageHeader>());
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Assert.NotNull(result);
+            Assert.NotNull(actualHeader);
+            Assert.True(actualHeader.TryGetHeaderValue("HasRemoteException", out _));
+        }
+
+        [Fact]
+        public async Task ReturnsMessageWithSerializedExceptionBodyWhenRequestMessageCreationThrows()
+        {
+            var thrown = new InvalidOperationException(fuzzy.String());
+            _ = headerSerializer
+                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Throws(thrown);
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            ArraySegment<byte> buffer = result.GetBody().GetBodyBuffers().Single();
+            using var reader = XmlDictionaryReader.CreateBinaryReader(buffer.Array, buffer.Offset, buffer.Count, XmlDictionaryReaderQuotas.Max);
+            var deserialized = (RemoteException2)new DataContractSerializer(typeof(RemoteException2)).ReadObject(reader);
+            Assert.Equal(thrown.GetType().FullName, deserialized.Type);
+            Assert.Equal(thrown.Message, deserialized.Message);
+        }
+
+        [Fact]
+        public async Task DisposesInputMessageWhenRequestMessageCreationThrows()
+        {
+            bool headerDisposed = false;
+            bool bodyDisposed = false;
+            var inputMessage = new FabricTransportMessage(
+                new FabricTransportRequestHeader(default, () => headerDisposed = true),
+                new FabricTransportRequestBody([], () => bodyDisposed = true));
+            _ = headerSerializer
+                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Throws(new InvalidOperationException(fuzzy.String()));
+
+            _ = await sut.RequestResponseAsync(requestContext, inputMessage);
+
+            Assert.True(headerDisposed);
+            Assert.True(bodyDisposed);
+        }
+
         [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
         public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
         {
