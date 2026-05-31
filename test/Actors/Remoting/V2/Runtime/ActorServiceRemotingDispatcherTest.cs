@@ -279,12 +279,13 @@ public abstract class ActorServiceRemotingDispatcherTest
             int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
             actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
             actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+            actorDispatchHeaders.CallContext = fuzzy.String();
             Mock<IActorManager> actorManager = new();
             actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
             var expected = Mock.Of<IServiceRemotingResponseMessageBody>();
             _ = actorManager
                 .Setup(_ => _.InvokeAsync(
-                    actorDispatchHeaders.ActorId, details.Id, methodId, It.IsAny<string>(),
+                    actorDispatchHeaders.ActorId, details.Id, methodId, actorDispatchHeaders.CallContext,
                     requestBody, serviceRemotingRequestMessageBodyFactory, cancellationToken))
                 .ReturnsAsync(expected);
 
@@ -316,26 +317,6 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
 
             Assert.Same(expected, actual);
-        }
-
-        [Fact]
-        public async Task ForwardsActorDispatchHeadersCallContextToActorManager()
-        {
-            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
-            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
-            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
-            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
-            actorDispatchHeaders.CallContext = fuzzy.String();
-            Mock<IActorManager> actorManager = new();
-            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
-
-            _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
-
-            actorManager.Verify(
-                _ => _.InvokeAsync(
-                    actorDispatchHeaders.ActorId, details.Id, methodId, actorDispatchHeaders.CallContext,
-                    requestBody, serviceRemotingRequestMessageBodyFactory, cancellationToken),
-                Times.Once);
         }
 
         [Fact]
