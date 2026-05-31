@@ -329,6 +329,30 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
 
         [Fact]
+        public async Task GeneratesCallContextWhenHeaderCallContextIsEmpty()
+        {
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
+            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+            // Leave actorDispatchHeaders.CallContext unset to exercise the Helper.GetCallContext() branch.
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
+            string capturedCallContext = null;
+            _ = actorManager
+                .Setup(_ => _.InvokeAsync(
+                    actorDispatchHeaders.ActorId, details.Id, methodId, It.IsAny<string>(),
+                    requestBody, serviceRemotingRequestMessageBodyFactory, cancellationToken))
+                .Callback<ActorId, int, int, string, IServiceRemotingRequestMessageBody, IServiceRemotingMessageBodyFactory, CancellationToken>(
+                    (_, _, _, callContext, _, _, _) => capturedCallContext = callContext)
+                .ReturnsAsync(Mock.Of<IServiceRemotingResponseMessageBody>());
+
+            _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
+
+            Assert.False(string.IsNullOrEmpty(capturedCallContext));
+        }
+
+        [Fact]
         public async Task PropagatesExceptionFromActorManagerInvokeAsync()
         {
             actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
