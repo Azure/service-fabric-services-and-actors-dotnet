@@ -40,14 +40,17 @@ public abstract class FabricTransportMessageHandlerTest
     readonly Mock<IDiagnosticEvents> diagnosticEvents = new();
     readonly Mock<IServiceRemotingMessageHeaderSerializer> headerSerializer;
     readonly DateTime requestResponseStartTime = fuzzy.DateTime();
-    readonly DateTime remotingRequestStartTime = fuzzy.DateTime();
-    readonly DateTime createTransportMessageStartTime = fuzzy.DateTime();
+    readonly DateTime remotingRequestStartTime;
+    readonly DateTime createTransportMessageStartTime;
     readonly IClock clock = Mock.Of<IClock>();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportMessageHandlerTest()
     {
+        remotingRequestStartTime = requestResponseStartTime + fuzzy.TimeSpan().Seconds();
+        createTransportMessageStartTime = remotingRequestStartTime + fuzzy.TimeSpan().Seconds();
+
         headerSerializer = Mock.Get(serializersManager.GetHeaderSerializer());
 
         _ = serviceRemotingMessageHandler.As<IDisposable>();
@@ -190,7 +193,7 @@ public abstract class FabricTransportMessageHandlerTest
             // Use a non-zero interfaceId so request/response body serializers are looked up by the deserialized header's InterfaceId,
             // not by the default 0. This consolidates six sequential success-path tests; intermediate Verify() calls would all pass
             // whenever the end-to-end assertions below pass, so they would be redundant with the final assertions.
-            int interfaceId = fuzzy.Int32();
+            int interfaceId = fuzzy.Int32().Minimum(1);
             var requestHeaderWithInterfaceId = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
             _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
