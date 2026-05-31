@@ -39,28 +39,14 @@ public abstract class FabricTransportMessageHandlerTest
 
     readonly Mock<IDiagnosticEvents> diagnosticEvents = new();
     readonly Mock<IServiceRemotingMessageHeaderSerializer> headerSerializer;
-    readonly DateTime requestResponseStartTime = fuzzy.DateTime();
-    readonly DateTime remotingRequestStartTime;
-    readonly DateTime createTransportMessageStartTime;
-    readonly IClock clock = Mock.Of<IClock>();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportMessageHandlerTest()
     {
-        remotingRequestStartTime = requestResponseStartTime + fuzzy.TimeSpan().Seconds();
-        createTransportMessageStartTime = remotingRequestStartTime + fuzzy.TimeSpan().Seconds();
-
         headerSerializer = Mock.Get(serializersManager.GetHeaderSerializer());
 
         _ = serviceRemotingMessageHandler.As<IDisposable>();
-
-        // Distinct values per read so tests verify the captured begin time, not a re-read clock.
-        // Order matches clock.UtcNow reads in RequestResponseAsync: outer scope, CreateRemotingRequestMessage, CreateFabricTransportMessage.
-        _ = Mock.Get(clock).SetupSequence(_ => _.UtcNow)
-            .Returns(requestResponseStartTime)
-            .Returns(remotingRequestStartTime)
-            .Returns(createTransportMessageStartTime);
 
         sut = new FabricTransportMessageHandler(
             serviceRemotingMessageHandler.Object,
@@ -172,8 +158,23 @@ public abstract class FabricTransportMessageHandlerTest
         readonly IServiceRemotingRequestMessageHeader requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>();
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
 
+        readonly DateTime requestResponseStartTime = fuzzy.DateTime();
+        readonly DateTime remotingRequestStartTime;
+        readonly DateTime createTransportMessageStartTime;
+        readonly IClock clock = Mock.Of<IClock>();
+
         public RequestResponseAsync()
         {
+            remotingRequestStartTime = requestResponseStartTime + fuzzy.TimeSpan().Seconds();
+            createTransportMessageStartTime = remotingRequestStartTime + fuzzy.TimeSpan().Seconds();
+
+            // Distinct values per read so tests verify the captured begin time, not a re-read clock.
+            // Order matches clock.UtcNow reads in RequestResponseAsync: outer scope, CreateRemotingRequestMessage, CreateFabricTransportMessage.
+            _ = Mock.Get(clock).SetupSequence(_ => _.UtcNow)
+                .Returns(requestResponseStartTime)
+                .Returns(remotingRequestStartTime)
+                .Returns(createTransportMessageStartTime);
+
             fabricTransportMessage = new FabricTransportMessage(new FabricTransportRequestHeader(headerStream), new FabricTransportRequestBody(bodyStream));
 
             // After creating SUT, we replace DiagnosticsSource with a mock
