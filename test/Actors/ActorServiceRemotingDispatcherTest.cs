@@ -134,7 +134,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var actorManager = Mock.Of<IActorManager>();
             ReplaceActorManager(actorManager);
-            var actorId = fuzzy.ActorId();
+            ActorId actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
@@ -162,7 +162,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var actorManager = Mock.Of<IActorManager>();
             ReplaceActorManager(actorManager);
-            var actorId = fuzzy.ActorId();
+            ActorId actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
