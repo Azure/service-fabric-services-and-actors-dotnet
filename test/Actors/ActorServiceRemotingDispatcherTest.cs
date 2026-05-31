@@ -121,7 +121,8 @@ public abstract class ActorServiceRemotingDispatcherTest
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Assert.Null(result);
-            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(actorId, body.EventInterfaceId, It.IsAny<IActorEventSubscriberProxy>()));
+            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(actorId, body.EventInterfaceId, It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
+            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
         }
 
         [Fact]
@@ -147,7 +148,8 @@ public abstract class ActorServiceRemotingDispatcherTest
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Assert.Null(result);
-            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId));
+            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId), Times.Once);
+            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<Guid>()), Times.Once);
         }
 
         [Fact]
