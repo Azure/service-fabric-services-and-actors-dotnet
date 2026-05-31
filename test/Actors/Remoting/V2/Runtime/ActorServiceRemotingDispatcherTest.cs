@@ -207,6 +207,33 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
 
         [Fact]
+        public async Task PropagatesExceptionFromActorManagerSubscribeAsync()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.SubscribeMethodId);
+            var body = new EventSubscriptionRequestBody { EventInterfaceId = fuzzy.Int32(), SubscriptionId = Guid.NewGuid() };
+            var requestBody = new Mock<IServiceRemotingRequestMessageBody>();
+            _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
+            var callback = Mock.Of<IServiceRemotingCallbackClient>(c => c.GetRemotingMessageBodyFactory() == Mock.Of<IServiceRemotingMessageBodyFactory>());
+            _ = Mock.Get(requestContext).Setup(_ => _.GetCallBackClient()).Returns(callback);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
+            var expected = new InvalidOperationException(fuzzy.String());
+            _ = actorManager
+                .Setup(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()))
+                .Returns(Task.FromException(expected));
+
+            var actual = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+
+            Assert.Same(expected, actual);
+        }
+
+        [Fact]
         public async Task DispatchesUnsubscribeRequestToActorManager()
         {
             Mock<IActorManager> actorManager = new();
@@ -231,6 +258,31 @@ public abstract class ActorServiceRemotingDispatcherTest
             Assert.Null(result);
             actorManager.Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId), Times.Once);
             actorManager.Verify(_ => _.UnsubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<Guid>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task PropagatesExceptionFromActorManagerUnsubscribeAsync()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.UnSubscribeMethodId);
+            var body = new EventSubscriptionRequestBody { EventInterfaceId = fuzzy.Int32(), SubscriptionId = Guid.NewGuid() };
+            var requestBody = new Mock<IServiceRemotingRequestMessageBody>();
+            _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
+            var expected = new InvalidOperationException(fuzzy.String());
+            _ = actorManager
+                .Setup(_ => _.UnsubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<Guid>()))
+                .Returns(Task.FromException(expected));
+
+            var actual = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+
+            Assert.Same(expected, actual);
         }
 
         [Fact]
