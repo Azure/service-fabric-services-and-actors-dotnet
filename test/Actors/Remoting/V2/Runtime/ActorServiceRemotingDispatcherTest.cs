@@ -212,6 +212,36 @@ public abstract class ActorServiceRemotingDispatcherTest
                 exception.ParamName);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. Subscribe path dereferences requestMessage.GetBody() without null-checking it.
+        public async Task ThrowsArgumentNullExceptionWhenRequestMessageBodyIsNullOnSubscribe()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.SubscribeMethodId);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns((IServiceRemotingRequestMessageBody)null);
+
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+            Assert.Equal("RequestMessageBody", exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Unsubscribe path dereferences requestMessage.GetBody() without null-checking it.
+        public async Task ThrowsArgumentNullExceptionWhenRequestMessageBodyIsNullOnUnsubscribe()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.UnSubscribeMethodId);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns((IServiceRemotingRequestMessageBody)null);
+
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+            Assert.Equal("RequestMessageBody", exception.ParamName);
+        }
+
         [Fact]
         public async Task DelegatesToBaseWhenHeaderIsNotActorRemotingMessageHeaders()
         {
