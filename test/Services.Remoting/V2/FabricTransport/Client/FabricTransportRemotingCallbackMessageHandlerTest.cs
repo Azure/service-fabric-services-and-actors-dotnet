@@ -18,7 +18,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
     readonly IFabricTransportCallbackMessageHandler sut;
 
     // Constructor parameters
-    readonly IServiceRemotingCallbackMessageHandler remotingCallbackClient = Mock.Of<IServiceRemotingCallbackMessageHandler>();
+    readonly Mock<IServiceRemotingCallbackMessageHandler> remotingCallbackClient = new();
     readonly Mock<ServiceRemotingMessageSerializersManager> manager;
 
     readonly Mock<IServiceRemotingMessageHeaderSerializer> headerSerializer = new();
@@ -28,7 +28,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
     FabricTransportRemotingCallbackMessageHandlerTest()
     {
         manager = new Mock<ServiceRemotingMessageSerializersManager>(null, headerSerializer.Object, false) { CallBase = true };
-        sut = new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient, manager.Object);
+        sut = new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient.Object, manager.Object);
     }
 
     public sealed class Constructor : FabricTransportRemotingCallbackMessageHandlerTest
@@ -45,7 +45,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         public void ThrowsArgumentNullExceptionWhenManagerIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(
-                () => new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient, null));
+                () => new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient.Object, null));
             Assert.Equal("manager", exception.ParamName);
         }
     }
@@ -83,10 +83,10 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         {
             sut.OneWayMessage(message);
 
-            Mock.Get(remotingCallbackClient).Verify(
+            remotingCallbackClient.Verify(
                 _ => _.HandleOneWayMessage(It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeader && m.GetBody() == requestBody)),
                 Times.Once);
-            Mock.Get(remotingCallbackClient).Verify(
+            remotingCallbackClient.Verify(
                 _ => _.HandleOneWayMessage(It.IsAny<IServiceRemotingRequestMessage>()),
                 Times.Once);
         }
@@ -98,10 +98,10 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
 
             sut.OneWayMessage(messageWithoutBody);
 
-            Mock.Get(remotingCallbackClient).Verify(
+            remotingCallbackClient.Verify(
                 _ => _.HandleOneWayMessage(It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeader && m.GetBody() == null)),
                 Times.Once);
-            Mock.Get(remotingCallbackClient).Verify(
+            remotingCallbackClient.Verify(
                 _ => _.HandleOneWayMessage(It.IsAny<IServiceRemotingRequestMessage>()),
                 Times.Once);
             bodySerializer.Verify(_ => _.Deserialize(It.IsAny<IIncomingMessageBody>()), Times.Never);
