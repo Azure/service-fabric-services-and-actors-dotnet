@@ -49,9 +49,6 @@ public abstract class ActorServiceRemotingDispatcherTest
         sut = new ActorServiceRemotingDispatcher(actorService, serviceRemotingRequestMessageBodyFactory);
     }
 
-    void ReplaceActorManager(IActorManager manager) =>
-        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
-
     public sealed class Constructor : ActorServiceRemotingDispatcherTest
     {
         [Fact]
@@ -419,4 +416,7 @@ public abstract class ActorServiceRemotingDispatcherTest
                 exception.ParamName);
         }
     }
+
+    void ReplaceActorManager(IActorManager manager) =>
+        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
 }
