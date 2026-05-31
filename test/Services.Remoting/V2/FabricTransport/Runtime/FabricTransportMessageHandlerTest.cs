@@ -321,10 +321,6 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public async Task ReturnsMessageWithEmptyBodyWhenResponseBodySerializerReturnsNull()
         {
-            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetBody() == Mock.Of<IServiceRemotingResponseMessageBody>());
-            _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ReturnsAsync(responseMessage);
             _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
                 .Setup(_ => _.Serialize(It.IsAny<IServiceRemotingResponseMessageBody>()))
                 .Returns((IOutgoingMessageBody)null);
@@ -338,10 +334,6 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public async Task ReturnsMessageWithDefaultHeaderBufferWhenResponseHeaderSerializerReturnsNull()
         {
-            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>();
-            _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ReturnsAsync(responseMessage);
             _ = headerSerializer
                 .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
                 .Returns((IMessageHeader)null);
