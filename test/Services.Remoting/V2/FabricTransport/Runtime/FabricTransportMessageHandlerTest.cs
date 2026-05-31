@@ -340,10 +340,7 @@ public abstract class FabricTransportMessageHandlerTest
             var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
             Assert.NotNull(result.GetHeader());
-            ArraySegment<byte> buffer = result.GetHeader().GetSendBuffer();
-            Assert.Null(buffer.Array);
-            Assert.Equal(0, buffer.Offset);
-            Assert.Equal(0, buffer.Count);
+            Assert.StrictEqual(default, result.GetHeader().GetSendBuffer());
         }
 
         [Fact]
