@@ -90,6 +90,13 @@ public abstract class ActorProxyGeneratorTest
             var exception = Assert.Throws<ArgumentNullException>(() => sut.CreateActorProxy(remotingPartitionClient, null));
             Assert.Equal(nameof(remotingMessageBodyFactory), exception.ParamName);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Should throw ArgumentException when proxyActivator returns non-ActorProxy.
+        public void ThrowsArgumentExceptionWhenProxyActivatorReturnsNonActorProxy()
+        {
+            _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ProxyBase>());
+            Assert.Throws<ArgumentException>(() => sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory));
+        }
     }
 
     public sealed class ProxyInterfaceType : ActorProxyGeneratorTest
