@@ -66,19 +66,13 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
             Assert.True(task.IsCompletedSuccessfully);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT testability. RemoveCallBackConnection disposes the FabricTransportCallbackClient, which calls
-                                // nativeClientConnection.FinalReleaseComObject() on the COM interop field. An Inspector-uninitialized
-                                // instance has a null nativeClientConnection, so Dispose throws NullReferenceException.
-        public void RemovesRegisteredCallback()
-        {
-            FabricTransportCallbackClient callback = Type<FabricTransportCallbackClient>.Uninitialized();
-            callback.Field<string>().Value = clientId;
-            sut.ConnectAsync(callback, timeout);
-
-            sut.DisconnectAsync(clientId, timeout);
-
-            Assert.Null(sut.GetCallBack(clientId));
-        }
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportCallbackClient.Dispose dereferences COM interop field.
+        public void RemovesRegisteredCallback() =>
+            // RemoveCallBackConnection disposes the FabricTransportCallbackClient, which calls
+            // nativeClientConnection.FinalReleaseComObject() on the COM interop field. An Inspector-uninitialized
+            // instance has a null nativeClientConnection, so Dispose throws NullReferenceException, preventing
+            // this test from observing that the callback was removed from the registry.
+            throw new NotImplementedException();
 
         [Fact(Explicit = true)] // TODO: SUT testability. The SUT does not validate the clientId argument and forwards it to
                                 // ConcurrentDictionary.TryRemove, which throws ArgumentNullException with ParamName "key" instead of "clientId".
