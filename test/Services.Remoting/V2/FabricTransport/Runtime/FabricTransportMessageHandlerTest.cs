@@ -189,36 +189,6 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task EmitsRequestResponseDiagnosticEvents()
-        {
-            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-            diagnosticEvents.Verify(_ => _.OnRequestResponseBegin(), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(requestResponseStartTime), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(It.IsAny<DateTime>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task EmitsCreateTransportMessageDiagnosticEvents()
-        {
-            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageBegin(), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(createTransportMessageStartTime), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(It.IsAny<DateTime>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task EmitsRemotingRequestDiagnosticEvents()
-        {
-            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-            diagnosticEvents.Verify(_ => _.OnRemotingRequestBegin(), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(remotingRequestStartTime), Times.Once);
-            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(It.IsAny<DateTime>()), Times.Once);
-        }
-
-        [Fact]
         public async Task DeserializesRequestHeaderUsingHeaderSerializer()
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
@@ -240,25 +210,6 @@ public abstract class FabricTransportMessageHandlerTest
             Mock.Get(serializersManager).Verify(_ => _.GetRequestBodySerializer(interfaceId), Times.Once);
             Mock.Get(serializersManager.GetRequestBodySerializer(interfaceId))
                 .Verify(_ => _.Deserialize(It.IsAny<IIncomingMessageBody>()), Times.Once);
-        }
-
-        [Fact]
-        public async Task LeavesRequestBodyNullWhenInputBodyIsNull()
-        {
-            var inputMessage = new FabricTransportMessage(new FabricTransportRequestHeader(Mock.Of<Stream>()), null);
-
-            _ = await sut.RequestResponseAsync(requestContext, inputMessage);
-
-            serviceRemotingMessageHandler.Verify(
-                _ => _.HandleRequestResponseAsync(
-                    It.IsAny<IServiceRemotingRequestContext>(),
-                    It.Is<IServiceRemotingRequestMessage>(m => m.GetBody() == null)),
-                Times.Once);
-            serviceRemotingMessageHandler.Verify(
-                _ => _.HandleRequestResponseAsync(
-                    It.IsAny<IServiceRemotingRequestContext>(),
-                    It.IsAny<IServiceRemotingRequestMessage>()),
-                Times.Once);
         }
 
         [Fact]
@@ -318,6 +269,91 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
+        public async Task ReturnsMessageWithSerializedHeaderAndBodyBuffers()
+        {
+            var responseHeader = Mock.Of<IServiceRemotingResponseMessageHeader>();
+            var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
+            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
+                r.GetHeader() == responseHeader && r.GetBody() == responseBody);
+            _ = serviceRemotingMessageHandler
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .ReturnsAsync(responseMessage);
+            var serializedHeaderBuffer = new ArraySegment<byte>([1, 2, 3]);
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(responseHeader))
+                .Returns(Mock.Of<IMessageHeader>(h => h.GetSendBuffer() == serializedHeaderBuffer));
+            IEnumerable<ArraySegment<byte>> serializedBodyBuffers = [new ArraySegment<byte>([4, 5, 6])];
+            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
+                .Setup(_ => _.Serialize(responseBody))
+                .Returns(Mock.Of<IOutgoingMessageBody>(b => b.GetSendBuffers() == serializedBodyBuffers));
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Assert.Equal(serializedHeaderBuffer, result.GetHeader().GetSendBuffer());
+            Assert.Same(serializedBodyBuffers, result.GetBody().GetBodyBuffers());
+        }
+
+        [Fact]
+        public async Task DisposingResultDisposesSerializedHeaderAndBody()
+        {
+            var responseHeader = Mock.Of<IServiceRemotingResponseMessageHeader>();
+            var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
+            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
+                r.GetHeader() == responseHeader && r.GetBody() == responseBody);
+            _ = serviceRemotingMessageHandler
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .ReturnsAsync(responseMessage);
+            var serializedHeader = new Mock<IMessageHeader>();
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(responseHeader))
+                .Returns(serializedHeader.Object);
+            var serializedBody = new Mock<IOutgoingMessageBody>();
+            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
+                .Setup(_ => _.Serialize(responseBody))
+                .Returns(serializedBody.Object);
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+            result.Dispose();
+
+            serializedHeader.Verify(_ => _.Dispose(), Times.Once);
+            serializedBody.Verify(_ => _.Dispose(), Times.Once);
+        }
+
+        [Fact]
+        public async Task DisposesInputMessageOnSuccess()
+        {
+            bool headerDisposed = false;
+            bool bodyDisposed = false;
+            var inputMessage = new FabricTransportMessage(
+                new FabricTransportRequestHeader(default, () => headerDisposed = true),
+                new FabricTransportRequestBody([], () => bodyDisposed = true));
+
+            _ = await sut.RequestResponseAsync(requestContext, inputMessage);
+
+            Assert.True(headerDisposed);
+            Assert.True(bodyDisposed);
+        }
+
+        [Fact]
+        public async Task LeavesRequestBodyNullWhenInputBodyIsNull()
+        {
+            var inputMessage = new FabricTransportMessage(new FabricTransportRequestHeader(Mock.Of<Stream>()), null);
+
+            _ = await sut.RequestResponseAsync(requestContext, inputMessage);
+
+            serviceRemotingMessageHandler.Verify(
+                _ => _.HandleRequestResponseAsync(
+                    It.IsAny<IServiceRemotingRequestContext>(),
+                    It.Is<IServiceRemotingRequestMessage>(m => m.GetBody() == null)),
+                Times.Once);
+            serviceRemotingMessageHandler.Verify(
+                _ => _.HandleRequestResponseAsync(
+                    It.IsAny<IServiceRemotingRequestContext>(),
+                    It.IsAny<IServiceRemotingRequestMessage>()),
+                Times.Once);
+        }
+
+        [Fact]
         public async Task ReturnsEmptyMessageWhenResponseIsNull()
         {
             _ = serviceRemotingMessageHandler
@@ -367,57 +403,6 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.Null(buffer.Array);
             Assert.Equal(0, buffer.Offset);
             Assert.Equal(0, buffer.Count);
-        }
-
-        [Fact]
-        public async Task ReturnsMessageWithSerializedHeaderAndBodyBuffers()
-        {
-            var responseHeader = Mock.Of<IServiceRemotingResponseMessageHeader>();
-            var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
-            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
-                r.GetHeader() == responseHeader && r.GetBody() == responseBody);
-            _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ReturnsAsync(responseMessage);
-            var serializedHeaderBuffer = new ArraySegment<byte>([1, 2, 3]);
-            _ = headerSerializer
-                .Setup(_ => _.SerializeResponseHeader(responseHeader))
-                .Returns(Mock.Of<IMessageHeader>(h => h.GetSendBuffer() == serializedHeaderBuffer));
-            IEnumerable<ArraySegment<byte>> serializedBodyBuffers = [new ArraySegment<byte>([4, 5, 6])];
-            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
-                .Setup(_ => _.Serialize(responseBody))
-                .Returns(Mock.Of<IOutgoingMessageBody>(b => b.GetSendBuffers() == serializedBodyBuffers));
-
-            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-            Assert.Equal(serializedHeaderBuffer, result.GetHeader().GetSendBuffer());
-            Assert.Same(serializedBodyBuffers, result.GetBody().GetBodyBuffers());
-        }
-
-        [Fact]
-        public async Task DisposingResultDisposesSerializedHeaderAndBody()
-        {
-            var responseHeader = Mock.Of<IServiceRemotingResponseMessageHeader>();
-            var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
-            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
-                r.GetHeader() == responseHeader && r.GetBody() == responseBody);
-            _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ReturnsAsync(responseMessage);
-            var serializedHeader = new Mock<IMessageHeader>();
-            _ = headerSerializer
-                .Setup(_ => _.SerializeResponseHeader(responseHeader))
-                .Returns(serializedHeader.Object);
-            var serializedBody = new Mock<IOutgoingMessageBody>();
-            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
-                .Setup(_ => _.Serialize(responseBody))
-                .Returns(serializedBody.Object);
-
-            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-            result.Dispose();
-
-            serializedHeader.Verify(_ => _.Dispose(), Times.Once);
-            serializedBody.Verify(_ => _.Dispose(), Times.Once);
         }
 
         [Fact]
@@ -471,21 +456,6 @@ public abstract class FabricTransportMessageHandlerTest
             result.Dispose();
 
             serializedHeader.Verify(_ => _.Dispose(), Times.Once);
-        }
-
-        [Fact]
-        public async Task DisposesInputMessageOnSuccess()
-        {
-            bool headerDisposed = false;
-            bool bodyDisposed = false;
-            var inputMessage = new FabricTransportMessage(
-                new FabricTransportRequestHeader(default, () => headerDisposed = true),
-                new FabricTransportRequestBody([], () => bodyDisposed = true));
-
-            _ = await sut.RequestResponseAsync(requestContext, inputMessage);
-
-            Assert.True(headerDisposed);
-            Assert.True(bodyDisposed);
         }
 
         [Fact]
@@ -560,6 +530,13 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.True(bodyDisposed);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
+        public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
+            Assert.Equal("fabricTransportMessage", exception.ParamName);
+        }
+
         [Fact]
         public async Task SetsLogContextRequestIdFromRequestHeaderBeforeDispatchingToRemotingMessageHandler()
         {
@@ -587,11 +564,34 @@ public abstract class FabricTransportMessageHandlerTest
             }
         }
 
-        [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
-        public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
+        [Fact]
+        public async Task EmitsRequestResponseDiagnosticEvents()
         {
-            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
-            Assert.Equal("fabricTransportMessage", exception.ParamName);
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            diagnosticEvents.Verify(_ => _.OnRequestResponseBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(requestResponseStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRequestResponseEnd(It.IsAny<DateTime>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task EmitsCreateTransportMessageDiagnosticEvents()
+        {
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(createTransportMessageStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnCreateTransportMessageEnd(It.IsAny<DateTime>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task EmitsRemotingRequestDiagnosticEvents()
+        {
+            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestBegin(), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(remotingRequestStartTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.OnRemotingRequestEnd(It.IsAny<DateTime>()), Times.Once);
         }
 
         Expression<Func<IServiceRemotingRequestContext, bool>> ExpectedRequestContext =>
