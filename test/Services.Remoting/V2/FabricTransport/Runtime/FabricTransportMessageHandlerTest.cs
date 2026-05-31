@@ -360,7 +360,7 @@ public abstract class FabricTransportMessageHandlerTest
                 .ThrowsAsync(thrown);
             ServiceRemotingResponseMessageHeader actualHeader = null;
             _ = headerSerializer
-                .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<ServiceRemotingResponseMessageHeader>()))
                 .Callback<IServiceRemotingResponseMessageHeader>(h => actualHeader = (ServiceRemotingResponseMessageHeader)h)
                 .Returns(Mock.Of<IMessageHeader>());
 
@@ -384,7 +384,7 @@ public abstract class FabricTransportMessageHandlerTest
                 .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
             var serializedHeader = new Mock<IMessageHeader>();
             _ = headerSerializer
-                .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<ServiceRemotingResponseMessageHeader>()))
                 .Returns(serializedHeader.Object);
 
             var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
@@ -420,7 +420,7 @@ public abstract class FabricTransportMessageHandlerTest
                 .Throws(thrown);
             ServiceRemotingResponseMessageHeader actualHeader = null;
             _ = headerSerializer
-                .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<ServiceRemotingResponseMessageHeader>()))
                 .Callback<IServiceRemotingResponseMessageHeader>(h => actualHeader = (ServiceRemotingResponseMessageHeader)h)
                 .Returns(Mock.Of<IMessageHeader>());
 
