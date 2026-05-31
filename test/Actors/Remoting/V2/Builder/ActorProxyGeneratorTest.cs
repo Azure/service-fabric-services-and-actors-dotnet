@@ -53,7 +53,6 @@ public abstract class ActorProxyGeneratorTest
 
     public sealed class CreateActorProxy : ActorProxyGeneratorTest
     {
-        // Method parameters
         readonly ActorServicePartitionClient remotingPartitionClient;
         readonly IServiceRemotingMessageBodyFactory remotingMessageBodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
@@ -64,7 +63,7 @@ public abstract class ActorProxyGeneratorTest
         }
 
         [Fact]
-        public void ReturnsActorProxyCreatedByProxyActivator()
+        public void ReturnsInitializedActorProxy()
         {
             ActorProxy expected = Mock.Of<ActorProxy>();
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(expected);
@@ -72,19 +71,8 @@ public abstract class ActorProxyGeneratorTest
             ActorProxy actual = sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory);
 
             Assert.Same(expected, actual);
-            proxyActivator.Verify(_ => _.CreateInstance(), Times.Once);
-        }
-
-        [Fact]
-        public void InitializesActorProxy()
-        {
-            ActorProxy proxy = Mock.Of<ActorProxy>();
-            _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(proxy);
-
-            _ = sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory);
-
-            Assert.Same(remotingPartitionClient, proxy.ActorServicePartitionClientV2);
-            Assert.Same(remotingMessageBodyFactory, proxy.ServiceRemotingMessageBodyFactory);
+            Assert.Same(remotingPartitionClient, expected.ActorServicePartitionClientV2);
+            Assert.Same(remotingMessageBodyFactory, expected.ServiceRemotingMessageBodyFactory);
         }
     }
 
