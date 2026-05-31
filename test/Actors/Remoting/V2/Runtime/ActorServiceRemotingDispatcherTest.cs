@@ -90,6 +90,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
+            Assert.IsType<ServiceRemotingResponseMessageHeader>(result.GetHeader());
             Assert.Same(expected, result.GetBody());
             actorManager.Verify(
                 _ => _.InvokeAsync(
