@@ -30,7 +30,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
     // Constructor parameters
     readonly ActorService actorService;
-    readonly IServiceRemotingMessageBodyFactory bodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
+    readonly IServiceRemotingMessageBodyFactory serviceRemotingRequestMessageBodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
     readonly Mock<IDiagnostics> diagnosticEvents = new();
     readonly IClock clock = Mock.Of<IClock>();
@@ -47,7 +47,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         actorService.Field<IClock>().Set(clock);
         actorService.Field<IDiagnostics>().Set(diagnosticEvents.Object);
 
-        sut = new ActorServiceRemotingDispatcher(actorService, bodyFactory);
+        sut = new ActorServiceRemotingDispatcher(actorService, serviceRemotingRequestMessageBodyFactory);
     }
 
     public sealed class Constructor : ActorServiceRemotingDispatcherTest
@@ -55,8 +55,8 @@ public abstract class ActorServiceRemotingDispatcherTest
         [Fact]
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
-            var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(null, bodyFactory));
-            Assert.Equal(typeof(ActorServiceRemotingDispatcher).Constructor().Parameter<ActorService>().Name, exception.ParamName);
+            var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(null, serviceRemotingRequestMessageBodyFactory));
+            Assert.Equal(sut.Constructor().Parameter<ActorService>().Name, exception.ParamName);
         }
     }
 
@@ -105,7 +105,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             ReplaceActorManager(actorManager.Object);
             var expected = Mock.Of<IServiceRemotingResponseMessageBody>();
             _ = actorManager
-                .Setup(_ => _.InvokeAsync(actorId, details.Id, methodId, callContext, body, bodyFactory, It.IsAny<CancellationToken>()))
+                .Setup(_ => _.InvokeAsync(actorId, details.Id, methodId, callContext, body, serviceRemotingRequestMessageBodyFactory, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(expected);
 
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
@@ -172,7 +172,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => sut.HandleRequestResponseAsync(requestContext, null));
             Assert.Equal(
-                sut.Method<Func<IServiceRemotingRequestContext, IServiceRemotingRequestMessage, Task<IServiceRemotingResponseMessage>>>()
+                sut.Declared().Method<Func<IServiceRemotingRequestContext, IServiceRemotingRequestMessage, Task<IServiceRemotingResponseMessage>>>()
                     .Parameter<IServiceRemotingRequestMessage>().Name,
                 exception.ParamName);
         }
@@ -315,7 +315,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             _ = actorManager
                 .Setup(_ => _.InvokeAsync(
                     actorDispatchHeaders.ActorId, details.Id, methodId, It.IsAny<string>(),
-                    requestBody, bodyFactory, cancellationToken))
+                    requestBody, serviceRemotingRequestMessageBodyFactory, cancellationToken))
                 .ReturnsAsync(expected);
 
             IServiceRemotingResponseMessageBody actual = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
@@ -364,7 +364,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             actorManager.Verify(
                 _ => _.InvokeAsync(
                     actorDispatchHeaders.ActorId, details.Id, methodId, actorDispatchHeaders.CallContext,
-                    requestBody, bodyFactory, cancellationToken),
+                    requestBody, serviceRemotingRequestMessageBodyFactory, cancellationToken),
                 Times.Once);
         }
 
