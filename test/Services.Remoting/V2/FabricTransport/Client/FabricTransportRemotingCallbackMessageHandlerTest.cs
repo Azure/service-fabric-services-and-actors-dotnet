@@ -38,7 +38,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         {
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new FabricTransportRemotingCallbackMessageHandler(null, manager.Object));
-            Assert.Equal("remotingCallbackClient", exception.ParamName);
+            Assert.Equal(nameof(remotingCallbackClient), exception.ParamName);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate manager; null causes NullReferenceException in OneWayMessage.
@@ -46,7 +46,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         {
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new FabricTransportRemotingCallbackMessageHandler(remotingCallbackClient.Object, null));
-            Assert.Equal("manager", exception.ParamName);
+            Assert.Equal(nameof(manager), exception.ParamName);
         }
     }
 
@@ -111,7 +111,7 @@ public abstract class FabricTransportRemotingCallbackMessageHandlerTest
         public void ThrowsArgumentNullExceptionWhenMessageIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => sut.OneWayMessage(null));
-            Assert.Equal("message", exception.ParamName);
+            Assert.Equal(nameof(message), exception.ParamName);
         }
     }
 }
