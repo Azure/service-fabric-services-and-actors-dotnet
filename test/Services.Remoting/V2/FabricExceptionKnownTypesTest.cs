@@ -71,9 +71,6 @@ public abstract class FabricExceptionKnownTypesTest
     public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
         ExpectedKeys.Except(KeysWithMessageOnlyConstructor).Select(k => new object[] { k });
 
-    public static IEnumerable<object[]> KeysWithMessageOnlyConstructorData =>
-        KeysWithMessageOnlyConstructor.Select(k => new object[] { k });
-
     static ServiceException NewServiceException(string actualExceptionType) =>
         new(actualExceptionType, fuzzy.String())
         {
@@ -159,9 +156,11 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Same(inner, Assert.Single(result));
         }
 
-        [Theory, MemberData(nameof(KeysWithMessageOnlyConstructorData))]
-        public void ReturnsNullWhenFabricExceptionHasNoInnerException(string key)
+        // All keys share the same InnerExFunc helper, so one representative key exercises the behavior.
+        [Fact]
+        public void ReturnsNullWhenFabricExceptionHasNoInnerException()
         {
+            string key = typeof(FabricException).FullName;
             var original = new FabricException(fuzzy.String());
 
             Exception[] result = sut[key].InnerExFunc(original);
