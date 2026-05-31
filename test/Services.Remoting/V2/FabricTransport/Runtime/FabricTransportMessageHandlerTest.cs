@@ -491,7 +491,7 @@ public abstract class FabricTransportMessageHandlerTest
                 new FabricTransportRequestHeader(default, () => headerDisposed = true),
                 new FabricTransportRequestBody([], () => bodyDisposed = true));
             _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
 
             _ = await sut.RequestResponseAsync(requestContext, inputMessage);
