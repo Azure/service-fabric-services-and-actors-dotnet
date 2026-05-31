@@ -63,7 +63,7 @@ public abstract class FabricExceptionConvertorTest
             Assert.Equal(originalException.Message, serviceException.Message);
             Assert.NotNull(originalException.StackTrace);
             Assert.Equal(originalException.StackTrace, serviceException.ActualExceptionStackTrace);
-            Assert.Equal(originalException.HResult.ToString(), serviceException.ActualExceptionData["HResult"]);
+            Assert.Equal(originalException.HResult.ToString(), serviceException.ActualExceptionData[nameof(Exception.HResult)]);
             Assert.Equal(((long)((FabricException)originalException).ErrorCode).ToString(), serviceException.ActualExceptionData["FabricErrorCode"]);
         }
 
