@@ -27,10 +27,11 @@ public abstract class ActorProxyGeneratorBuilderTest
     public sealed class CreateProxyGenerator : ActorProxyGeneratorBuilderTest
     {
         readonly Type proxyInterfaceType = typeof(ITestActor);
+        readonly Type proxyActivatorType = typeof(TestProxyActivator);
         readonly ActorProxyGenerator result;
 
         public CreateProxyGenerator() =>
-            result = sut.Declared().Method<Func<Type, Type, ActorProxyGenerator>>().Invoke(proxyInterfaceType, typeof(TestProxyActivator));
+            result = sut.Declared().Method<Func<Type, Type, ActorProxyGenerator>>().Invoke(proxyInterfaceType, proxyActivatorType);
 
         [Fact]
         public void ReturnsActorProxyGenerator() =>
@@ -42,7 +43,7 @@ public abstract class ActorProxyGeneratorBuilderTest
 
         [Fact]
         public void ReturnsGeneratorWithActivatorOfGivenType() =>
-            _ = (TestProxyActivator)result.Field<IProxyActivator>().Value;
+            Assert.IsType(proxyActivatorType, result.Field<IProxyActivator>().Value);
 
         sealed class TestProxyActivator : IProxyActivator
         {
