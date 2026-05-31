@@ -33,17 +33,17 @@ public abstract class FabricExceptionConvertorTest
             Assert.Same(inner, actual);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException type; unknown type throws KeyNotFoundException.
-        public void ThrowsKeyNotFoundExceptionWhenOriginalExceptionTypeIsNotKnown() =>
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate exception type; unknown type throws KeyNotFoundException.
+        public void ThrowsKeyNotFoundExceptionWhenExceptionTypeIsNotKnown() =>
             // FabricExceptionConvertor.GetInnerExceptions indexes FabricExceptionKnownTypes.ServiceExceptionConvertors
             // directly without checking for known types, so any exception whose type FullName is not a registered key
             // surfaces as KeyNotFoundException. Fixing the SUT to validate the exception type or to fall back to the
             // base implementation is out of scope.
             Assert.Throws<KeyNotFoundException>(() => sut.GetInnerExceptions(new InvalidOperationException(fuzzy.String())));
 
-        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate originalException; null dereference throws NullReferenceException.
-        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
-            // FabricExceptionConvertor.GetInnerExceptions dereferences originalException.GetType() before validating
+        [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate exception; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenExceptionIsNull() =>
+            // FabricExceptionConvertor.GetInnerExceptions dereferences exception.GetType() before validating
             // the argument, so a null argument surfaces as NullReferenceException rather than ArgumentNullException.
             // Fixing the SUT to throw ArgumentNullException is out of scope.
             Assert.Throws<NullReferenceException>(() => sut.GetInnerExceptions(null));
@@ -54,7 +54,7 @@ public abstract class FabricExceptionConvertorTest
         readonly Exception originalException = Throw(new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy));
 
         [Fact]
-        public void ReturnsTrueAndBuildsServiceExceptionWhenExceptionTypeIsKnown()
+        public void ReturnsTrueAndBuildsServiceExceptionWhenOriginalExceptionTypeIsKnown()
         {
             bool result = sut.TryConvertToServiceException(originalException, out ServiceException serviceException);
 
@@ -68,7 +68,7 @@ public abstract class FabricExceptionConvertorTest
         }
 
         [Fact]
-        public void ReturnsFalseAndLeavesServiceExceptionNullWhenExceptionIsFabricExceptionSubclassNotInKnownTypes()
+        public void ReturnsFalseAndLeavesServiceExceptionNullWhenOriginalExceptionIsFabricExceptionSubclassNotInKnownTypes()
         {
             var unknown = new UnknownFabricException(fuzzy.String());
 
@@ -79,7 +79,7 @@ public abstract class FabricExceptionConvertorTest
         }
 
         [Fact]
-        public void ReturnsFalseAndLeavesServiceExceptionNullWhenExceptionIsNotFabricException()
+        public void ReturnsFalseAndLeavesServiceExceptionNullWhenOriginalExceptionIsNotFabricException()
         {
             bool result = sut.TryConvertToServiceException(new InvalidOperationException(fuzzy.String()), out ServiceException serviceException);
 
