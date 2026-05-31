@@ -24,8 +24,6 @@ namespace Microsoft.ServiceFabric.Actors;
 
 public abstract class ActorServiceRemotingDispatcherTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
-
     readonly ActorServiceRemotingDispatcher sut;
 
     // Constructor parameters
@@ -36,6 +34,8 @@ public abstract class ActorServiceRemotingDispatcherTest
     readonly IClock clock = Mock.Of<IClock>();
 
     readonly DateTime startTime = fuzzy.DateTime();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     private ActorServiceRemotingDispatcherTest()
     {
