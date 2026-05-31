@@ -32,7 +32,7 @@ public abstract class ActorServiceRemotingDispatcherTest
     internal readonly ActorService actorService;
     internal readonly IServiceRemotingMessageBodyFactory bodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
-    internal readonly IDiagnostics diagnosticEvents = Mock.Of<IDiagnostics>();
+    internal readonly Mock<IDiagnostics> diagnosticEvents = new();
     internal readonly IClock clock = Mock.Of<IClock>();
 
     readonly DateTime startTime = fuzzy.DateTime();
@@ -45,7 +45,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
         _ = Mock.Get(clock).Setup(_ => _.UtcNow).Returns(startTime);
         actorService.Field<IClock>().Set(clock);
-        actorService.Field<IDiagnostics>().Set(diagnosticEvents);
+        actorService.Field<IDiagnostics>().Set(diagnosticEvents.Object);
 
         sut = new ActorServiceRemotingDispatcher(actorService, bodyFactory);
     }
@@ -74,9 +74,9 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -174,7 +174,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             _ = await Assert.ThrowsAsync<NotImplementedException>(
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Never);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Never);
         }
     }
 
@@ -194,8 +194,8 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
 
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
         }
 
         [Fact]
@@ -208,7 +208,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             _ = await Assert.ThrowsAsync<NotSupportedException>(
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
-            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Never);
+            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Never);
         }
     }
 }
