@@ -101,6 +101,20 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
         }
 
         [Fact]
+        public void RaisesSameClientInstanceAsClientConnected()
+        {
+            FabricTransportServiceRemotingClient connected = null;
+            FabricTransportServiceRemotingClient disconnected = null;
+            base.sut.ClientConnected += (_, e) => connected = e.Client;
+            base.sut.ClientDisconnected += (_, e) => disconnected = e.Client;
+
+            sut.OnConnected();
+            sut.OnDisconnected();
+
+            Assert.Same(connected, disconnected);
+        }
+
+        [Fact]
         public void DoesNotThrowWhenClientDisconnectedHasNoSubscribers() =>
             sut.OnDisconnected();
     }
