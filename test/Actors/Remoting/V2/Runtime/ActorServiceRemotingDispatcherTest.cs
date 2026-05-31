@@ -421,6 +421,7 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
 
             Assert.Same(expected, actual);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
