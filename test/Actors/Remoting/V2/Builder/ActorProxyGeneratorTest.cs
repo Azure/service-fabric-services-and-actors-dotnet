@@ -65,7 +65,7 @@ public abstract class ActorProxyGeneratorTest
         [Fact]
         public void ReturnsInitializedActorProxy()
         {
-            ActorProxy expected = Mock.Of<ActorProxy>();
+            var expected = Mock.Of<ActorProxy>();
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(expected);
 
             ActorProxy actual = sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory);
