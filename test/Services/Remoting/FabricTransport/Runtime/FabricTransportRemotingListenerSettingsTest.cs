@@ -34,10 +34,6 @@ public abstract class FabricTransportRemotingListenerSettingsTest
             Assert.False(sut.UseWrappedMessage);
             Assert.Equal(ExceptionSerializer.DefaultRemotingExceptionDepth, sut.RemotingExceptionDepth);
         }
-
-        [Fact]
-        public void ImplementsIExceptionSerializerSettings() =>
-            Assert.IsAssignableFrom<IExceptionSerializerSettings>(sut);
     }
 
     public sealed class EndpointResourceName : FabricTransportRemotingListenerSettingsTest
@@ -130,25 +126,29 @@ public abstract class FabricTransportRemotingListenerSettingsTest
 
     public sealed class RemotingExceptionDepth : FabricTransportRemotingListenerSettingsTest
     {
+        new readonly IExceptionSerializerSettings sut;
+
+        public RemotingExceptionDepth() => sut = base.sut;
+
         [Fact]
         public void IsSetToGivenPositiveValue()
         {
             int expected = fuzzy.Int32().Minimum(1);
-            sut.RemotingExceptionDepth = expected;
+            base.sut.RemotingExceptionDepth = expected;
             Assert.Equal(expected, sut.RemotingExceptionDepth);
         }
 
         [Fact]
         public void IsSetToMaxValueWhenValueIsZero()
         {
-            sut.RemotingExceptionDepth = 0;
+            base.sut.RemotingExceptionDepth = 0;
             Assert.Equal(int.MaxValue, sut.RemotingExceptionDepth);
         }
 
         [Fact]
         public void IsSetToMaxValueWhenValueIsNegative()
         {
-            sut.RemotingExceptionDepth = -fuzzy.Int32().Minimum(1);
+            base.sut.RemotingExceptionDepth = -fuzzy.Int32().Minimum(1);
             Assert.Equal(int.MaxValue, sut.RemotingExceptionDepth);
         }
     }
