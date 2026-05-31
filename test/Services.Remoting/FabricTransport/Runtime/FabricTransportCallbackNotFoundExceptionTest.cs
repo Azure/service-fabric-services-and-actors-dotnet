@@ -9,10 +9,11 @@ namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 
 public abstract class FabricTransportCallbackNotFoundExceptionTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+    readonly FabricTransportCallbackNotFoundException sut;
 
     readonly string message = fuzzy.String();
-    readonly FabricTransportCallbackNotFoundException sut;
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportCallbackNotFoundExceptionTest() =>
         sut = new FabricTransportCallbackNotFoundException(message);
