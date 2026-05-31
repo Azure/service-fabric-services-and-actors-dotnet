@@ -130,6 +130,9 @@ public abstract class FabricExceptionKnownTypesTest
         {
             string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
+            // Pin to a non-default value: FabricErrorCode.Unknown == 0 would silently match a regression
+            // that hard-coded "0" whenever the fuzzy enum happened to pick Unknown.
+            svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
 
