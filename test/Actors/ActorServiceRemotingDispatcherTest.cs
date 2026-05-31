@@ -74,9 +74,9 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Once);
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -174,7 +174,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             _ = await Assert.ThrowsAsync<NotImplementedException>(
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Never);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
         }
     }
 
@@ -194,8 +194,8 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
 
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Once);
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
         }
 
         [Fact]
@@ -208,7 +208,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             _ = await Assert.ThrowsAsync<NotSupportedException>(
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
-            diagnosticEvents.Verify(d => d.ActorRequestProcessingStart(), Times.Never);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
         }
     }
 }
