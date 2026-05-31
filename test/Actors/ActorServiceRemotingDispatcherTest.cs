@@ -206,12 +206,19 @@ public abstract class ActorServiceRemotingDispatcherTest
             _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
-            _ = Mock.Get(requestContext).Setup(_ => _.GetCallBackClient()).Returns(Mock.Of<IServiceRemotingCallbackClient>());
+            var callbackBodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
+            var callback = Mock.Of<IServiceRemotingCallbackClient>(c => c.GetRemotingMessageBodyFactory() == callbackBodyFactory);
+            _ = Mock.Get(requestContext).Setup(_ => _.GetCallBackClient()).Returns(callback);
 
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Assert.Null(result);
-            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(actorId, body.EventInterfaceId, It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
+            Mock.Get(actorManager).Verify(
+                _ => _.SubscribeAsync(
+                    actorId,
+                    body.EventInterfaceId,
+                    It.Is<IActorEventSubscriberProxy>(p => p.Id == body.SubscriptionId && p.GetRemotingMessageBodyFactory() == callbackBodyFactory)),
+                Times.Once);
             Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
         }
 
