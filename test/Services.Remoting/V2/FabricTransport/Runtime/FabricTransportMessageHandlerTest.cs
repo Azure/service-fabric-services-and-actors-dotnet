@@ -237,10 +237,10 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task DeserializesRequestBodyUsingRequestBodySerializerForInterfaceId()
         {
             int interfaceId = fuzzy.Int32();
-            var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
+            var requestHeaderWithInterfaceId = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
             _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
-                .Returns(requestHeader);
+                .Returns(requestHeaderWithInterfaceId);
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
@@ -293,16 +293,16 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task SerializesResponseBodyUsingResponseBodySerializerForInterfaceId()
         {
             int interfaceId = fuzzy.Int32();
-            var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
+            var requestHeaderWithInterfaceId = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
             _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
-                .Returns(requestHeader);
+                .Returns(requestHeaderWithInterfaceId);
             var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetBody() == responseBody);
             _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(
                     It.Is(ExpectedRequestContext),
-                    It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeader)))
+                    It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeaderWithInterfaceId)))
                 .ReturnsAsync(responseMessage);
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
