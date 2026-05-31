@@ -41,7 +41,7 @@ public abstract class ActorProxyGeneratorBuilderTest
 
         sealed class TestProxyActivator : IProxyActivator
         {
-            public ProxyBase CreateInstance() => throw new NotImplementedException();
+            ProxyBase IProxyActivator.CreateInstance() => throw new NotImplementedException();
         }
     }
 }
