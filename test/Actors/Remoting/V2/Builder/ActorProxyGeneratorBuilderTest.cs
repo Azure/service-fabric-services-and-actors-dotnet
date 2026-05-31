@@ -34,10 +34,6 @@ public abstract class ActorProxyGeneratorBuilderTest
             result = sut.Declared().Method<Func<Type, Type, ActorProxyGenerator>>().Invoke(proxyInterfaceType, proxyActivatorType);
 
         [Fact]
-        public void ReturnsActorProxyGenerator() =>
-            Assert.NotNull(result);
-
-        [Fact]
         public void ReturnsGeneratorWithGivenProxyInterfaceType() =>
             Assert.Same(proxyInterfaceType, result.ProxyInterfaceType);
 
