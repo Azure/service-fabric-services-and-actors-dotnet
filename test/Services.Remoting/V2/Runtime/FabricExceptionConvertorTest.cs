@@ -51,7 +51,7 @@ public abstract class FabricExceptionConvertorTest
 
     public sealed class TryConvertToServiceException : FabricExceptionConvertorTest
     {
-        readonly FabricException originalException = Throw(new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy));
+        readonly Exception originalException = Throw(new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy));
 
         [Fact]
         public void ReturnsTrueAndBuildsServiceExceptionWhenExceptionTypeIsKnown()
@@ -64,7 +64,7 @@ public abstract class FabricExceptionConvertorTest
             Assert.NotNull(originalException.StackTrace);
             Assert.Equal(originalException.StackTrace, serviceException.ActualExceptionStackTrace);
             Assert.Equal(originalException.HResult.ToString(), serviceException.ActualExceptionData["HResult"]);
-            Assert.Equal(((long)originalException.ErrorCode).ToString(), serviceException.ActualExceptionData["FabricErrorCode"]);
+            Assert.Equal(((long)((FabricException)originalException).ErrorCode).ToString(), serviceException.ActualExceptionData["FabricErrorCode"]);
         }
 
         [Fact]
