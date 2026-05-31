@@ -3,8 +3,8 @@
 
 using System;
 using System.Fabric;
-using System.Runtime.CompilerServices;
 using Fuzzy;
+using Inspector;
 using Microsoft.ServiceFabric.FabricTransport.Client;
 using Microsoft.ServiceFabric.Services.Communication.Client;
 using Xunit;
@@ -20,7 +20,7 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
     public sealed class Endpoint : FabricTransportRemotingClientEventHandlerTest
     {
         // System.Fabric.ResolvedServiceEndpoint is sealed with no public constructor; bypass initialization to obtain a unique instance.
-        readonly ResolvedServiceEndpoint value = (ResolvedServiceEndpoint)RuntimeHelpers.GetUninitializedObject(typeof(ResolvedServiceEndpoint));
+        readonly ResolvedServiceEndpoint value = Type<ResolvedServiceEndpoint>.Uninitialized();
 
         [Fact]
         public void ForwardsValueToClientPublishedByConnectionEvents()
@@ -122,8 +122,7 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
     public sealed class ResolvedServicePartition : FabricTransportRemotingClientEventHandlerTest
     {
         // System.Fabric.ResolvedServicePartition is sealed with no public constructor; bypass initialization to obtain a unique instance.
-        readonly System.Fabric.ResolvedServicePartition value =
-            (System.Fabric.ResolvedServicePartition)RuntimeHelpers.GetUninitializedObject(typeof(System.Fabric.ResolvedServicePartition));
+        readonly System.Fabric.ResolvedServicePartition value = Type<System.Fabric.ResolvedServicePartition>.Uninitialized();
 
         [Fact]
         public void ForwardsValueToClientPublishedByConnectionEvents()
