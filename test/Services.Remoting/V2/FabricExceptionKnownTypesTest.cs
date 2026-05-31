@@ -92,9 +92,12 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(key, result.GetType().FullName);
         }
 
-        [Theory, MemberData(nameof(KeysData))]
-        public void CopiesMessageFromServiceException(string key)
+        // The unconditional tail of FromServiceExFunc that copies Message, HResult, FabricErrorCode, and
+        // StackTrace is shared by every key, so one representative key (FabricException) covers the behavior.
+        [Fact]
+        public void CopiesMessageFromServiceException()
         {
+            string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
@@ -112,9 +115,10 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Same(inner, result.InnerException);
         }
 
-        [Theory, MemberData(nameof(KeysData))]
-        public void CopiesHResultFromActualExceptionDataToRemoteHResult(string key)
+        [Fact]
+        public void CopiesHResultFromActualExceptionDataToRemoteHResult()
         {
+            string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
@@ -122,9 +126,10 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(svcEx.ActualExceptionData["HResult"], result.Data["RemoteHResult"]);
         }
 
-        [Theory, MemberData(nameof(KeysData))]
-        public void CopiesFabricErrorCodeFromActualExceptionDataToRemoteFabricErrorCode(string key)
+        [Fact]
+        public void CopiesFabricErrorCodeFromActualExceptionDataToRemoteFabricErrorCode()
         {
+            string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
@@ -132,9 +137,10 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(svcEx.ActualExceptionData["FabricErrorCode"], result.Data["RemoteFabricErrorCode"]);
         }
 
-        [Theory, MemberData(nameof(KeysData))]
-        public void CopiesActualExceptionStackTraceToRemoteStackTrace(string key)
+        [Fact]
+        public void CopiesActualExceptionStackTraceToRemoteStackTrace()
         {
+            string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
@@ -162,10 +168,13 @@ public abstract class FabricExceptionKnownTypesTest
         {
             string key = typeof(FabricException).FullName;
             ServiceException svcEx = NewServiceException(key);
+            // Pin to a non-default value: FabricErrorCode.Unknown == 0 is also the ctor default, so a fuzzy
+            // value that happens to be Unknown would pass even if the SUT regressed to always using 0L.
+            svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
 
-            Assert.Equal((FabricErrorCode)long.Parse(svcEx.ActualExceptionData["FabricErrorCode"]), result.ErrorCode);
+            Assert.Equal(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
         }
 
         // Selector exceptions use (message, inner) when an inner exception is supplied; ErrorCode is not passed
@@ -196,11 +205,14 @@ public abstract class FabricExceptionKnownTypesTest
         {
             string key = type.FullName;
             ServiceException svcEx = NewServiceException(key);
+            // Pin to a non-default value: FabricErrorCode.Unknown == 0 is also the ctor default, so a fuzzy
+            // value that happens to be Unknown would pass even if the SUT regressed to always using 0L.
+            svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
 
             FabricException result = sut[key].FromServiceExFunc(svcEx, []);
 
             Assert.Null(result.InnerException);
-            Assert.Equal((FabricErrorCode)long.Parse(svcEx.ActualExceptionData["FabricErrorCode"]), result.ErrorCode);
+            Assert.Equal(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
         }
     }
 
