@@ -71,7 +71,7 @@ public abstract class ActorServicePartitionClientTest
             _ = remotingClientFactory
                 .Setup(_ => _.GetClientAsync(
                     serviceUri,
-                    It.IsAny<ServicePartitionKey>(),
+                    It.Is<ServicePartitionKey>(key => key.Kind == sut.PartitionKey.Kind && Equals(key.Value, sut.PartitionKey.Value)),
                     TargetReplicaSelector.Default,
                     listenerName,
                     retrySettings,
