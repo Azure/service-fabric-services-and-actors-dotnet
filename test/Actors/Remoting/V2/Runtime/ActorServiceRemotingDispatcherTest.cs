@@ -136,7 +136,7 @@ public abstract class ActorServiceRemotingDispatcherTest
                 try
                 {
                     Task<IServiceRemotingResponseMessage> dispatchTask = sut.HandleRequestResponseAsync(requestContext, dispatchMessage.Object);
-                    await dispatchStarted.Task;
+                    _ = await dispatchStarted.Task;
 
                     var cancelHeaders = new Mock<IActorRemotingMessageHeaders>();
                     _ = cancelHeaders.SetupProperty(_ => _.ActorId, actorId);
