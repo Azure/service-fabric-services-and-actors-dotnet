@@ -52,7 +52,7 @@ public abstract class FabricExceptionConvertorTest
     public sealed class TryConvertToServiceException : FabricExceptionConvertorTest
     {
         // Method parameters
-        readonly FabricException originalException = Throw(new FabricException(fuzzy.String()));
+        readonly FabricException originalException = Throw(new FabricException(fuzzy.String(), FabricErrorCode.ServiceTooBusy));
 
         [Fact]
         public void ReturnsTrueAndBuildsServiceExceptionWhenExceptionTypeIsKnown()
