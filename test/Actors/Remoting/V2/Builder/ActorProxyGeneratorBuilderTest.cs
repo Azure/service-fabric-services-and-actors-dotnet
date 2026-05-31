@@ -2,6 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
+using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Moq;
@@ -11,6 +12,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 
 public abstract class ActorProxyGeneratorBuilderTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     readonly ActorProxyGeneratorBuilder sut;
     readonly ICodeBuilder codeBuilder = Mock.Of<ICodeBuilder>();
 
@@ -20,7 +23,7 @@ public abstract class ActorProxyGeneratorBuilderTest
     public sealed class CreateProxyGenerator : ActorProxyGeneratorBuilderTest
     {
         // Method parameters
-        readonly Type proxyInterfaceType = typeof(ITestActor);
+        readonly Type proxyInterfaceType = fuzzy.Type();
         readonly Type proxyActivatorType = typeof(TestProxyActivator);
 
         readonly ActorProxyGenerator result;
@@ -41,6 +44,4 @@ public abstract class ActorProxyGeneratorBuilderTest
             public ProxyBase CreateInstance() => throw new NotImplementedException();
         }
     }
-
-    public interface ITestActor : IActor;
 }
