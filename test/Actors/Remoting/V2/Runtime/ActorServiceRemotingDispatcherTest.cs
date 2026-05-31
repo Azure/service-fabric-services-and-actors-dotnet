@@ -271,15 +271,16 @@ public abstract class ActorServiceRemotingDispatcherTest
             [Fact]
             public async Task DispatchesToActorManager()
             {
+                IActorEventSubscriberProxy capturedProxy = null;
+                _ = actorManager
+                    .Setup(_ => _.SubscribeAsync(actorId, body.EventInterfaceId, It.IsAny<IActorEventSubscriberProxy>()))
+                    .Callback<ActorId, int, IActorEventSubscriberProxy>((_, _, p) => capturedProxy = p);
+
                 IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
                 Assert.Null(result);
-                actorManager.Verify(
-                    _ => _.SubscribeAsync(
-                        actorId,
-                        body.EventInterfaceId,
-                        It.Is<IActorEventSubscriberProxy>(p => p.Id == body.SubscriptionId && p.GetRemotingMessageBodyFactory() == callbackBodyFactory)),
-                    Times.Once);
+                Assert.Equal(body.SubscriptionId, capturedProxy.Id);
+                Assert.Same(callbackBodyFactory, capturedProxy.GetRemotingMessageBodyFactory());
                 actorManager.Verify(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
             }
 
