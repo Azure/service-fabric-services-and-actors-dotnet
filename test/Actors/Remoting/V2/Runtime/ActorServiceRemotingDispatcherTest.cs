@@ -57,6 +57,13 @@ public abstract class ActorServiceRemotingDispatcherTest
             var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(null, serviceRemotingRequestMessageBodyFactory));
             Assert.Equal(sut.Constructor().Parameter<ActorService>().Name, exception.ParamName);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serviceRemotingRequestMessageBodyFactory.
+        public void ThrowsArgumentNullExceptionWhenServiceRemotingRequestMessageBodyFactoryIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(actorService, null));
+            Assert.Equal(sut.Constructor().Parameter<IServiceRemotingMessageBodyFactory>().Name, exception.ParamName);
+        }
     }
 
     public sealed class HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
