@@ -132,8 +132,8 @@ public abstract class ActorServiceRemotingDispatcherTest
         [Fact]
         public async Task ReturnsNullWithoutDispatchingWhenCancellationRequested()
         {
-            var actorManager = Mock.Of<IActorManager>();
-            ReplaceActorManager(actorManager);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
             _ = headers.SetupProperty(_ => _.InterfaceId, fuzzy.Int32());
@@ -148,7 +148,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             Assert.Null(result);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
-            Mock.Get(actorManager).VerifyNoOtherCalls();
+            actorManager.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -175,8 +175,8 @@ public abstract class ActorServiceRemotingDispatcherTest
         [Fact]
         public async Task DispatchesSubscribeRequestToActorManager()
         {
-            var actorManager = Mock.Of<IActorManager>();
-            ReplaceActorManager(actorManager);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
             ActorId actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
@@ -198,20 +198,20 @@ public abstract class ActorServiceRemotingDispatcherTest
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Assert.Null(result);
-            Mock.Get(actorManager).Verify(
+            actorManager.Verify(
                 _ => _.SubscribeAsync(
                     actorId,
                     body.EventInterfaceId,
                     It.Is<IActorEventSubscriberProxy>(p => p.Id == body.SubscriptionId && p.GetRemotingMessageBodyFactory() == callbackBodyFactory)),
                 Times.Once);
-            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
+            actorManager.Verify(_ => _.SubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<IActorEventSubscriberProxy>()), Times.Once);
         }
 
         [Fact]
         public async Task DispatchesUnsubscribeRequestToActorManager()
         {
-            var actorManager = Mock.Of<IActorManager>();
-            ReplaceActorManager(actorManager);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
             ActorId actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
@@ -230,8 +230,8 @@ public abstract class ActorServiceRemotingDispatcherTest
             IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Assert.Null(result);
-            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId), Times.Once);
-            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<Guid>()), Times.Once);
+            actorManager.Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId), Times.Once);
+            actorManager.Verify(_ => _.UnsubscribeAsync(It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<Guid>()), Times.Once);
         }
 
         [Fact]
