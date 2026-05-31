@@ -49,6 +49,9 @@ public abstract class ActorServiceRemotingDispatcherTest
         sut = new ActorServiceRemotingDispatcher(actorService, serviceRemotingRequestMessageBodyFactory);
     }
 
+    void ReplaceActorManager(IActorManager manager) =>
+        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
+
     public sealed class Constructor : ActorServiceRemotingDispatcherTest
     {
         [Fact]
@@ -259,9 +262,6 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
         }
-
-        void ReplaceActorManager(IActorManager manager) =>
-            actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
     }
 
     public sealed class HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
@@ -281,7 +281,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
             actorDispatchHeaders.CallContext = fuzzy.String();
             Mock<IActorManager> actorManager = new();
-            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
+            ReplaceActorManager(actorManager.Object);
             var expected = Mock.Of<IServiceRemotingResponseMessageBody>();
             _ = actorManager
                 .Setup(_ => _.InvokeAsync(
@@ -305,7 +305,7 @@ public abstract class ActorServiceRemotingDispatcherTest
             actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
             actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
             Mock<IActorManager> actorManager = new();
-            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
+            ReplaceActorManager(actorManager.Object);
             var expected = new InvalidOperationException(fuzzy.String());
             _ = actorManager
                 .Setup(_ => _.InvokeAsync(
