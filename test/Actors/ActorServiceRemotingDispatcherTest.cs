@@ -56,7 +56,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new ActorServiceRemotingDispatcher(null, bodyFactory));
-            Assert.Equal("actorService", exception.ParamName);
+            Assert.Equal(typeof(ActorServiceRemotingDispatcher).Constructor().Parameter<ActorService>().Name, exception.ParamName);
         }
     }
 
@@ -113,7 +113,10 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(
                 () => sut.HandleRequestResponseAsync(requestContext, null));
-            Assert.Equal(nameof(requestMessage), exception.ParamName);
+            Assert.Equal(
+                sut.Method<Func<IServiceRemotingRequestContext, IServiceRemotingRequestMessage, Task<IServiceRemotingResponseMessage>>>()
+                    .Parameter<IServiceRemotingRequestMessage>().Name,
+                exception.ParamName);
         }
 
         [Fact]
@@ -243,6 +246,17 @@ public abstract class ActorServiceRemotingDispatcherTest
             _ = await Assert.ThrowsAsync<NotSupportedException>(
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. HandleRequestResponseAsync doesn't validate actorDispatchHeaders.
+        public async Task ThrowsArgumentNullExceptionWhenActorDispatchHeadersIsNull()
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(null, requestBody, cancellationToken));
+            Assert.Equal(
+                sut.Method<Func<ActorRemotingDispatchHeaders, IServiceRemotingRequestMessageBody, CancellationToken, Task<IServiceRemotingResponseMessageBody>>>()
+                    .Parameter<ActorRemotingDispatchHeaders>().Name,
+                exception.ParamName);
         }
     }
 }
