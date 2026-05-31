@@ -356,6 +356,55 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
+        public async Task ReturnsMessageWithSerializedHeaderAndBodyBuffers()
+        {
+            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
+                r.GetHeader() == Mock.Of<IServiceRemotingResponseMessageHeader>() &&
+                r.GetBody() == Mock.Of<IServiceRemotingResponseMessageBody>());
+            _ = serviceRemotingMessageHandler
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .ReturnsAsync(responseMessage);
+            var serializedHeaderBuffer = new ArraySegment<byte>([1, 2, 3]);
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
+                .Returns(Mock.Of<IMessageHeader>(h => h.GetSendBuffer() == serializedHeaderBuffer));
+            IEnumerable<ArraySegment<byte>> serializedBodyBuffers = [new ArraySegment<byte>([4, 5, 6])];
+            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
+                .Setup(_ => _.Serialize(It.IsAny<IServiceRemotingResponseMessageBody>()))
+                .Returns(Mock.Of<IOutgoingMessageBody>(b => b.GetSendBuffers() == serializedBodyBuffers));
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+            Assert.Equal(serializedHeaderBuffer, result.GetHeader().GetSendBuffer());
+            Assert.Same(serializedBodyBuffers, result.GetBody().GetBodyBuffers());
+        }
+
+        [Fact]
+        public async Task DisposingResultDisposesSerializedHeaderAndBody()
+        {
+            var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r =>
+                r.GetHeader() == Mock.Of<IServiceRemotingResponseMessageHeader>() &&
+                r.GetBody() == Mock.Of<IServiceRemotingResponseMessageBody>());
+            _ = serviceRemotingMessageHandler
+                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
+                .ReturnsAsync(responseMessage);
+            var serializedHeader = new Mock<IMessageHeader>();
+            _ = headerSerializer
+                .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
+                .Returns(serializedHeader.Object);
+            var serializedBody = new Mock<IOutgoingMessageBody>();
+            _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
+                .Setup(_ => _.Serialize(It.IsAny<IServiceRemotingResponseMessageBody>()))
+                .Returns(serializedBody.Object);
+
+            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+            result.Dispose();
+
+            serializedHeader.Verify(_ => _.Dispose(), Times.Once);
+            serializedBody.Verify(_ => _.Dispose(), Times.Once);
+        }
+
+        [Fact]
         public async Task ReturnsMessageWithHasRemoteExceptionHeaderWhenRemotingMessageHandlerThrows()
         {
             _ = serviceRemotingMessageHandler
