@@ -284,20 +284,6 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(ExpectedKeys.OrderBy(k => k), sut.Keys.OrderBy(k => k));
     }
 
-    public sealed class Values : FabricExceptionKnownTypesTest
-    {
-        [Fact]
-        public void HavePopulatedConvertorFuncDelegates()
-        {
-            foreach (var funcs in sut.Values)
-            {
-                Assert.NotNull(funcs.ToServiceExFunc);
-                Assert.NotNull(funcs.FromServiceExFunc);
-                Assert.NotNull(funcs.InnerExFunc);
-            }
-        }
-    }
-
     // All keys wire ToServiceExFunc to the same shared helper that reads GetType().FullName, Message,
     // StackTrace, HResult, and ErrorCode from the input. None of these vary by key, so a single
     // representative FabricException constructed directly (without relying on FromServiceExFunc)
@@ -355,6 +341,20 @@ public abstract class FabricExceptionKnownTypesTest
             ServiceException result = sut[key].ToServiceExFunc(original);
 
             Assert.Equal(((long)FabricErrorCode.ServiceTooBusy).ToString(), result.ActualExceptionData["FabricErrorCode"]);
+        }
+    }
+
+    public sealed class Values : FabricExceptionKnownTypesTest
+    {
+        [Fact]
+        public void HavePopulatedConvertorFuncDelegates()
+        {
+            foreach (var funcs in sut.Values)
+            {
+                Assert.NotNull(funcs.ToServiceExFunc);
+                Assert.NotNull(funcs.FromServiceExFunc);
+                Assert.NotNull(funcs.InnerExFunc);
+            }
         }
     }
 }
