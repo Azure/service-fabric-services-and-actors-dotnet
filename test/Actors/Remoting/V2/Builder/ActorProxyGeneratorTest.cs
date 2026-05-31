@@ -78,6 +78,8 @@ public abstract class ActorProxyGeneratorTest
         [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for remotingPartitionClient.
         public void ThrowsArgumentNullExceptionWhenRemotingPartitionClientIsNull()
         {
+            // CreateActorProxy passes remotingPartitionClient to ActorProxy.Initialize, which stores it
+            // without validation; failures surface only on later use. This test documents the expected guard.
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ActorProxy>());
             var exception = Assert.Throws<ArgumentNullException>(() => sut.CreateActorProxy(null, remotingMessageBodyFactory));
             Assert.Equal(nameof(remotingPartitionClient), exception.ParamName);
@@ -86,6 +88,8 @@ public abstract class ActorProxyGeneratorTest
         [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for remotingMessageBodyFactory.
         public void ThrowsArgumentNullExceptionWhenRemotingMessageBodyFactoryIsNull()
         {
+            // CreateActorProxy passes remotingMessageBodyFactory to ActorProxy.Initialize, which stores it
+            // without validation; failures surface only on later use. This test documents the expected guard.
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ActorProxy>());
             var exception = Assert.Throws<ArgumentNullException>(() => sut.CreateActorProxy(remotingPartitionClient, null));
             Assert.Equal(nameof(remotingMessageBodyFactory), exception.ParamName);
@@ -94,6 +98,9 @@ public abstract class ActorProxyGeneratorTest
         [Fact(Explicit = true)] // TODO: SUT bug. Should throw ArgumentException when proxyActivator returns non-ActorProxy.
         public void ThrowsArgumentExceptionWhenProxyActivatorReturnsNonActorProxy()
         {
+            // CreateActorProxy unconditionally casts the proxyActivator result to ActorProxy, so a non-ActorProxy
+            // ProxyBase produces an InvalidCastException leaking the cast detail instead of a descriptive
+            // ArgumentException identifying proxyActivator as the misconfigured collaborator.
             _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ProxyBase>());
             Assert.Throws<ArgumentException>(() => sut.CreateActorProxy(remotingPartitionClient, remotingMessageBodyFactory));
         }
