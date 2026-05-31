@@ -154,19 +154,21 @@ public abstract class FabricTransportMessageHandlerTest
     {
         // Method parameters
         readonly FabricTransportRequestContext requestContext = new(null, null);
-        readonly FabricTransportMessage requestTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
+        readonly FabricTransportMessage requesTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>())); // matches typo in IFabricTransportMessageHandler.HandleOneWay
 
         [Fact]
         public void ThrowsNotImplementedException() =>
-            _ = Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requestTransportMessage));
+            _ = Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requesTransportMessage));
     }
 
     public sealed class RequestResponseAsync : FabricTransportMessageHandlerTest
     {
+        // Method parameters
+        readonly FabricTransportRequestContext requestContext = new(null, null);
+        readonly FabricTransportMessage fabricTransportMessage;
+
         readonly Stream headerStream = Mock.Of<Stream>();
         readonly Stream bodyStream = Mock.Of<Stream>();
-        readonly FabricTransportMessage fabricTransportMessage;
-        readonly FabricTransportRequestContext requestContext = new(null, null);
         readonly IServiceRemotingRequestMessageHeader requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>();
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
 
