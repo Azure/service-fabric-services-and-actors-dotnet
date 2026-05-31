@@ -87,6 +87,64 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
 
         [Fact]
+        public async Task ForwardsRequestToActorManagerAndReturnsWrappedResponseBody()
+        {
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
+            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
+            ActorId actorId = fuzzy.ActorId();
+            string callContext = fuzzy.String();
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, actorId);
+            _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
+            _ = headers.SetupProperty(_ => _.MethodId, methodId);
+            _ = headers.SetupProperty(_ => _.CallContext, callContext);
+            var body = Mock.Of<IServiceRemotingRequestMessageBody>();
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(body);
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
+            var expected = Mock.Of<IServiceRemotingResponseMessageBody>();
+            _ = actorManager
+                .Setup(_ => _.InvokeAsync(actorId, details.Id, methodId, callContext, body, bodyFactory, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(expected);
+
+            IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
+
+            Assert.Same(expected, result.GetBody());
+            actorManager.Verify(
+                _ => _.InvokeAsync(
+                    It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+                    It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task PropagatesExceptionFromActorManagerInvokeAsync()
+        {
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
+            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
+            _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
+            _ = headers.SetupProperty(_ => _.MethodId, methodId);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+            Mock<IActorManager> actorManager = new();
+            ReplaceActorManager(actorManager.Object);
+            var expected = new InvalidOperationException(fuzzy.String());
+            _ = actorManager
+                .Setup(_ => _.InvokeAsync(
+                    It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+                    It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.FromException<IServiceRemotingResponseMessageBody>(expected));
+
+            var actual = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+
+            Assert.Same(expected, actual);
+        }
+
+        [Fact]
         public async Task ReturnsNullWithoutDispatchingWhenCancellationRequested()
         {
             var actorManager = Mock.Of<IActorManager>();
@@ -233,6 +291,52 @@ public abstract class ActorServiceRemotingDispatcherTest
 
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
+        }
+
+        [Fact]
+        public async Task ForwardsRequestToActorManagerAndReturnsResponseBody()
+        {
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
+            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+            Mock<IActorManager> actorManager = new();
+            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
+            var expected = Mock.Of<IServiceRemotingResponseMessageBody>();
+            _ = actorManager
+                .Setup(_ => _.InvokeAsync(
+                    actorDispatchHeaders.ActorId, details.Id, methodId, It.IsAny<string>(),
+                    requestBody, bodyFactory, cancellationToken))
+                .ReturnsAsync(expected);
+
+            IServiceRemotingResponseMessageBody actual = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
+
+            Assert.Same(expected, actual);
+            actorManager.Verify(
+                _ => _.InvokeAsync(
+                    It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+                    It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task PropagatesExceptionFromActorManagerInvokeAsync()
+        {
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+            Mock<IActorManager> actorManager = new();
+            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
+            var expected = new InvalidOperationException(fuzzy.String());
+            _ = actorManager
+                .Setup(_ => _.InvokeAsync(
+                    It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
+                    It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.FromException<IServiceRemotingResponseMessageBody>(expected));
+
+            var actual = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
+
+            Assert.Same(expected, actual);
         }
 
         [Fact]
