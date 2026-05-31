@@ -88,13 +88,13 @@ public abstract class FabricTransportMessageHandlerTest
         }
     }
 
-    public sealed class RequestResponse : FabricTransportMessageHandlerTest
+    public sealed class RequestResponseAsync : FabricTransportMessageHandlerTest
     {
 
         readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
         readonly FabricTransportRequestContext requestContext = new(null, null);
 
-        public RequestResponse()
+        public RequestResponseAsync()
         {
             // After creating SUT, we replace DiagnosticsSource with a mock
             sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
