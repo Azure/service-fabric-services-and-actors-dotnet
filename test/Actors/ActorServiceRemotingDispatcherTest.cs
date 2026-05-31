@@ -50,9 +50,6 @@ public abstract class ActorServiceRemotingDispatcherTest
         sut = new ActorServiceRemotingDispatcher(actorService, bodyFactory);
     }
 
-    internal void ReplaceActorManager(IActorManager manager) =>
-        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
-
     public sealed class Constructor : ActorServiceRemotingDispatcherTest
     {
         [Fact]
@@ -210,6 +207,9 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
         }
+
+        void ReplaceActorManager(IActorManager manager) =>
+            actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
     }
 
     public sealed class HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
