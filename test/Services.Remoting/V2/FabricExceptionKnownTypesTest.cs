@@ -217,6 +217,26 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
         }
 
+        // The 18-type "(message, inner)" branch does not pass FabricErrorCode to the constructor, so
+        // ErrorCode must stay at the type-specific ctor default regardless of ActualExceptionData. One
+        // representative key (FabricMissingFullBackupException, default ErrorCode == MissingFullBackup)
+        // covers the whole branch since all 18 types delegate to BCL ctors with the same signature.
+        [Fact]
+        public void SetsInnerExceptionAndLeavesErrorCodeAtTypeSpecificDefaultForMessageAndInnerBranch()
+        {
+            string key = typeof(FabricMissingFullBackupException).FullName;
+            var inner = new InvalidOperationException(fuzzy.String());
+            ServiceException svcEx = NewServiceException(key);
+            // Force a value distinct from the type-specific ctor default so the assertion below cannot
+            // accidentally match if the SUT regressed to passing FabricErrorCode from ActualExceptionData.
+            svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [inner]);
+
+            Assert.Same(inner, result.InnerException);
+            Assert.Equal(FabricErrorCode.MissingFullBackup, result.ErrorCode);
+        }
+
         static ServiceException NewServiceException(string actualExceptionType) =>
             new(actualExceptionType, fuzzy.String())
             {
