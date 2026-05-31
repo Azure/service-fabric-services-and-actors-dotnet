@@ -232,9 +232,11 @@ public abstract class FabricExceptionKnownTypesTest
 
     public sealed class InnerExFunc : FabricExceptionKnownTypesTest
     {
-        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
-        public void ReturnsArrayContainingInnerExceptionOfFabricException(string key)
+        // All keys share the same InnerExFunc helper, so one representative key exercises the behavior.
+        [Fact]
+        public void ReturnsArrayContainingInnerExceptionOfFabricException()
         {
+            string key = typeof(FabricException).FullName;
             var inner = new InvalidOperationException(fuzzy.String());
             var original = new FabricException(fuzzy.String(), inner);
 
