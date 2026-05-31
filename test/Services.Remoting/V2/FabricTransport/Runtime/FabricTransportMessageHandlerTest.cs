@@ -128,8 +128,8 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task EmitsDiagnosticEventsInExpectedOrder()
         {
             var sequence = new MockSequence();
-            var remotingMethodStartTime = currentTime.AddMinutes(1);
-            var transportMethodStartTime = currentTime.AddMinutes(2);
+            var remotingMethodStartTime = currentTime + fuzzy.TimeSpan().Seconds();
+            var transportMethodStartTime = remotingMethodStartTime + fuzzy.TimeSpan().Seconds();
 
             Action onSerializationBeginCallback = () => Mock.Get(clock).Setup(c => c.UtcNow).Returns(transportMethodStartTime);
             Action onRequestBeginCallback = () =>
@@ -147,9 +147,6 @@ public abstract class FabricTransportMessageHandlerTest
             Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(remotingMethodStartTime), Times.Once);
             Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
             Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(transportMethodStartTime), Times.Once);
-
-            // cleanup
-            _ = Mock.Get(clock).Setup(c => c.UtcNow).Returns(currentTime);
         }
 
         [Fact]
