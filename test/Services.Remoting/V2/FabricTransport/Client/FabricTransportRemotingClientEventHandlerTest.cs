@@ -38,7 +38,7 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
         public void ForwardsValueToClientPublishedByConnectionEvents()
         {
             sut.ListenerName = value;
-            Assert.Equal(value, RaiseOnConnected(sut).ListenerName);
+            Assert.Same(value, RaiseOnConnected(sut).ListenerName);
         }
     }
 
