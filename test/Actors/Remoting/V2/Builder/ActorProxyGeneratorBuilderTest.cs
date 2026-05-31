@@ -12,10 +12,10 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 
 public abstract class ActorProxyGeneratorBuilderTest
 {
-    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
-
     readonly ActorProxyGeneratorBuilder sut;
     readonly ICodeBuilder codeBuilder = Mock.Of<ICodeBuilder>();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     ActorProxyGeneratorBuilderTest() =>
         sut = new ActorProxyGeneratorBuilder(codeBuilder);
