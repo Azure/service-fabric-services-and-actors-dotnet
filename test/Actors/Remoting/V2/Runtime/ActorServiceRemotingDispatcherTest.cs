@@ -127,6 +127,7 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
 
             Assert.Same(expected, actual);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -322,6 +323,9 @@ public abstract class ActorServiceRemotingDispatcherTest
                     It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
                     It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()),
                 Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
@@ -342,6 +346,7 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
 
             Assert.Same(expected, actual);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]
