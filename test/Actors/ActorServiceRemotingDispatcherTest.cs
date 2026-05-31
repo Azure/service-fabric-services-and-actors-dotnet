@@ -252,10 +252,12 @@ public abstract class ActorServiceRemotingDispatcherTest
         [Fact]
         public async Task ThrowsMissingMethodExceptionWhenSubscriptionMethodIdIsUnknown()
         {
+            int methodId = ActorEventSubscription.SubscribeMethodId + fuzzy.SByte().Between(1, 5);
+            if (methodId == ActorEventSubscription.UnSubscribeMethodId) methodId++;
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
-            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            _ = headers.SetupProperty(_ => _.MethodId, methodId);
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
