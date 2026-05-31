@@ -68,7 +68,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public void HasClockField()
+        public void InitializesClockToSystemClock()
         {
             var field = sut.Field<IClock>();
 
