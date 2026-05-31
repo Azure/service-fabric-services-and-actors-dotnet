@@ -81,10 +81,8 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public void InitializesClockToSystemClock()
-        {
+        public void InitializesClockToSystemClock() =>
             _ = (SystemClock)sut.Field<IClock>().Value;
-        }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingMessageHandler; null causes NullReferenceException in RequestResponseAsync.
         public void ThrowsArgumentNullExceptionWhenRemotingMessageHandlerIsNull()
