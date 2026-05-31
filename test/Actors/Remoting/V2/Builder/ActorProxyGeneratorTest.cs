@@ -66,8 +66,8 @@ public abstract class ActorProxyGeneratorTest
 
         public CreateActorProxy()
         {
-            Mock<IServiceRemotingClientFactory> clientFactory = new() { DefaultValue = DefaultValue.Mock };
-            remotingPartitionClient = new ActorServicePartitionClient(clientFactory.Object, fuzzy.Uri(), fuzzy.ActorId());
+            IServiceRemotingClientFactory clientFactory = new Mock<IServiceRemotingClientFactory> { DefaultValue = DefaultValue.Mock }.Object;
+            remotingPartitionClient = new ActorServicePartitionClient(clientFactory, fuzzy.Uri(), fuzzy.ActorId());
         }
 
         [Fact]
