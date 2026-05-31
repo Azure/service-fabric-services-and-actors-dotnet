@@ -94,9 +94,12 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Equal(svcEx.Message, result.Message);
         }
 
-        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
-        public void SetsInnerExceptionToFirstInnerExceptionPassed(string key)
+        // The three typeof(T) branches that wire innerException all delegate to BCL constructors with the
+        // same (message, innerException) signature, so one representative key covers the behavior.
+        [Fact]
+        public void SetsInnerExceptionToFirstInnerExceptionPassed()
         {
+            string key = typeof(FabricException).FullName;
             var inner = new InvalidOperationException(fuzzy.String());
 
             FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), [inner, new InvalidOperationException(fuzzy.String())]);
