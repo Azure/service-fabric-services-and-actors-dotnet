@@ -3,7 +3,6 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
 using Inspector;
@@ -15,54 +14,56 @@ using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Diagnostics;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
 
-namespace Microsoft.ServiceFabric.Actors
+namespace Microsoft.ServiceFabric.Actors;
+
+public abstract class ActorServiceRemotingDispatcherTest
 {
-    public abstract class ActorServiceRemotingDispatcherTest
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    internal readonly IServiceRemotingMessageHandler sut;
+
+    internal readonly IDiagnostics diagnosticEvents = Mock.Of<IDiagnostics>();
+    internal readonly IClock clock = Mock.Of<IClock>();
+
+    readonly DateTime startTime = fuzzy.DateTime();
+
+    private ActorServiceRemotingDispatcherTest()
     {
-        static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+        _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
 
-        readonly internal ActorServiceRemotingDispatcher sut;
+        ActorService actorService = TestMocksRepository.GetActorService<TestActor>();
+        actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
+        _ = Mock.Get(clock).Setup(_ => _.UtcNow).Returns(startTime);
+        actorService.Field<IClock>().Set(clock);
+        actorService.Field<IDiagnostics>().Set(diagnosticEvents);
 
-        readonly internal IDiagnostics diagnosticEvents = Mock.Of<IDiagnostics>();
-        readonly internal IClock clock = Mock.Of<IClock>();
+        sut = new ActorServiceRemotingDispatcher(actorService, Mock.Of<IServiceRemotingMessageBodyFactory>());
+    }
 
-        readonly DateTime startTime = fuzzy.DateTime();
-
-        private ActorServiceRemotingDispatcherTest()
+    public sealed class HandleRequestResponseAsync : ActorServiceRemotingDispatcherTest
+    {
+        [Fact]
+        public async Task EmitsActorRequestProcessingStartAndFinishEvents()
         {
-            _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
 
-            ActorService actorService = TestMocksRepository.GetActorService<TestActor>();
-            actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
-            _ = Mock.Get(clock).Setup(_ => _.UtcNow).Returns(startTime);
-            actorService.Field<IClock>().Set(clock);
-            actorService.Field<IDiagnostics>().Set(diagnosticEvents);
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, ActorId.CreateRandom());
+            _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
+            _ = headers.SetupProperty(_ => _.MethodId, details.MethodNames[nameof(ITestActor.TestMethod)]);
+            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
-            sut = new ActorServiceRemotingDispatcher(actorService, Mock.Of<IServiceRemotingMessageBodyFactory>());
-        }
+            await sut.HandleRequestResponseAsync(Mock.Of<IServiceRemotingRequestContext>(), requestMessage.Object);
 
-        public sealed class HandleRequestResponseAsync : ActorServiceRemotingDispatcherTest
-        {
-            [Fact]
-            public async Task EmitsActorRequestProcessingStartAndFinishEvents()
-            {
-                var headers = new ActorRemotingDispatchHeaders
-                {
-                    ActorId = ActorId.CreateRandom(),
-                    ActorInterfaceName = typeof(ITestActor).FullName,
-                    MethodName = nameof(ITestActor.TestMethod),
-                };
-                IServiceRemotingRequestMessageBody body = Mock.Of<IServiceRemotingRequestMessageBody>();
-
-                await sut.HandleRequestResponseAsync(headers, body, TestContext.Current.CancellationToken);
-
-                Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
-                Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
-            }
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
         }
     }
 }
