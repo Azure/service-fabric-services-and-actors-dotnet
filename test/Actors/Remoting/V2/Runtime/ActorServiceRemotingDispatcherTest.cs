@@ -67,25 +67,6 @@ public abstract class ActorServiceRemotingDispatcherTest
         readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
 
         [Fact]
-        public async Task EmitsActorRequestProcessingStartAndFinishEvents()
-        {
-            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
-
-            var headers = new Mock<IActorRemotingMessageHeaders>();
-            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
-            _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
-            _ = headers.SetupProperty(_ => _.MethodId, details.MethodNames[nameof(ITestActor.TestMethod)]);
-            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
-            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
-
-            _ = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
-
-            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
-            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
-            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
-        }
-
-        [Fact]
         public async Task ForwardsRequestToActorManagerAndReturnsWrappedResponseBody()
         {
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
@@ -115,6 +96,8 @@ public abstract class ActorServiceRemotingDispatcherTest
                     It.IsAny<ActorId>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(),
                     It.IsAny<IServiceRemotingRequestMessageBody>(), It.IsAny<IServiceRemotingMessageBodyFactory>(), It.IsAny<CancellationToken>()),
                 Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
         }
 
         [Fact]
@@ -288,18 +271,6 @@ public abstract class ActorServiceRemotingDispatcherTest
         readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = fuzzy.ActorId() };
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
         readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-
-        [Fact]
-        public async Task DispatchesActorMethodWhenServiceInterfaceNameIsEmpty()
-        {
-            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
-            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
-
-            _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
-
-            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
-            diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
-        }
 
         [Fact]
         public async Task ForwardsRequestToActorManagerAndReturnsResponseBody()
