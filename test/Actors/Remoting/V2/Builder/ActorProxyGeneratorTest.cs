@@ -32,6 +32,15 @@ public abstract class ActorProxyGeneratorTest
 
     public sealed class Constructor : ActorProxyGeneratorTest
     {
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for proxyInterfaceType.
+        public void ThrowsArgumentNullExceptionWhenProxyInterfaceTypeIsNull()
+        {
+            // The constructor stores proxyInterfaceType without validation. This test documents the
+            // expected constructor-time guard.
+            var exception = Assert.Throws<ArgumentNullException>(() => new ActorProxyGenerator(null, proxyActivator.Object));
+            Assert.Equal(nameof(proxyInterfaceType), exception.ParamName);
+        }
+
         [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for proxyActivator.
         public void ThrowsArgumentNullExceptionWhenProxyActivatorIsNull()
         {
