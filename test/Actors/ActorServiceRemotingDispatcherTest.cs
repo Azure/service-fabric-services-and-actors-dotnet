@@ -218,7 +218,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         // Method parameters
         readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = fuzzy.ActorId() };
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
-        readonly CancellationToken cancellationToken = default;
+        readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         [Fact]
         public async Task DispatchesActorMethodWhenServiceInterfaceNameIsEmpty()
