@@ -30,27 +30,29 @@ public abstract class FabricTransportMessageHandlerTest
     readonly FabricTransportMessageHandler sut;
 
     // Constructor parameters
-    readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = (IServiceRemotingMessageHandler)new Mock<IServiceRemotingMessageHandler>() { DefaultValue = DefaultValue.Mock }.As<IDisposable>().Object;
+    readonly Mock<IServiceRemotingMessageHandler> serviceRemotingMessageHandler = new() { DefaultValue = DefaultValue.Mock };
     readonly IServiceRemotingMessageSerializersManager serializersManager = new Mock<IServiceRemotingMessageSerializersManager>() { DefaultValue = DefaultValue.Mock }.Object;
     readonly ExceptionSerializer exceptionSerializer = new([new DefaultExceptionConvertor()], new FabricTransportRemotingListenerSettings { RemotingExceptionDepth = 2 });
     readonly Guid partitionId = Guid.NewGuid();
     readonly long replicaOrInstanceId = fuzzy.Int64();
     readonly IMeterProvider<TimeSpan> meterProvider = new Mock<IMeterProvider<TimeSpan>>() { DefaultValue = DefaultValue.Mock }.Object;
 
-    readonly IDiagnosticEvents diagnosticEvents = Mock.Of<IDiagnosticEvents>();
-    readonly IServiceRemotingMessageHeaderSerializer headerSerializer;
+    readonly Mock<IDiagnosticEvents> diagnosticEvents = new();
+    readonly Mock<IServiceRemotingMessageHeaderSerializer> headerSerializer;
     readonly DateTime currentTime = fuzzy.DateTime();
     readonly IClock clock = Mock.Of<IClock>();
 
     FabricTransportMessageHandlerTest()
     {
-        headerSerializer = serializersManager.GetHeaderSerializer();
+        headerSerializer = Mock.Get(serializersManager.GetHeaderSerializer());
+
+        _ = serviceRemotingMessageHandler.As<IDisposable>();
 
         _ = Mock.Get(clock).Setup(c => c.UtcNow)
             .Returns(currentTime);
 
         sut = new FabricTransportMessageHandler(
-            serviceRemotingMessageHandler,
+            serviceRemotingMessageHandler.Object,
             serializersManager,
             exceptionSerializer,
             partitionId,
@@ -91,7 +93,7 @@ public abstract class FabricTransportMessageHandlerTest
         public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
-                serviceRemotingMessageHandler, null, exceptionSerializer, partitionId, replicaOrInstanceId, meterProvider));
+                serviceRemotingMessageHandler.Object, null, exceptionSerializer, partitionId, replicaOrInstanceId, meterProvider));
             Assert.Equal("serializersManager", exception.ParamName);
         }
 
@@ -99,7 +101,7 @@ public abstract class FabricTransportMessageHandlerTest
         public void ThrowsArgumentNullExceptionWhenExceptionConvertorHandlerIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
-                serviceRemotingMessageHandler, serializersManager, null, partitionId, replicaOrInstanceId, meterProvider));
+                serviceRemotingMessageHandler.Object, serializersManager, null, partitionId, replicaOrInstanceId, meterProvider));
             Assert.Equal("exceptionConvertorHandler", exception.ParamName);
         }
 
@@ -107,22 +109,22 @@ public abstract class FabricTransportMessageHandlerTest
         public void ThrowsArgumentNullExceptionWhenMeterProviderIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportMessageHandler(
-                serviceRemotingMessageHandler, serializersManager, exceptionSerializer, partitionId, replicaOrInstanceId, null));
+                serviceRemotingMessageHandler.Object, serializersManager, exceptionSerializer, partitionId, replicaOrInstanceId, null));
             Assert.Equal("meterProvider", exception.ParamName);
         }
     }
 
     public sealed class Dispose : FabricTransportMessageHandlerTest
     {
-        public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+        public Dispose() => sut.Field<IDiagnosticEvents>().Set(diagnosticEvents.Object);
 
         [Fact]
         public void DisposesAllDisposables()
         {
             sut.Dispose();
 
-            Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
-            Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
+            diagnosticEvents.Verify(d => d.Dispose(), Times.Once);
+            serviceRemotingMessageHandler.As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
         }
 
         [Fact]
@@ -164,7 +166,7 @@ public abstract class FabricTransportMessageHandlerTest
             fabricTransportMessage = new FabricTransportMessage(new FabricTransportRequestHeader(headerStream), new FabricTransportRequestBody(bodyStream));
 
             // After creating SUT, we replace DiagnosticsSource with a mock
-            sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
+            sut.Field<IDiagnosticEvents>().Set(diagnosticEvents.Object);
             sut.Field<IClock>().Set(clock);
         }
 
@@ -173,8 +175,8 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRequestResponseBegin(), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
         }
 
         [Fact]
@@ -182,8 +184,8 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(currentTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
+            diagnosticEvents.Verify(d => d.OnCreateTransportMessageEnd(currentTime), Times.Once);
         }
 
         [Fact]
@@ -191,8 +193,8 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(currentTime), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRemotingRequestBegin(), Times.Once);
+            diagnosticEvents.Verify(d => d.OnRemotingRequestEnd(currentTime), Times.Once);
         }
 
         [Fact]
@@ -200,7 +202,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(headerSerializer).Verify(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()), Times.Once);
+            headerSerializer.Verify(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()), Times.Once);
         }
 
         [Fact]
@@ -208,7 +210,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             int interfaceId = fuzzy.Int32();
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
-            _ = Mock.Get(headerSerializer)
+            _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
 
@@ -226,7 +228,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             _ = await sut.RequestResponseAsync(requestContext, inputMessage);
 
-            Mock.Get(serviceRemotingMessageHandler).Verify(
+            serviceRemotingMessageHandler.Verify(
                 _ => _.HandleRequestResponseAsync(
                     It.IsAny<IServiceRemotingRequestContext>(),
                     It.Is<IServiceRemotingRequestMessage>(m => m.GetBody() == null)),
@@ -238,7 +240,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>();
             var requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
-            _ = Mock.Get(headerSerializer)
+            _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
             _ = Mock.Get(serializersManager.GetRequestBodySerializer(0))
@@ -247,7 +249,7 @@ public abstract class FabricTransportMessageHandlerTest
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(serviceRemotingMessageHandler).Verify(
+            serviceRemotingMessageHandler.Verify(
                 _ => _.HandleRequestResponseAsync(
                     It.Is<IServiceRemotingRequestContext>(c => c is FabricTransportServiceRemotingRequestContext),
                     It.Is<IServiceRemotingRequestMessage>(m => m.GetHeader() == requestHeader && m.GetBody() == requestBody)),
@@ -259,13 +261,13 @@ public abstract class FabricTransportMessageHandlerTest
         {
             var responseHeader = Mock.Of<IServiceRemotingResponseMessageHeader>();
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetHeader() == responseHeader);
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ReturnsAsync(responseMessage);
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
-            Mock.Get(headerSerializer).Verify(_ => _.SerializeResponseHeader(responseHeader), Times.Once);
+            headerSerializer.Verify(_ => _.SerializeResponseHeader(responseHeader), Times.Once);
         }
 
         [Fact]
@@ -273,12 +275,12 @@ public abstract class FabricTransportMessageHandlerTest
         {
             int interfaceId = fuzzy.Int32();
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
-            _ = Mock.Get(headerSerializer)
+            _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
             var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetBody() == responseBody);
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ReturnsAsync(responseMessage);
 
@@ -291,7 +293,7 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public async Task ReturnsEmptyMessageWhenResponseIsNull()
         {
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ReturnsAsync((IServiceRemotingResponseMessage)null);
 
@@ -305,7 +307,7 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task ReturnsMessageWithEmptyBodyWhenResponseBodySerializerReturnsNull()
         {
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetBody() == Mock.Of<IServiceRemotingResponseMessageBody>());
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ReturnsAsync(responseMessage);
             _ = Mock.Get(serializersManager.GetResponseBodySerializer(0))
@@ -322,10 +324,10 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task ReturnsMessageWithDefaultHeaderBufferWhenResponseHeaderSerializerReturnsNull()
         {
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>();
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ReturnsAsync(responseMessage);
-            _ = Mock.Get(headerSerializer)
+            _ = headerSerializer
                 .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
                 .Returns((IMessageHeader)null);
 
@@ -341,11 +343,11 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public async Task ReturnsMessageWithHasRemoteExceptionHeaderWhenRemotingMessageHandlerThrows()
         {
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
             ServiceRemotingResponseMessageHeader actualHeader = null;
-            _ = Mock.Get(headerSerializer)
+            _ = headerSerializer
                 .Setup(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()))
                 .Callback<IServiceRemotingResponseMessageHeader>(h => actualHeader = (ServiceRemotingResponseMessageHeader)h)
                 .Returns(Mock.Of<IMessageHeader>());
@@ -361,7 +363,7 @@ public abstract class FabricTransportMessageHandlerTest
         public async Task ReturnsMessageWithSerializedExceptionBodyWhenRemotingMessageHandlerThrows()
         {
             var thrown = new InvalidOperationException(fuzzy.String());
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ThrowsAsync(thrown);
 
@@ -397,7 +399,7 @@ public abstract class FabricTransportMessageHandlerTest
             var inputMessage = new FabricTransportMessage(
                 new FabricTransportRequestHeader(default, () => headerDisposed = true),
                 new FabricTransportRequestBody([], () => bodyDisposed = true));
-            _ = Mock.Get(serviceRemotingMessageHandler)
+            _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.IsAny<IServiceRemotingRequestContext>(), It.IsAny<IServiceRemotingRequestMessage>()))
                 .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
 
