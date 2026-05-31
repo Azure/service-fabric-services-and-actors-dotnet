@@ -212,9 +212,11 @@ public abstract class FabricTransportMessageHandlerTest
                 .Setup(_ => _.SerializeResponseHeader(responseHeader))
                 .Returns(Mock.Of<IMessageHeader>(h => h.GetSendBuffer() == serializedHeaderBuffer));
             IEnumerable<ArraySegment<byte>> serializedBodyBuffers = [new ArraySegment<byte>([4, 5, 6])];
-            _ = Mock.Get(serializersManager.GetResponseBodySerializer(interfaceId))
-                .Setup(_ => _.Serialize(responseBody))
-                .Returns(Mock.Of<IOutgoingMessageBody>(b => b.GetSendBuffers() == serializedBodyBuffers));
+            var responseBodySerializer = Mock.Of<IServiceRemotingResponseMessageBodySerializer>(s =>
+                s.Serialize(responseBody) == Mock.Of<IOutgoingMessageBody>(b => b.GetSendBuffers() == serializedBodyBuffers));
+            _ = Mock.Get(serializersManager)
+                .Setup(_ => _.GetResponseBodySerializer(interfaceId))
+                .Returns(responseBodySerializer);
 
             var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
@@ -225,6 +227,7 @@ public abstract class FabricTransportMessageHandlerTest
                     It.IsAny<IServiceRemotingRequestContext>(),
                     It.IsAny<IServiceRemotingRequestMessage>()),
                 Times.Once);
+            Mock.Get(serializersManager).Verify(_ => _.GetResponseBodySerializer(interfaceId), Times.Once);
         }
 
         [Fact]
