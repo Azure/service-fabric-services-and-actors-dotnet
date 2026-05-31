@@ -3,10 +3,12 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Diagnostics;
+using Microsoft.ServiceFabric.Actors.Remoting;
 using Microsoft.ServiceFabric.Actors.Remoting.V2;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
@@ -24,7 +26,11 @@ public abstract class ActorServiceRemotingDispatcherTest
 {
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    internal readonly IServiceRemotingMessageHandler sut;
+    internal readonly ActorServiceRemotingDispatcher sut;
+
+    // Constructor parameters
+    internal readonly ActorService actorService;
+    internal readonly IServiceRemotingMessageBodyFactory bodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
     internal readonly IDiagnostics diagnosticEvents = Mock.Of<IDiagnostics>();
     internal readonly IClock clock = Mock.Of<IClock>();
@@ -35,17 +41,25 @@ public abstract class ActorServiceRemotingDispatcherTest
     {
         _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
 
-        ActorService actorService = TestMocksRepository.GetActorService<TestActor>();
+        actorService = TestMocksRepository.GetActorService<TestActor>();
         actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
         _ = Mock.Get(clock).Setup(_ => _.UtcNow).Returns(startTime);
         actorService.Field<IClock>().Set(clock);
         actorService.Field<IDiagnostics>().Set(diagnosticEvents);
 
-        sut = new ActorServiceRemotingDispatcher(actorService, Mock.Of<IServiceRemotingMessageBodyFactory>());
+        sut = new ActorServiceRemotingDispatcher(actorService, bodyFactory);
     }
 
-    public sealed class HandleRequestResponseAsync : ActorServiceRemotingDispatcherTest
+    internal void ReplaceActorManager(IActorManager manager) =>
+        actorService.Field<ActorManagerAdapter>().Get().ActorManager = manager;
+
+    public sealed class HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
+        : ActorServiceRemotingDispatcherTest
     {
+        // Method parameters
+        readonly IServiceRemotingRequestContext requestContext = Mock.Of<IServiceRemotingRequestContext>();
+        readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
+
         [Fact]
         public async Task EmitsActorRequestProcessingStartAndFinishEvents()
         {
@@ -55,15 +69,146 @@ public abstract class ActorServiceRemotingDispatcherTest
             _ = headers.SetupProperty(_ => _.ActorId, ActorId.CreateRandom());
             _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
             _ = headers.SetupProperty(_ => _.MethodId, details.MethodNames[nameof(ITestActor.TestMethod)]);
-            var requestMessage = new Mock<IServiceRemotingRequestMessage>();
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
-            await sut.HandleRequestResponseAsync(Mock.Of<IServiceRemotingRequestContext>(), requestMessage.Object);
+            await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
             Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
             Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(It.IsAny<DateTime>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task ThrowsArgumentNullExceptionWhenRequestMessageIsNull()
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(requestContext, null));
+            Assert.Equal("requestMessage", exception.ParamName);
+        }
+
+        [Fact]
+        public async Task ThrowsArgumentNullExceptionWhenRequestMessageHeaderIsNull()
+        {
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns((IServiceRemotingRequestMessageHeader)null);
+
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+            Assert.Equal("RequestMessageHeader", exception.ParamName);
+        }
+
+        [Fact]
+        public async Task DispatchesSubscribeRequestToActorManager()
+        {
+            var actorManager = Mock.Of<IActorManager>();
+            ReplaceActorManager(actorManager);
+            var actorId = ActorId.CreateRandom();
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, actorId);
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.SubscribeMethodId);
+            var body = new EventSubscriptionRequestBody
+            {
+                EventInterfaceId = fuzzy.Int32(),
+                SubscriptionId = Guid.NewGuid(),
+            };
+            var requestBody = new Mock<IServiceRemotingRequestMessageBody>();
+            _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
+            _ = Mock.Get(requestContext).Setup(_ => _.GetCallBackClient()).Returns(Mock.Of<IServiceRemotingCallbackClient>());
+
+            IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
+
+            Assert.Null(result);
+            Mock.Get(actorManager).Verify(_ => _.SubscribeAsync(actorId, body.EventInterfaceId, It.IsAny<IActorEventSubscriberProxy>()));
+        }
+
+        [Fact]
+        public async Task DispatchesUnsubscribeRequestToActorManager()
+        {
+            var actorManager = Mock.Of<IActorManager>();
+            ReplaceActorManager(actorManager);
+            var actorId = ActorId.CreateRandom();
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, actorId);
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, ActorEventSubscription.UnSubscribeMethodId);
+            var body = new EventSubscriptionRequestBody
+            {
+                EventInterfaceId = fuzzy.Int32(),
+                SubscriptionId = Guid.NewGuid(),
+            };
+            var requestBody = new Mock<IServiceRemotingRequestMessageBody>();
+            _ = requestBody.Setup(_ => _.GetParameter(0, "Value", typeof(EventSubscriptionRequestBody))).Returns(body);
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(requestBody.Object);
+
+            IServiceRemotingResponseMessage result = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
+
+            Assert.Null(result);
+            Mock.Get(actorManager).Verify(_ => _.UnsubscribeAsync(actorId, body.EventInterfaceId, body.SubscriptionId));
+        }
+
+        [Fact]
+        public async Task ThrowsMissingMethodExceptionWhenSubscriptionMethodIdIsUnknown()
+        {
+            var headers = new Mock<IActorRemotingMessageHeaders>();
+            _ = headers.SetupProperty(_ => _.ActorId, ActorId.CreateRandom());
+            _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
+            _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+
+            _ = await Assert.ThrowsAsync<MissingMethodException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+        }
+
+        [Fact]
+        public async Task DelegatesToBaseWhenHeaderIsNotActorRemotingMessageHeaders()
+        {
+            // Base ServiceRemotingMessageDispatcher.OnDispatch throws NotImplementedException for an
+            // unknown InterfaceId, confirming the request reached the base path instead of the actor pipeline.
+            _ = requestMessage.Setup(_ => _.GetHeader()).Returns(Mock.Of<IServiceRemotingRequestMessageHeader>());
+            _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
+
+            _ = await Assert.ThrowsAsync<NotImplementedException>(
+                () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Never);
+        }
+    }
+
+    public sealed class HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
+        : ActorServiceRemotingDispatcherTest
+    {
+        // Method parameters
+        readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = ActorId.CreateRandom() };
+        readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
+        readonly CancellationToken cancellationToken = default;
+
+        [Fact]
+        public async Task DispatchesActorMethodWhenServiceInterfaceNameIsEmpty()
+        {
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+
+            await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
+
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
+        }
+
+        [Fact]
+        public async Task DelegatesToBaseWhenServiceInterfaceNameIsSpecified()
+        {
+            // Base CreateServiceRemotingRequestMessageHeader throws NotSupportedException for an unknown
+            // ServiceInterfaceName, confirming the request reached the base path instead of CreateActorHeader.
+            actorDispatchHeaders.ServiceInterfaceName = fuzzy.String();
+            actorDispatchHeaders.MethodName = fuzzy.String();
+
+            _ = await Assert.ThrowsAsync<NotSupportedException>(
+                () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
+            Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Never);
         }
     }
 }
