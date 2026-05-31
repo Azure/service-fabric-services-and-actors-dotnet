@@ -72,6 +72,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             var field = sut.Field<IClock>();
 
+            Assert.NotNull(field.Value);
             _ = (SystemClock)field.Value;
         }
 
