@@ -59,10 +59,6 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
         readonly TimeSpan timeout = fuzzy.TimeSpan();
 
         [Fact]
-        public void DoesNotThrowWhenClientIdIsNotRegistered() =>
-            sut.DisconnectAsync(clientId, timeout);
-
-        [Fact]
         public async Task ReturnsCompletedTaskWhenClientIdIsNotRegistered()
         {
             Task task = sut.DisconnectAsync(clientId, timeout);
