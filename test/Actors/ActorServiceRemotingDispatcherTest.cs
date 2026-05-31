@@ -66,13 +66,13 @@ public abstract class ActorServiceRemotingDispatcherTest
             Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
 
             var headers = new Mock<IActorRemotingMessageHeaders>();
-            _ = headers.SetupProperty(_ => _.ActorId, ActorId.CreateRandom());
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
             _ = headers.SetupProperty(_ => _.InterfaceId, details.Id);
             _ = headers.SetupProperty(_ => _.MethodId, details.MethodNames[nameof(ITestActor.TestMethod)]);
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
             _ = requestMessage.Setup(_ => _.GetBody()).Returns(Mock.Of<IServiceRemotingRequestMessageBody>());
 
-            await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
+            _ = await sut.HandleRequestResponseAsync(requestContext, requestMessage.Object);
 
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Once);
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingFinish(startTime), Times.Once);
@@ -102,7 +102,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var actorManager = Mock.Of<IActorManager>();
             ReplaceActorManager(actorManager);
-            var actorId = ActorId.CreateRandom();
+            var actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
@@ -129,7 +129,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         {
             var actorManager = Mock.Of<IActorManager>();
             ReplaceActorManager(actorManager);
-            var actorId = ActorId.CreateRandom();
+            var actorId = fuzzy.ActorId();
             var headers = new Mock<IActorRemotingMessageHeaders>();
             _ = headers.SetupProperty(_ => _.ActorId, actorId);
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
@@ -154,7 +154,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         public async Task ThrowsMissingMethodExceptionWhenSubscriptionMethodIdIsUnknown()
         {
             var headers = new Mock<IActorRemotingMessageHeaders>();
-            _ = headers.SetupProperty(_ => _.ActorId, ActorId.CreateRandom());
+            _ = headers.SetupProperty(_ => _.ActorId, fuzzy.ActorId());
             _ = headers.SetupProperty(_ => _.InterfaceId, ActorEventSubscription.InterfaceId);
             _ = headers.SetupProperty(_ => _.MethodId, fuzzy.Int32());
             _ = requestMessage.Setup(_ => _.GetHeader()).Returns(headers.Object);
@@ -182,7 +182,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         : ActorServiceRemotingDispatcherTest
     {
         // Method parameters
-        readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = ActorId.CreateRandom() };
+        readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = fuzzy.ActorId() };
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
         readonly CancellationToken cancellationToken = default;
 
