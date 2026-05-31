@@ -261,6 +261,11 @@ public abstract class FabricTransportMessageHandlerTest
                     It.IsAny<IServiceRemotingRequestContext>(),
                     It.Is<IServiceRemotingRequestMessage>(m => m.GetBody() == null)),
                 Times.Once);
+            serviceRemotingMessageHandler.Verify(
+                _ => _.HandleRequestResponseAsync(
+                    It.IsAny<IServiceRemotingRequestContext>(),
+                    It.IsAny<IServiceRemotingRequestMessage>()),
+                Times.Once);
         }
 
         [Fact]
@@ -272,6 +277,11 @@ public abstract class FabricTransportMessageHandlerTest
                 _ => _.HandleRequestResponseAsync(
                     It.Is(ExpectedRequestContext),
                     It.Is(ExpectedRequestMessage)),
+                Times.Once);
+            serviceRemotingMessageHandler.Verify(
+                _ => _.HandleRequestResponseAsync(
+                    It.IsAny<IServiceRemotingRequestContext>(),
+                    It.IsAny<IServiceRemotingRequestMessage>()),
                 Times.Once);
         }
 
@@ -287,6 +297,7 @@ public abstract class FabricTransportMessageHandlerTest
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
             headerSerializer.Verify(_ => _.SerializeResponseHeader(responseHeader), Times.Once);
+            headerSerializer.Verify(_ => _.SerializeResponseHeader(It.IsAny<IServiceRemotingResponseMessageHeader>()), Times.Once);
         }
 
         [Fact]
@@ -309,6 +320,8 @@ public abstract class FabricTransportMessageHandlerTest
 
             Mock.Get(serializersManager.GetResponseBodySerializer(interfaceId))
                 .Verify(_ => _.Serialize(responseBody), Times.Once);
+            Mock.Get(serializersManager.GetResponseBodySerializer(interfaceId))
+                .Verify(_ => _.Serialize(It.IsAny<IServiceRemotingResponseMessageBody>()), Times.Once);
         }
 
         [Fact]
