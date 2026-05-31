@@ -51,13 +51,6 @@ public abstract class ActorProxyGeneratorTest
         }
     }
 
-    public sealed class ProxyInterfaceType : ActorProxyGeneratorTest
-    {
-        [Fact]
-        public void ReturnsValueInitializedByConstructor() =>
-            Assert.Same(proxyInterfaceType, sut.ProxyInterfaceType);
-    }
-
     public sealed class CreateActorProxy : ActorProxyGeneratorTest
     {
         // Method parameters
@@ -93,5 +86,12 @@ public abstract class ActorProxyGeneratorTest
             Assert.Same(remotingPartitionClient, proxy.ActorServicePartitionClientV2);
             Assert.Same(remotingMessageBodyFactory, proxy.ServiceRemotingMessageBodyFactory);
         }
+    }
+
+    public sealed class ProxyInterfaceType : ActorProxyGeneratorTest
+    {
+        [Fact]
+        public void ReturnsValueInitializedByConstructor() =>
+            Assert.Same(proxyInterfaceType, sut.ProxyInterfaceType);
     }
 }
