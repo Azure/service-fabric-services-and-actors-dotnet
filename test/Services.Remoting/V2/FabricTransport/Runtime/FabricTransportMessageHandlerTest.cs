@@ -270,6 +270,13 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.True(bodyDisposed);
         }
 
+        [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
+        public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
+        {
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
+            Assert.Equal("fabricTransportMessage", exception.ParamName);
+        }
+
         [Fact]
         public async Task LeavesRequestBodyNullWhenInputBodyIsNull()
         {
@@ -442,13 +449,6 @@ public abstract class FabricTransportMessageHandlerTest
 
             Assert.True(headerDisposed);
             Assert.True(bodyDisposed);
-        }
-
-        [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
-        public async Task ThrowsArgumentNullExceptionWhenFabricTransportMessageIsNull()
-        {
-            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(requestContext, null));
-            Assert.Equal("fabricTransportMessage", exception.ParamName);
         }
 
         [Fact]
