@@ -48,9 +48,9 @@ namespace Microsoft.ServiceFabric.Actors
             }
 
             [Fact]
-            public void EmitDiagnosticsOnHandleActorMethodDispatchAsync1()
+            public async Task EmitDiagnosticsOnHandleActorMethodDispatchAsync1()
             {
-                handleActorMethodDispatchAsync.Invoke(Mock.Of<IActorRemotingMessageHeaders>(), Mock.Of<IServiceRemotingRequestMessageBody>(), TestContext.Current.CancellationToken);
+                await Record.ExceptionAsync(() => handleActorMethodDispatchAsync.Invoke(Mock.Of<IActorRemotingMessageHeaders>(), Mock.Of<IServiceRemotingRequestMessageBody>(), TestContext.Current.CancellationToken));
 
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
