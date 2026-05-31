@@ -11,7 +11,6 @@ using Microsoft.ServiceFabric.Actors.Diagnostics;
 using Microsoft.ServiceFabric.Actors.Remoting;
 using Microsoft.ServiceFabric.Actors.Remoting.V2;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
-using Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Diagnostics;
@@ -20,7 +19,7 @@ using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
 
-namespace Microsoft.ServiceFabric.Actors;
+namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 
 public abstract class ActorServiceRemotingDispatcherTest
 {
