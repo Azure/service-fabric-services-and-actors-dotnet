@@ -73,7 +73,7 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public void AggregatesPerformanceCounterAndTelemetryDiagnosticEvents()
         {
-            var aggregated = (AggregatedDiagnosticEvents)sut.Field<IDiagnosticEvents>().Value;
+            var aggregated = Assert.IsType<AggregatedDiagnosticEvents>(sut.Field<IDiagnosticEvents>().Value);
             var registered = aggregated.Field<IEnumerable<IDiagnosticEvents>>().Value;
 
             Assert.Contains(registered, e => e is PerformanceCounterDiagnosticEvents);
@@ -85,8 +85,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             var field = sut.Field<IClock>();
 
-            Assert.NotNull(field.Value);
-            _ = (SystemClock)field.Value;
+            Assert.IsType<SystemClock>(field.Value);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingMessageHandler; null causes NullReferenceException in RequestResponseAsync.
