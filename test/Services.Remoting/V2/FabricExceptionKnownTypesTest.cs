@@ -282,7 +282,10 @@ public abstract class FabricExceptionKnownTypesTest
         [Fact]
         public void ContainExactlyExpectedExceptionTypeFullNames() =>
             Assert.Equal(ExpectedKeys.OrderBy(k => k), sut.Keys.OrderBy(k => k));
+    }
 
+    public sealed class Values : FabricExceptionKnownTypesTest
+    {
         [Fact]
         public void HavePopulatedConvertorFuncDelegates()
         {
