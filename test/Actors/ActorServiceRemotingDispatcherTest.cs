@@ -26,14 +26,14 @@ public abstract class ActorServiceRemotingDispatcherTest
 {
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    internal readonly ActorServiceRemotingDispatcher sut;
+    readonly ActorServiceRemotingDispatcher sut;
 
     // Constructor parameters
-    internal readonly ActorService actorService;
-    internal readonly IServiceRemotingMessageBodyFactory bodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
+    readonly ActorService actorService;
+    readonly IServiceRemotingMessageBodyFactory bodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
-    internal readonly Mock<IDiagnostics> diagnosticEvents = new();
-    internal readonly IClock clock = Mock.Of<IClock>();
+    readonly Mock<IDiagnostics> diagnosticEvents = new();
+    readonly IClock clock = Mock.Of<IClock>();
 
     readonly DateTime startTime = fuzzy.DateTime();
 
