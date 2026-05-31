@@ -30,7 +30,7 @@ public abstract class FabricTransportRemotingConnectionHandlerTest
         [Fact]
         public void RegistersCallbackRetrievableByClientId()
         {
-            sut.ConnectAsync(fabricTransportServiceRemotingCallback, timeout);
+            _ = sut.ConnectAsync(fabricTransportServiceRemotingCallback, timeout);
 
             Assert.Same(fabricTransportServiceRemotingCallback, sut.GetCallBack(clientId));
         }
