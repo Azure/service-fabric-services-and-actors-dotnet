@@ -74,6 +74,22 @@ public abstract class ActorProxyGeneratorTest
             Assert.Same(remotingPartitionClient, expected.ActorServicePartitionClientV2);
             Assert.Same(remotingMessageBodyFactory, expected.ServiceRemotingMessageBodyFactory);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for remotingPartitionClient.
+        public void ThrowsArgumentNullExceptionWhenRemotingPartitionClientIsNull()
+        {
+            _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ActorProxy>());
+            var exception = Assert.Throws<ArgumentNullException>(() => sut.CreateActorProxy(null, remotingMessageBodyFactory));
+            Assert.Equal(nameof(remotingPartitionClient), exception.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing ArgumentNullException validation for remotingMessageBodyFactory.
+        public void ThrowsArgumentNullExceptionWhenRemotingMessageBodyFactoryIsNull()
+        {
+            _ = proxyActivator.Setup(_ => _.CreateInstance()).Returns(Mock.Of<ActorProxy>());
+            var exception = Assert.Throws<ArgumentNullException>(() => sut.CreateActorProxy(remotingPartitionClient, null));
+            Assert.Equal(nameof(remotingMessageBodyFactory), exception.ParamName);
+        }
     }
 
     public sealed class ProxyInterfaceType : ActorProxyGeneratorTest
