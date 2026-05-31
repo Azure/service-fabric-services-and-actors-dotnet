@@ -102,9 +102,9 @@ public abstract class FabricExceptionConvertorTest
             try { throw e; }
             catch (FabricException caught) { return caught; }
         }
-    }
 
-    sealed class UnknownFabricException(string message) : FabricException(message)
-    {
+        sealed class UnknownFabricException(string message) : FabricException(message)
+        {
+        }
     }
 }
