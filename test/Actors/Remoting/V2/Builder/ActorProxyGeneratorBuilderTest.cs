@@ -6,9 +6,7 @@
 using System;
 using System.Threading.Tasks;
 using Inspector;
-using Microsoft.ServiceFabric.Actors.Remoting.Builder;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
-using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
 using Moq;
 using Xunit;
 
