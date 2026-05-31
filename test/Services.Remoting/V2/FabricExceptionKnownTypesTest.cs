@@ -141,6 +141,67 @@ public abstract class FabricExceptionKnownTypesTest
 
             Assert.Equal(svcEx.ActualExceptionStackTrace, result.Data["RemoteStackTrace"]);
         }
+
+        // FabricTransportCallbackNotFoundException's constructor takes only a message, so the supplied inner
+        // exception must be dropped rather than wired through.
+        [Fact]
+        public void DropsInnerExceptionForFabricTransportCallbackNotFoundException()
+        {
+            string key = typeof(FabricTransportCallbackNotFoundException).FullName;
+
+            FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Null(result.InnerException);
+        }
+
+        // Default branch (representative: FabricException) passes FabricErrorCode parsed from ActualExceptionData
+        // to the constructor. Verifying ErrorCode (not just the RemoteFabricErrorCode data entry) guards against
+        // the parsed value being silently replaced with 0L.
+        [Fact]
+        public void SetsErrorCodeFromActualExceptionDataForDefaultBranch()
+        {
+            string key = typeof(FabricException).FullName;
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal((FabricErrorCode)long.Parse(svcEx.ActualExceptionData["FabricErrorCode"]), result.ErrorCode);
+        }
+
+        // Selector exceptions use (message, inner) when an inner exception is supplied; ErrorCode is not passed
+        // to the constructor and therefore is not set from ActualExceptionData.
+        [Theory]
+        [InlineData(typeof(FabricInvalidPartitionSelectorException))]
+        [InlineData(typeof(FabricInvalidReplicaSelectorException))]
+        public void SetsInnerExceptionAndIgnoresErrorCodeForSelectorBranchWhenInnerProvided(Type type)
+        {
+            string key = type.FullName;
+            var inner = new InvalidOperationException(fuzzy.String());
+            ServiceException svcEx = NewServiceException(key);
+            // Force a non-default FabricErrorCode so the "not used as ctor arg" assertion below cannot
+            // accidentally match FabricErrorCode.Unknown (the ctor default when no error code is passed).
+            svcEx.ActualExceptionData["FabricErrorCode"] = ((long)FabricErrorCode.ServiceTooBusy).ToString();
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [inner]);
+
+            Assert.Same(inner, result.InnerException);
+            Assert.NotEqual(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
+        }
+
+        // Selector exceptions use (message, FabricErrorCode) when no inner exception is supplied.
+        [Theory]
+        [InlineData(typeof(FabricInvalidPartitionSelectorException))]
+        [InlineData(typeof(FabricInvalidReplicaSelectorException))]
+        public void SetsErrorCodeFromActualExceptionDataForSelectorBranchWhenInnerOmitted(Type type)
+        {
+            string key = type.FullName;
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, []);
+
+            Assert.Null(result.InnerException);
+            Assert.Equal((FabricErrorCode)long.Parse(svcEx.ActualExceptionData["FabricErrorCode"]), result.ErrorCode);
+        }
     }
 
     public sealed class InnerEx : FabricExceptionKnownTypesTest
