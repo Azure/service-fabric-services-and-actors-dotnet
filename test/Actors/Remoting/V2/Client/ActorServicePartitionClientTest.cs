@@ -134,7 +134,6 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(ActorEventSubscription.InterfaceId, headers.InterfaceId);
             Assert.Equal(ActorEventSubscription.SubscribeMethodId, headers.MethodId);
             Assert.Equal(ActorEventSubscription.SubscribeMethodName, headers.MethodName);
-            Assert.NotEqual(Guid.Empty, headers.RequestId);
             VerifySentExactlyOneRequest();
         }
 
@@ -157,6 +156,19 @@ public abstract class ActorServicePartitionClientTest
             var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
             Assert.True(LogContext.TryGet(out var context));
             Assert.Equal(headers.RequestId, context.RequestId);
+        }
+
+        [Fact]
+        public async Task GeneratesUniqueRequestIdPerCall()
+        {
+            await sut.SubscribeAsync(eventInterfaceId, subscriberId);
+            var first = ((ActorRemotingMessageHeaders)actualMessage.GetHeader()).RequestId;
+
+            await sut.SubscribeAsync(eventInterfaceId, subscriberId);
+            var second = ((ActorRemotingMessageHeaders)actualMessage.GetHeader()).RequestId;
+
+            Assert.NotEqual(Guid.Empty, first);
+            Assert.NotEqual(first, second);
         }
     }
 
@@ -172,7 +184,6 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(ActorEventSubscription.InterfaceId, headers.InterfaceId);
             Assert.Equal(ActorEventSubscription.UnSubscribeMethodId, headers.MethodId);
             Assert.Equal(ActorEventSubscription.UnSubscribeMethodName, headers.MethodName);
-            Assert.NotEqual(Guid.Empty, headers.RequestId);
             VerifySentExactlyOneRequest();
         }
 
@@ -195,6 +206,19 @@ public abstract class ActorServicePartitionClientTest
             var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
             Assert.True(LogContext.TryGet(out var context));
             Assert.Equal(headers.RequestId, context.RequestId);
+        }
+
+        [Fact]
+        public async Task GeneratesUniqueRequestIdPerCall()
+        {
+            await sut.UnsubscribeAsync(eventInterfaceId, subscriberId);
+            var first = ((ActorRemotingMessageHeaders)actualMessage.GetHeader()).RequestId;
+
+            await sut.UnsubscribeAsync(eventInterfaceId, subscriberId);
+            var second = ((ActorRemotingMessageHeaders)actualMessage.GetHeader()).RequestId;
+
+            Assert.NotEqual(Guid.Empty, first);
+            Assert.NotEqual(first, second);
         }
     }
 }
