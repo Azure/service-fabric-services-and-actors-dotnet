@@ -349,6 +349,48 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
 
         [Fact]
+        public async Task ForwardsActorDispatchHeadersCallContextToActorManager()
+        {
+            Assert.True(ActorCodeBuilder.TryGetKnownTypes(typeof(ITestActor).FullName, out var details));
+            int methodId = details.MethodNames[nameof(ITestActor.TestMethod)];
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+            actorDispatchHeaders.CallContext = fuzzy.String();
+            Mock<IActorManager> actorManager = new();
+            actorService.Field<ActorManagerAdapter>().Get().ActorManager = actorManager.Object;
+
+            _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
+
+            actorManager.Verify(
+                _ => _.InvokeAsync(
+                    actorDispatchHeaders.ActorId, details.Id, methodId, actorDispatchHeaders.CallContext,
+                    requestBody, bodyFactory, cancellationToken),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task ThrowsNotSupportedExceptionWhenActorInterfaceNameIsUnknown()
+        {
+            actorDispatchHeaders.ActorInterfaceName = fuzzy.String();
+            actorDispatchHeaders.MethodName = nameof(ITestActor.TestMethod);
+
+            _ = await Assert.ThrowsAsync<NotSupportedException>(
+                () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
+        }
+
+        [Fact]
+        public async Task ThrowsNotSupportedExceptionWhenMethodNameIsUnknown()
+        {
+            actorDispatchHeaders.ActorInterfaceName = typeof(ITestActor).FullName;
+            actorDispatchHeaders.MethodName = fuzzy.String();
+
+            _ = await Assert.ThrowsAsync<NotSupportedException>(
+                () => sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken));
+            diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
+        }
+
+        [Fact]
         public async Task DelegatesToBaseWhenServiceInterfaceNameIsSpecified()
         {
             // Base CreateServiceRemotingRequestMessageHeader throws NotSupportedException for an unknown
