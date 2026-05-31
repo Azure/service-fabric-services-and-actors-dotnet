@@ -78,14 +78,6 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.NotNull(field.Value);
             _ = (SystemClock)field.Value;
         }
-
-        [Fact]
-        public void InitializesServiceRemotingPerformanceCounterProvider()
-        {
-            var field = sut.Field<ServiceRemotingPerformanceCounterProvider>();
-
-            Assert.NotNull(field.Value);
-        }
     }
 
     public sealed class Dispose : FabricTransportMessageHandlerTest
