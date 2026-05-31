@@ -7,11 +7,9 @@ using System;
 using System.Threading.Tasks;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Remoting.Builder;
-using Microsoft.ServiceFabric.Actors.Remoting.Description;
-using Microsoft.ServiceFabric.Actors.Runtime;
-using Microsoft.ServiceFabric.Actors.Tests;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
+using Moq;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
@@ -19,7 +17,7 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 public abstract class ActorProxyGeneratorBuilderTest
 {
     readonly ActorProxyGeneratorBuilder sut;
-    readonly ICodeBuilder codeBuilder = new TestActorCodeBuilder();
+    readonly ICodeBuilder codeBuilder = Mock.Of<ICodeBuilder>();
 
     ActorProxyGeneratorBuilderTest() =>
         sut = new ActorProxyGeneratorBuilder(codeBuilder);
@@ -54,27 +52,5 @@ public abstract class ActorProxyGeneratorBuilderTest
     public interface ITestActor : IActor
     {
         Task TestAsync();
-    }
-
-    sealed class TestActorCodeBuilder : CodeBuilder
-    {
-        readonly MethodBodyTypesBuilder methodBodyTypesBuilder;
-        readonly MethodDispatcherBuilder<ActorMethodDispatcherBase> methodDispatcherBuilder;
-
-        public TestActorCodeBuilder()
-            : base(new ActorCodeBuilderNames("V2Test"))
-        {
-            methodBodyTypesBuilder = new MethodBodyTypesBuilder(this);
-            methodDispatcherBuilder = new MethodDispatcherBuilder<ActorMethodDispatcherBase>(this);
-        }
-
-        protected override MethodDispatcherBuildResult BuildMethodDispatcher(Type interfaceType) =>
-            methodDispatcherBuilder.Build(ActorInterfaceDescription.CreateUsingCRCId(interfaceType));
-
-        protected override MethodBodyTypesBuildResult BuildMethodBodyTypes(Type interfaceType) =>
-            methodBodyTypesBuilder.Build(ActorInterfaceDescription.CreateUsingCRCId(interfaceType));
-
-        protected override ProxyGeneratorBuildResult BuildProxyGenerator(Type interfaceType) =>
-            throw new NotSupportedException();
     }
 }
