@@ -5,6 +5,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Diagnostics;
 using Microsoft.ServiceFabric.Actors.Remoting.V2;
@@ -21,12 +22,14 @@ namespace Microsoft.ServiceFabric.Actors
 {
     public abstract class ActorServiceRemotingDispatcherTest
     {
+        static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
         readonly internal ActorServiceRemotingDispatcher sut;
 
         readonly internal IDiagnostics diagnosticEvents = Mock.Of<IDiagnostics>();
         readonly internal IClock clock = Mock.Of<IClock>();
 
-        readonly DateTime startTime = DateTime.Now;
+        readonly DateTime startTime = fuzzy.DateTime();
 
         private ActorServiceRemotingDispatcherTest()
         {
