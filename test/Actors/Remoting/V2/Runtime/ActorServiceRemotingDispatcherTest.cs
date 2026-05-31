@@ -533,7 +533,7 @@ public abstract class ActorServiceRemotingDispatcherTest
 
                 _ = await sut.HandleRequestResponseAsync(actorDispatchHeaders, requestBody, cancellationToken);
 
-                Assert.NotEmpty(capturedCallContext);
+                Assert.True(Guid.TryParse(capturedCallContext, out _), $"Expected a Guid, got '{capturedCallContext}'.");
             }
 
             [Fact]
