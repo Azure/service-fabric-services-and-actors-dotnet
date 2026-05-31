@@ -18,6 +18,7 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Compile Remove="**\*.cs" />
     <Compile Include="ActorEventSourceTest.cs" />
+    <Compile Include="ActorServiceRemotingDispatcherTest.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Client\ActorProxyEventExtensionsTest.cs" />
     <Compile Include="Client\ActorProxyFactoryTest.cs" />
@@ -38,12 +39,14 @@
     <Compile Include="Remoting\TestAssembly.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\Builder\ActorCodeBuilderTest.cs" />
+    <Compile Include="Remoting\V2\Builder\ActorEventProxyGeneratorBuilderTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDispatchHeadersTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingMessageHeaderSerializerTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingSerializationManagerTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingWrappingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\BasicDataContractActorHeaderSerializerTest.cs" />
     <Compile Include="Remoting\V2\Client\ActorEventSubscriberManagerTest.cs" />
+    <Compile Include="Remoting\V2\Client\ActorServicePartitionClientTest.cs" />
     <Compile Include="Remoting\V2\FabricTransport\Runtime\FabricTransportActorServiceRemotingListenerTest.cs" />
     <Compile Include="Remoting\V2\Runtime\ActorEventSubscriptionTest.cs" />
     <Compile Include="Remoting\V2\Runtime\ActorMethodDispatcherMapTest.cs" />
