@@ -102,6 +102,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
+            Assert.Equal(4, actual.Count);
             Assert.Same(exceptionConvertors.Single(), actual[0]);
             _ = (FabricActorExceptionConvertor)actual[1];
         }
@@ -116,6 +117,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
+            Assert.Equal(3, actual.Count);
             _ = (FabricActorExceptionConvertor)actual[0];
         }
 
@@ -156,6 +158,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
+            Assert.Equal(3, actual.Count);
             _ = (FabricActorExceptionConvertor)actual[0];
         }
     }
@@ -170,6 +173,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
+            Assert.Equal(3, actual.Count);
             _ = (FabricActorExceptionConvertor)actual[0];
         }
     }
