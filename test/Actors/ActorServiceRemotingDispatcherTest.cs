@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Diagnostics;
 using Microsoft.ServiceFabric.Actors.Remoting.V2;
+using Microsoft.ServiceFabric.Actors.Remoting.V2.Builder;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Actors.Tests;
@@ -29,28 +30,30 @@ namespace Microsoft.ServiceFabric.Actors
 
         public ActorServiceRemotingDispatcherTest()
         {
+            _ = ActorCodeBuilder.GetOrCreateMethodDispatcher(typeof(ITestActor));
+
             ActorService actorService = TestMocksRepository.GetActorService<TestActor>();
             actorService.InitializeInternal(new ActorMethodFriendlyNameBuilder(actorService.ActorTypeInformation));
             Mock.Get(clock).Setup(clock => clock.UtcNow).Returns(startTime);
+            actorService.Field<IClock>().Set(clock);
+            actorService.Field<IDiagnostics>().Set(diagnosticEvents);
 
             sut = new ActorServiceRemotingDispatcher(actorService, Mock.Of<IServiceRemotingMessageBodyFactory>());
-            sut.Field<IClock>().Set(clock);
-            sut.Field<IDiagnostics>().Set(diagnosticEvents);
         }
 
         public class Diagnostics : ActorServiceRemotingDispatcherTest
         {
-            readonly Func<IActorRemotingMessageHeaders, IServiceRemotingRequestMessageBody, CancellationToken, Task<IServiceRemotingResponseMessageBody>> handleActorMethodDispatchAsync;
-
-            public Diagnostics()
-            {
-                handleActorMethodDispatchAsync = sut.Method<Func<IActorRemotingMessageHeaders, IServiceRemotingRequestMessageBody, CancellationToken, Task<IServiceRemotingResponseMessageBody>>>("HandleActorMethodDispatchAsync");
-            }
-
             [Fact]
             public async Task EmitDiagnosticsOnHandleActorMethodDispatchAsync1()
             {
-                await Record.ExceptionAsync(() => handleActorMethodDispatchAsync.Invoke(Mock.Of<IActorRemotingMessageHeaders>(), Mock.Of<IServiceRemotingRequestMessageBody>(), TestContext.Current.CancellationToken));
+                var headers = new ActorRemotingDispatchHeaders
+                {
+                    ActorId = ActorId.CreateRandom(),
+                    ActorInterfaceName = typeof(ITestActor).FullName,
+                    MethodName = nameof(ITestActor.TestMethod),
+                };
+
+                await sut.HandleRequestResponseAsync(headers, Mock.Of<IServiceRemotingRequestMessageBody>(), TestContext.Current.CancellationToken);
 
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingStart(), Times.Once);
                 Mock.Get(diagnosticEvents).Verify(d => d.ActorRequestProcessingFinish(startTime), Times.Once);
