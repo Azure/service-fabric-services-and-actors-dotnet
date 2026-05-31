@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using Fuzzy;
 using Microsoft.ServiceFabric.FabricTransport;
+using Microsoft.ServiceFabric.FabricTransport.Client;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
 using Moq;
@@ -14,7 +15,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Client;
 
 public abstract class FabricTransportRemotingCallbackMessageHandlerTest
 {
-    readonly FabricTransportRemotingCallbackMessageHandler sut;
+    readonly IFabricTransportCallbackMessageHandler sut;
 
     // Constructor parameters
     readonly IServiceRemotingCallbackMessageHandler remotingCallbackClient = Mock.Of<IServiceRemotingCallbackMessageHandler>();
