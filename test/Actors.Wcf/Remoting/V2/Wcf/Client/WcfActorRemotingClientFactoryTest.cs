@@ -14,8 +14,10 @@ using Microsoft.ServiceFabric.Actors.Remoting.Client;
 using Microsoft.ServiceFabric.Actors.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Client;
 using Microsoft.ServiceFabric.Services.Communication.Client;
+using Microsoft.ServiceFabric.Services.Communication.Wcf.Client;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Wcf;
 using Moq;
 using Xunit;
 
@@ -115,6 +117,29 @@ public abstract class WcfActorRemotingClientFactoryTest
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
             _ = (FabricActorExceptionConvertor)actual[0];
+        }
+
+        [Fact]
+        public void AppendsActorRemotingExceptionHandlerToGivenExceptionHandlers()
+        {
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            Assert.Same(exceptionHandlers.Single(), actual[0]);
+            _ = (ActorRemotingExceptionHandler)actual[1];
+        }
+
+        [Fact]
+        public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers: null, exceptionConvertors,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            _ = (ActorRemotingExceptionHandler)actual[0];
         }
     }
 
