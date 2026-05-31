@@ -301,15 +301,12 @@ public abstract class FabricExceptionKnownTypesTest
     public sealed class Values : FabricExceptionKnownTypesTest
     {
         [Fact]
-        public void HavePopulatedConvertorFuncDelegates()
+        public void HavePopulatedConvertorFuncDelegates() => Assert.All(sut.Values, funcs =>
         {
-            foreach (var funcs in sut.Values)
-            {
-                Assert.NotNull(funcs.ToServiceExFunc);
-                Assert.NotNull(funcs.FromServiceExFunc);
-                Assert.NotNull(funcs.InnerExFunc);
-            }
-        }
+            Assert.NotNull(funcs.ToServiceExFunc);
+            Assert.NotNull(funcs.FromServiceExFunc);
+            Assert.NotNull(funcs.InnerExFunc);
+        });
     }
 
     // Independent expected list. Derived from typeof(T).FullName rather than the SUT dictionary so that
