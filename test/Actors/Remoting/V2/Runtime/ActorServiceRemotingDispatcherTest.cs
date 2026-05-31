@@ -66,13 +66,15 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
     }
 
-    public sealed class HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
+    public abstract class HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
         : ActorServiceRemotingDispatcherTest
     {
         // Method parameters
         readonly IServiceRemotingRequestContext requestContext = Mock.Of<IServiceRemotingRequestContext>();
         readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
 
+        public sealed class Default : HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
+        {
         [Fact]
         public async Task ReturnsNullWithoutDispatchingWhenCancellationRequested()
         {
@@ -262,13 +264,10 @@ public abstract class ActorServiceRemotingDispatcherTest
                 () => sut.HandleRequestResponseAsync(requestContext, requestMessage.Object));
             diagnosticEvents.Verify(_ => _.ActorRequestProcessingStart(), Times.Never);
         }
+        }
 
-        public abstract class SubscriptionRequest : ActorServiceRemotingDispatcherTest
+        public abstract class SubscriptionRequest : HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
         {
-            // Method parameters
-            readonly IServiceRemotingRequestContext requestContext = Mock.Of<IServiceRemotingRequestContext>();
-            readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
-
             readonly ActorId actorId = fuzzy.ActorId();
             readonly EventSubscriptionRequestBody body = new() { EventInterfaceId = fuzzy.Int32(), SubscriptionId = Guid.NewGuid() };
             readonly Mock<IActorManager> actorManager = new();
@@ -357,12 +356,8 @@ public abstract class ActorServiceRemotingDispatcherTest
             }
         }
 
-        public sealed class TestMethodCall : ActorServiceRemotingDispatcherTest
+        public sealed class TestMethodCall : HandleRequestResponseAsync_IServiceRemotingRequestContext_IServiceRemotingRequestMessage
         {
-            // Method parameters
-            readonly IServiceRemotingRequestContext requestContext = Mock.Of<IServiceRemotingRequestContext>();
-            readonly Mock<IServiceRemotingRequestMessage> requestMessage = new();
-
             readonly int interfaceId;
             readonly int methodId;
             readonly ActorId actorId = fuzzy.ActorId();
@@ -426,7 +421,7 @@ public abstract class ActorServiceRemotingDispatcherTest
         }
     }
 
-    public sealed class HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
+    public abstract class HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
         : ActorServiceRemotingDispatcherTest
     {
         // Method parameters
@@ -434,6 +429,8 @@ public abstract class ActorServiceRemotingDispatcherTest
         readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
         readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
+        public sealed class Default : HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
+        {
         [Fact]
         public async Task ThrowsNotSupportedExceptionWhenActorInterfaceNameIsUnknown()
         {
@@ -479,14 +476,10 @@ public abstract class ActorServiceRemotingDispatcherTest
                     .Parameter<ActorRemotingDispatchHeaders>().Name,
                 exception.ParamName);
         }
+        }
 
-        public sealed class TestMethodCall : ActorServiceRemotingDispatcherTest
+        public sealed class TestMethodCall : HandleRequestResponseAsync_ActorRemotingDispatchHeaders_IServiceRemotingRequestMessageBody_CancellationToken
         {
-            // Method parameters
-            readonly ActorRemotingDispatchHeaders actorDispatchHeaders = new() { ActorId = fuzzy.ActorId() };
-            readonly IServiceRemotingRequestMessageBody requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
-            readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-
             readonly int interfaceId;
             readonly int methodId;
             readonly Mock<IActorManager> actorManager = new();
