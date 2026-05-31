@@ -15,6 +15,7 @@ using Microsoft.ServiceFabric.Diagnostics;
 using Microsoft.ServiceFabric.Diagnostics.Metrics;
 using Microsoft.ServiceFabric.FabricTransport;
 using Microsoft.ServiceFabric.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Diagnostic;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
@@ -548,6 +549,33 @@ public abstract class FabricTransportMessageHandlerTest
 
             Assert.True(headerDisposed);
             Assert.True(bodyDisposed);
+        }
+
+        [Fact]
+        public async Task SetsLogContextRequestIdFromRequestHeaderBeforeDispatchingToRemotingMessageHandler()
+        {
+            LogContext.Clear();
+            try
+            {
+                var requestId = Guid.NewGuid();
+                var headerWithRequestId = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.RequestId == requestId);
+                _ = headerSerializer
+                    .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
+                    .Returns(headerWithRequestId);
+                var capturedRequestId = Guid.Empty;
+                _ = serviceRemotingMessageHandler
+                    .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.IsAny<IServiceRemotingRequestMessage>()))
+                    .Callback(() => capturedRequestId = LogContext.GetRequestIdOrDefault())
+                    .ReturnsAsync(Mock.Of<IServiceRemotingResponseMessage>());
+
+                _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
+
+                Assert.Equal(requestId, capturedRequestId);
+            }
+            finally
+            {
+                LogContext.Clear();
+            }
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. fabricTransportMessage not validated; null dereference throws NullReferenceException.
