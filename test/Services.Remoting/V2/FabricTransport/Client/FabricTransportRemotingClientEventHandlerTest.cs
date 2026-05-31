@@ -26,7 +26,7 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
         public void ForwardsValueToClientPublishedByConnectionEvents()
         {
             sut.Endpoint = value;
-            Assert.Same(value, RaiseOnConnected(sut).Endpoint);
+            Assert.Same(value, RaiseOnConnected().Endpoint);
         }
     }
 
@@ -38,7 +38,7 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
         public void ForwardsValueToClientPublishedByConnectionEvents()
         {
             sut.ListenerName = value;
-            Assert.Same(value, RaiseOnConnected(sut).ListenerName);
+            Assert.Same(value, RaiseOnConnected().ListenerName);
         }
     }
 
@@ -128,11 +128,11 @@ public abstract class FabricTransportRemotingClientEventHandlerTest
         public void ForwardsValueToClientPublishedByConnectionEvents()
         {
             sut.ResolvedServicePartition = value;
-            Assert.Same(value, RaiseOnConnected(sut).ResolvedServicePartition);
+            Assert.Same(value, RaiseOnConnected().ResolvedServicePartition);
         }
     }
 
-    static FabricTransportServiceRemotingClient RaiseOnConnected(FabricTransportRemotingClientEventHandler sut)
+    FabricTransportServiceRemotingClient RaiseOnConnected()
     {
         FabricTransportServiceRemotingClient client = null;
         sut.ClientConnected += (_, e) => client = e.Client;
