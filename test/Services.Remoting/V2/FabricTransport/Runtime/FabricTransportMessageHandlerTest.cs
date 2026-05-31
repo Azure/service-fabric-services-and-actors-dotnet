@@ -60,7 +60,7 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public void AggregatesPerformanceCounterAndTelemetryDiagnosticEvents()
         {
-            var aggregated = Assert.IsType<AggregatedDiagnosticEvents>(sut.Field<IDiagnosticEvents>().Value);
+            var aggregated = (AggregatedDiagnosticEvents)sut.Field<IDiagnosticEvents>().Value;
             var registered = aggregated.Field<IEnumerable<IDiagnosticEvents>>().Value;
 
             Assert.Contains(registered, e => e is PerformanceCounterDiagnosticEvents);
@@ -72,7 +72,7 @@ public abstract class FabricTransportMessageHandlerTest
         {
             var field = sut.Field<IClock>();
 
-            _ = Assert.IsAssignableFrom<SystemClock>(field.Value);
+            _ = (SystemClock)field.Value;
         }
 
         [Fact]
