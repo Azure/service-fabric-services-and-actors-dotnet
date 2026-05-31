@@ -73,7 +73,7 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public void AggregatesPerformanceCounterAndTelemetryDiagnosticEvents()
         {
-            var aggregated = Assert.IsType<AggregatedDiagnosticEvents>(sut.Field<IDiagnosticEvents>().Value);
+            var aggregated = (AggregatedDiagnosticEvents)sut.Field<IDiagnosticEvents>().Value;
             var registered = aggregated.Field<IEnumerable<IDiagnosticEvents>>().Value;
 
             Assert.Contains(registered, e => e is PerformanceCounterDiagnosticEvents);
@@ -83,9 +83,7 @@ public abstract class FabricTransportMessageHandlerTest
         [Fact]
         public void InitializesClockToSystemClock()
         {
-            var field = sut.Field<IClock>();
-
-            _ = Assert.IsType<SystemClock>(field.Value);
+            _ = (SystemClock)sut.Field<IClock>().Value;
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate remotingMessageHandler; null causes NullReferenceException in RequestResponseAsync.
@@ -344,11 +342,12 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ReturnsMessageWithHasRemoteExceptionHeaderWhenRemotingMessageHandlerThrows()
+        public async Task ReturnsExceptionMessageWhenRemotingMessageHandlerThrows()
         {
+            var thrown = new InvalidOperationException(fuzzy.String());
             _ = serviceRemotingMessageHandler
                 .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ThrowsAsync(new InvalidOperationException(fuzzy.String()));
+                .ThrowsAsync(thrown);
             ServiceRemotingResponseMessageHeader actualHeader = null;
             _ = headerSerializer
                 .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
@@ -360,18 +359,6 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.NotNull(result);
             Assert.NotNull(actualHeader);
             Assert.True(actualHeader.TryGetHeaderValue("HasRemoteException", out _));
-        }
-
-        [Fact]
-        public async Task ReturnsMessageWithSerializedExceptionBodyWhenRemotingMessageHandlerThrows()
-        {
-            var thrown = new InvalidOperationException(fuzzy.String());
-            _ = serviceRemotingMessageHandler
-                .Setup(_ => _.HandleRequestResponseAsync(It.Is(ExpectedRequestContext), It.Is(ExpectedRequestMessage)))
-                .ThrowsAsync(thrown);
-
-            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
             ArraySegment<byte> buffer = result.GetBody().GetBodyBuffers().Single();
             using var reader = XmlDictionaryReader.CreateBinaryReader(buffer.Array, buffer.Offset, buffer.Count, XmlDictionaryReaderQuotas.Max);
             var deserialized = (RemoteException2)new DataContractSerializer(typeof(RemoteException2)).ReadObject(reader);
@@ -415,11 +402,12 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ReturnsMessageWithHasRemoteExceptionHeaderWhenRequestMessageCreationThrows()
+        public async Task ReturnsExceptionMessageWhenRequestMessageCreationThrows()
         {
+            var thrown = new InvalidOperationException(fuzzy.String());
             _ = headerSerializer
                 .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
-                .Throws(new InvalidOperationException(fuzzy.String()));
+                .Throws(thrown);
             ServiceRemotingResponseMessageHeader actualHeader = null;
             _ = headerSerializer
                 .Setup(_ => _.SerializeResponseHeader(It.Is<IServiceRemotingResponseMessageHeader>(h => h is ServiceRemotingResponseMessageHeader)))
@@ -431,18 +419,6 @@ public abstract class FabricTransportMessageHandlerTest
             Assert.NotNull(result);
             Assert.NotNull(actualHeader);
             Assert.True(actualHeader.TryGetHeaderValue("HasRemoteException", out _));
-        }
-
-        [Fact]
-        public async Task ReturnsMessageWithSerializedExceptionBodyWhenRequestMessageCreationThrows()
-        {
-            var thrown = new InvalidOperationException(fuzzy.String());
-            _ = headerSerializer
-                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
-                .Throws(thrown);
-
-            var result = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
             ArraySegment<byte> buffer = result.GetBody().GetBodyBuffers().Single();
             using var reader = XmlDictionaryReader.CreateBinaryReader(buffer.Array, buffer.Offset, buffer.Count, XmlDictionaryReaderQuotas.Max);
             var deserialized = (RemoteException2)new DataContractSerializer(typeof(RemoteException2)).ReadObject(reader);
