@@ -64,13 +64,6 @@ public abstract class FabricExceptionKnownTypesTest
 
     public static IEnumerable<object[]> KeysData => ExpectedKeys.Select(k => new object[] { k });
 
-    // FabricTransportCallbackNotFoundException's constructor accepts only a message, so the inner exception
-    // passed to FromServiceExFunc is discarded.
-    static readonly string[] KeysWithMessageOnlyConstructor = [typeof(FabricTransportCallbackNotFoundException).FullName];
-
-    public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
-        ExpectedKeys.Except(KeysWithMessageOnlyConstructor).Select(k => new object[] { k });
-
     public sealed class FromServiceExFunc : FabricExceptionKnownTypesTest
     {
         [Theory, MemberData(nameof(KeysData))]
@@ -107,11 +100,14 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Same(inner, result.InnerException);
         }
 
-        // Covers the `innerExceptions == null` short-circuit in FromServiceException<T>, distinct from the
-        // empty-array path exercised by SetsErrorCodeFromActualExceptionDataForSelectorBranchWhenInnerOmitted.
-        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
-        public void LeavesInnerExceptionNullWhenInnerExceptionsIsNull(string key)
+        // Covers the `innerExceptions == null` short-circuit at the top of FromServiceException<T>. That
+        // extraction runs unconditionally before any type-specific branching, so one representative key
+        // suffices; the empty-array path is covered by SetsErrorCodeFromActualExceptionDataForSelectorBranchWhenInnerOmitted.
+        [Fact]
+        public void LeavesInnerExceptionNullWhenInnerExceptionsIsNull()
         {
+            string key = typeof(FabricException).FullName;
+
             FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), null);
 
             Assert.Null(result.InnerException);
