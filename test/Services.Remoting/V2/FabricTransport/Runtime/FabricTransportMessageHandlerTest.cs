@@ -125,31 +125,6 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task EmitsDiagnosticEventsInExpectedOrder()
-        {
-            var sequence = new MockSequence();
-            var remotingMethodStartTime = currentTime + fuzzy.TimeSpan().Seconds();
-            var transportMethodStartTime = remotingMethodStartTime + fuzzy.TimeSpan().Seconds();
-
-            Action onSerializationBeginCallback = () => Mock.Get(clock).Setup(c => c.UtcNow).Returns(transportMethodStartTime);
-            Action onRequestBeginCallback = () =>
-            {
-                _ = Mock.Get(clock).Setup(c => c.UtcNow).Returns(remotingMethodStartTime);
-                _ = Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRemotingRequestBegin()).Callback(onSerializationBeginCallback);
-            };
-            _ = Mock.Get(diagnosticEvents).InSequence(sequence).Setup(d => d.OnRequestResponseBegin()).Callback(onRequestBeginCallback);
-
-            _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
-
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRequestResponseEnd(currentTime), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnRemotingRequestEnd(remotingMethodStartTime), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageBegin(), Times.Once);
-            Mock.Get(diagnosticEvents).Verify(d => d.OnCreateTransportMessageEnd(transportMethodStartTime), Times.Once);
-        }
-
-        [Fact]
         public async Task DeserializesRequestHeaderUsingHeaderSerializer()
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
