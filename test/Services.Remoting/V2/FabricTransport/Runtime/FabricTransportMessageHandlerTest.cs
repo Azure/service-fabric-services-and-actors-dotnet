@@ -351,7 +351,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task DisposesInputMessageInFinally()
+        public async Task DisposesInputMessageOnSuccess()
         {
             bool headerDisposed = false;
             bool bodyDisposed = false;
