@@ -34,7 +34,7 @@ public abstract class FabricTransportMessageHandlerTest
     readonly DateTime currentTime = fuzzy.DateTime();
     readonly IClock clock = Mock.Of<IClock>();
 
-    public FabricTransportMessageHandlerTest()
+    FabricTransportMessageHandlerTest()
     {
         headerSerializer = serializersManager.GetHeaderSerializer();
 
