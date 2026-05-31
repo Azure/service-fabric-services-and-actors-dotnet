@@ -71,17 +71,6 @@ public abstract class FabricExceptionKnownTypesTest
     public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
         ExpectedKeys.Except(KeysWithMessageOnlyConstructor).Select(k => new object[] { k });
 
-    static ServiceException NewServiceException(string actualExceptionType) =>
-        new(actualExceptionType, fuzzy.String())
-        {
-            ActualExceptionStackTrace = fuzzy.String(),
-            ActualExceptionData = new Dictionary<string, string>
-            {
-                ["HResult"] = fuzzy.Int32().ToString(),
-                ["FabricErrorCode"] = ((long)fuzzy.Enum<FabricErrorCode>()).ToString(),
-            },
-        };
-
     public sealed class FromServiceEx : FabricExceptionKnownTypesTest
     {
         [Theory, MemberData(nameof(KeysData))]
@@ -214,6 +203,17 @@ public abstract class FabricExceptionKnownTypesTest
             Assert.Null(result.InnerException);
             Assert.Equal(FabricErrorCode.ServiceTooBusy, result.ErrorCode);
         }
+
+        static ServiceException NewServiceException(string actualExceptionType) =>
+            new(actualExceptionType, fuzzy.String())
+            {
+                ActualExceptionStackTrace = fuzzy.String(),
+                ActualExceptionData = new Dictionary<string, string>
+                {
+                    ["HResult"] = fuzzy.Int32().ToString(),
+                    ["FabricErrorCode"] = ((long)fuzzy.Enum<FabricErrorCode>()).ToString(),
+                },
+            };
     }
 
     public sealed class InnerEx : FabricExceptionKnownTypesTest
