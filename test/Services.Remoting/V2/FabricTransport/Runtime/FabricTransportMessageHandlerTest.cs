@@ -98,7 +98,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ShouldCallRequestResponseDiagnostics()
+        public async Task EmitsRequestResponseDiagnosticEvents()
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
@@ -107,7 +107,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ShouldCallTransportMessageDiagnostics()
+        public async Task EmitsCreateTransportMessageDiagnosticEvents()
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
@@ -116,7 +116,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ShouldCallRemotingMessageDiagnostics()
+        public async Task EmitsRemotingRequestDiagnosticEvents()
         {
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
 
@@ -125,7 +125,7 @@ public abstract class FabricTransportMessageHandlerTest
         }
 
         [Fact]
-        public async Task ShouldCallDiagnostics_InCorrectSequence()
+        public async Task EmitsDiagnosticEventsInExpectedOrder()
         {
             var sequence = new MockSequence();
             var remotingMethodStartTime = currentTime.AddMinutes(1);
