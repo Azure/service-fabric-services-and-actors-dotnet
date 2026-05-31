@@ -127,6 +127,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
 
+            Assert.Equal(4, actual.Count);
             Assert.Same(exceptionHandlers.Single(), actual[0]);
             _ = (ActorRemotingExceptionHandler)actual[1];
         }
@@ -141,6 +142,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
 
+            Assert.Equal(3, actual.Count);
             _ = (ActorRemotingExceptionHandler)actual[0];
         }
     }
