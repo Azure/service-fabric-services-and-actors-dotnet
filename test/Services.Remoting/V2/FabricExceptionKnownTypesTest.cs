@@ -14,10 +14,12 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2;
 
 public abstract class FabricExceptionKnownTypesTest
 {
+    readonly IDictionary<string, FabricExceptionKnownTypes.ConvertorFuncs> sut = FabricExceptionKnownTypes.ServiceExceptionConvertors;
+
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     // Independent expected list. Derived from typeof(T).FullName rather than the SUT dictionary so that
-    // removing an entry from the dictionary fails ContainsExactlyExpectedKeys instead of silently dropping theory cases.
+    // removing an entry from the dictionary fails the Keys test instead of silently dropping theory cases.
     static readonly string[] ExpectedKeys =
     [
         typeof(FabricException).FullName,
@@ -60,154 +62,12 @@ public abstract class FabricExceptionKnownTypesTest
         typeof(FabricTransportCallbackNotFoundException).FullName,
     ];
 
-    public sealed class ServiceExceptionConvertors : FabricExceptionKnownTypesTest
-    {
-        public static IEnumerable<object[]> Keys => ExpectedKeys.Select(k => new object[] { k });
+    public static IEnumerable<object[]> KeysData => ExpectedKeys.Select(k => new object[] { k });
 
-        [Fact]
-        public void ContainsExactlyExpectedKeys() =>
-            Assert.Equal(ExpectedKeys.OrderBy(k => k), FabricExceptionKnownTypes.ServiceExceptionConvertors.Keys.OrderBy(k => k));
-
-        [Theory, MemberData(nameof(Keys))]
-        public void FromServiceExFuncProducesFabricExceptionWhoseTypeFullNameMatchesKey(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-
-            FabricException result = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Equal(key, result.GetType().FullName);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void FromServiceExFuncCopiesMessageFromServiceException(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            ServiceException svcEx = NewServiceException(key);
-
-            FabricException result = funcs.FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Equal(svcEx.Message, result.Message);
-        }
-
-        // FabricTransportCallbackNotFoundException's constructor accepts only a message, so the inner exception
-        // passed to FromServiceExFunc is discarded.
-        public static IEnumerable<object[]> KeysAcceptingInnerException =>
-            ExpectedKeys.Where(k => k != typeof(FabricTransportCallbackNotFoundException).FullName).Select(k => new object[] { k });
-
-        [Theory, MemberData(nameof(KeysAcceptingInnerException))]
-        public void FromServiceExFuncSetsInnerExceptionToFirstInnerExceptionPassed(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            var inner = new InvalidOperationException(fuzzy.String());
-
-            FabricException result = funcs.FromServiceExFunc(NewServiceException(key), [inner, new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Same(inner, result.InnerException);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void FromServiceExFuncCopiesHResultFromActualExceptionDataToRemoteHResult(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            ServiceException svcEx = NewServiceException(key);
-
-            FabricException result = funcs.FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Equal(svcEx.ActualExceptionData["HResult"], result.Data["RemoteHResult"]);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void FromServiceExFuncCopiesFabricErrorCodeFromActualExceptionDataToRemoteFabricErrorCode(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            ServiceException svcEx = NewServiceException(key);
-
-            FabricException result = funcs.FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Equal(svcEx.ActualExceptionData["FabricErrorCode"], result.Data["RemoteFabricErrorCode"]);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void FromServiceExFuncCopiesActualExceptionStackTraceToRemoteStackTrace(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            ServiceException svcEx = NewServiceException(key);
-
-            FabricException result = funcs.FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
-
-            Assert.Equal(svcEx.ActualExceptionStackTrace, result.Data["RemoteStackTrace"]);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void ToServiceExFuncProducesServiceExceptionWithActualExceptionTypeMatchingKey(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            ServiceException result = funcs.ToServiceExFunc(original);
-
-            Assert.Equal(key, result.ActualExceptionType);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void ToServiceExFuncCopiesMessageFromFabricException(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            ServiceException result = funcs.ToServiceExFunc(original);
-
-            Assert.Equal(original.Message, result.Message);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void ToServiceExFuncCopiesStackTraceToActualExceptionStackTrace(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            ServiceException result = funcs.ToServiceExFunc(original);
-
-            Assert.Equal(original.StackTrace, result.ActualExceptionStackTrace);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void ToServiceExFuncCopiesHResultToActualExceptionData(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            ServiceException result = funcs.ToServiceExFunc(original);
-
-            Assert.Equal(original.HResult.ToString(), result.ActualExceptionData["HResult"]);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void ToServiceExFuncCopiesFabricErrorCodeToActualExceptionData(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
-
-            ServiceException result = funcs.ToServiceExFunc(original);
-
-            Assert.Equal(((long)original.ErrorCode).ToString(), result.ActualExceptionData["FabricErrorCode"]);
-        }
-
-        [Theory, MemberData(nameof(Keys))]
-        public void InnerExFuncReturnsArrayContainingInnerExceptionOfFabricException(string key)
-        {
-            FabricExceptionKnownTypes.ConvertorFuncs funcs = FabricExceptionKnownTypes.ServiceExceptionConvertors[key];
-            var inner = new InvalidOperationException(fuzzy.String());
-            FabricException original = funcs.FromServiceExFunc(NewServiceException(key), [inner]);
-
-            Exception[] result = funcs.InnerExFunc(original);
-
-            if (original.InnerException == null)
-                Assert.Null(result);
-            else
-                Assert.Same(original.InnerException, Assert.Single(result));
-        }
-    }
+    // FabricTransportCallbackNotFoundException's constructor accepts only a message, so the inner exception
+    // passed to FromServiceExFunc is discarded.
+    public static IEnumerable<object[]> KeysAcceptingInnerExceptionData =>
+        ExpectedKeys.Where(k => k != typeof(FabricTransportCallbackNotFoundException).FullName).Select(k => new object[] { k });
 
     static ServiceException NewServiceException(string actualExceptionType) =>
         new(actualExceptionType, fuzzy.String())
@@ -219,4 +79,142 @@ public abstract class FabricExceptionKnownTypesTest
                 ["FabricErrorCode"] = ((long)fuzzy.Enum<FabricErrorCode>()).ToString(),
             },
         };
+
+    public sealed class FromServiceEx : FabricExceptionKnownTypesTest
+    {
+        [Theory, MemberData(nameof(KeysData))]
+        public void ProducesFabricExceptionWhoseTypeFullNameMatchesKey(string key)
+        {
+            FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal(key, result.GetType().FullName);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesMessageFromServiceException(string key)
+        {
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal(svcEx.Message, result.Message);
+        }
+
+        [Theory, MemberData(nameof(KeysAcceptingInnerExceptionData))]
+        public void SetsInnerExceptionToFirstInnerExceptionPassed(string key)
+        {
+            var inner = new InvalidOperationException(fuzzy.String());
+
+            FabricException result = sut[key].FromServiceExFunc(NewServiceException(key), [inner, new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Same(inner, result.InnerException);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesHResultFromActualExceptionDataToRemoteHResult(string key)
+        {
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal(svcEx.ActualExceptionData["HResult"], result.Data["RemoteHResult"]);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesFabricErrorCodeFromActualExceptionDataToRemoteFabricErrorCode(string key)
+        {
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal(svcEx.ActualExceptionData["FabricErrorCode"], result.Data["RemoteFabricErrorCode"]);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesActualExceptionStackTraceToRemoteStackTrace(string key)
+        {
+            ServiceException svcEx = NewServiceException(key);
+
+            FabricException result = sut[key].FromServiceExFunc(svcEx, [new InvalidOperationException(fuzzy.String())]);
+
+            Assert.Equal(svcEx.ActualExceptionStackTrace, result.Data["RemoteStackTrace"]);
+        }
+    }
+
+    public sealed class InnerEx : FabricExceptionKnownTypesTest
+    {
+        [Theory, MemberData(nameof(KeysData))]
+        public void ReturnsArrayContainingInnerExceptionOfFabricException(string key)
+        {
+            var inner = new InvalidOperationException(fuzzy.String());
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [inner]);
+
+            Exception[] result = sut[key].InnerExFunc(original);
+
+            if (original.InnerException == null)
+                Assert.Null(result);
+            else
+                Assert.Same(original.InnerException, Assert.Single(result));
+        }
+    }
+
+    public sealed class Keys : FabricExceptionKnownTypesTest
+    {
+        [Fact]
+        public void ContainExactlyExpectedExceptionTypeFullNames() =>
+            Assert.Equal(ExpectedKeys.OrderBy(k => k), sut.Keys.OrderBy(k => k));
+    }
+
+    public sealed class ToServiceEx : FabricExceptionKnownTypesTest
+    {
+        [Theory, MemberData(nameof(KeysData))]
+        public void ProducesServiceExceptionWithActualExceptionTypeMatchingKey(string key)
+        {
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            ServiceException result = sut[key].ToServiceExFunc(original);
+
+            Assert.Equal(key, result.ActualExceptionType);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesMessageFromFabricException(string key)
+        {
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            ServiceException result = sut[key].ToServiceExFunc(original);
+
+            Assert.Equal(original.Message, result.Message);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesStackTraceToActualExceptionStackTrace(string key)
+        {
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            ServiceException result = sut[key].ToServiceExFunc(original);
+
+            Assert.Equal(original.StackTrace, result.ActualExceptionStackTrace);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesHResultToActualExceptionData(string key)
+        {
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            ServiceException result = sut[key].ToServiceExFunc(original);
+
+            Assert.Equal(original.HResult.ToString(), result.ActualExceptionData["HResult"]);
+        }
+
+        [Theory, MemberData(nameof(KeysData))]
+        public void CopiesFabricErrorCodeToActualExceptionData(string key)
+        {
+            FabricException original = sut[key].FromServiceExFunc(NewServiceException(key), [new InvalidOperationException(fuzzy.String())]);
+
+            ServiceException result = sut[key].ToServiceExFunc(original);
+
+            Assert.Equal(((long)original.ErrorCode).ToString(), result.ActualExceptionData["FabricErrorCode"]);
+        }
+    }
 }
