@@ -343,5 +343,22 @@ public abstract class FabricTransportMessageHandlerTest
             Mock.Get(diagnosticEvents).Verify(d => d.Dispose(), Times.Once);
             Mock.Get(serviceRemotingMessageHandler).As<IDisposable>().Verify(d => d.Dispose(), Times.Once);
         }
+
+        [Fact]
+        public void DoesNotThrowWhenRemotingMessageHandlerIsNotDisposable()
+        {
+            var nonDisposableHandler = Mock.Of<IServiceRemotingMessageHandler>();
+            var sutWithNonDisposableHandler = new FabricTransportMessageHandler(
+                nonDisposableHandler,
+                serializersManager,
+                exceptionSerializer,
+                partitionId,
+                replicaOrInstanceId,
+                meterProvider);
+
+            sutWithNonDisposableHandler.Dispose();
+
+            Assert.False(nonDisposableHandler is IDisposable);
+        }
     }
 }
