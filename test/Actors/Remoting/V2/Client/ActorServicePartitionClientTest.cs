@@ -105,6 +105,20 @@ public abstract class ActorServicePartitionClientTest
                 .Callback<IServiceRemotingRequestMessage>(message => actualMessage = message)
                 .ReturnsAsync(Mock.Of<IServiceRemotingResponseMessage>());
         }
+
+        protected void VerifySentExactlyOneRequest()
+        {
+            remotingClientFactory.Verify(
+                _ => _.GetClientAsync(
+                    It.IsAny<Uri>(),
+                    It.IsAny<ServicePartitionKey>(),
+                    It.IsAny<TargetReplicaSelector>(),
+                    It.IsAny<string>(),
+                    It.IsAny<OperationRetrySettings>(),
+                    It.IsAny<CancellationToken>()),
+                Times.Once);
+            client.Verify(_ => _.RequestResponseAsync(It.IsAny<IServiceRemotingRequestMessage>()), Times.Once);
+        }
     }
 
     public sealed class SubscribeAsync : SendsRequestThroughCommunicationClient
@@ -120,6 +134,7 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(ActorEventSubscription.SubscribeMethodId, headers.MethodId);
             Assert.Equal(ActorEventSubscription.SubscribeMethodName, headers.MethodName);
             Assert.NotEqual(Guid.Empty, headers.RequestId);
+            VerifySentExactlyOneRequest();
         }
 
         [Fact]
@@ -130,6 +145,7 @@ public abstract class ActorServicePartitionClientTest
             var body = (EventSubscriptionRequestBody)actualMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
             Assert.Equal(eventInterfaceId, body.EventInterfaceId);
             Assert.Equal(subscriberId, body.SubscriptionId);
+            VerifySentExactlyOneRequest();
         }
     }
 
@@ -146,6 +162,7 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(ActorEventSubscription.UnSubscribeMethodId, headers.MethodId);
             Assert.Equal(ActorEventSubscription.UnSubscribeMethodName, headers.MethodName);
             Assert.NotEqual(Guid.Empty, headers.RequestId);
+            VerifySentExactlyOneRequest();
         }
 
         [Fact]
@@ -156,6 +173,7 @@ public abstract class ActorServicePartitionClientTest
             var body = (EventSubscriptionRequestBody)actualMessage.GetBody().GetParameter(0, "Value", typeof(EventSubscriptionRequestBody));
             Assert.Equal(eventInterfaceId, body.EventInterfaceId);
             Assert.Equal(subscriberId, body.SubscriptionId);
+            VerifySentExactlyOneRequest();
         }
     }
 }
