@@ -328,7 +328,7 @@ public abstract class FabricTransportMessageHandlerTest
 
         [Fact]
         public void ThrowsNotImplementedException() =>
-            Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requestTransportMessage));
+            _ = Assert.Throws<NotImplementedException>(() => sut.HandleOneWay(requestContext, requestTransportMessage));
     }
 
     public sealed class Dispose : FabricTransportMessageHandlerTest
