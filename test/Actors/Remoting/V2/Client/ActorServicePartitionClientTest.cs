@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Fuzzy;
 using Microsoft.ServiceFabric.Actors.Remoting.V2.Runtime;
 using Microsoft.ServiceFabric.Actors.Tests;
+using Microsoft.ServiceFabric.Services;
 using Microsoft.ServiceFabric.Services.Client;
 using Microsoft.ServiceFabric.Services.Communication.Client;
 using Microsoft.ServiceFabric.Services.Remoting.V2;
@@ -147,6 +148,16 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(subscriberId, body.SubscriptionId);
             VerifySentExactlyOneRequest();
         }
+
+        [Fact]
+        public async Task PublishesRequestIdToLogContext()
+        {
+            await sut.SubscribeAsync(eventInterfaceId, subscriberId);
+
+            var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
+            Assert.True(LogContext.TryGet(out var context));
+            Assert.Equal(headers.RequestId, context.RequestId);
+        }
     }
 
     public sealed class UnsubscribeAsync : SendsRequestThroughCommunicationClient
@@ -174,6 +185,16 @@ public abstract class ActorServicePartitionClientTest
             Assert.Equal(eventInterfaceId, body.EventInterfaceId);
             Assert.Equal(subscriberId, body.SubscriptionId);
             VerifySentExactlyOneRequest();
+        }
+
+        [Fact]
+        public async Task PublishesRequestIdToLogContext()
+        {
+            await sut.UnsubscribeAsync(eventInterfaceId, subscriberId);
+
+            var headers = (ActorRemotingMessageHeaders)actualMessage.GetHeader();
+            Assert.True(LogContext.TryGet(out var context));
+            Assert.Equal(headers.RequestId, context.RequestId);
         }
     }
 }
