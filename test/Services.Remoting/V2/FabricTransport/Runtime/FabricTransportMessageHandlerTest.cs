@@ -128,11 +128,15 @@ public abstract class FabricTransportMessageHandlerTest
 
     public sealed class RequestResponseAsync : FabricTransportMessageHandlerTest
     {
-        readonly FabricTransportMessage fabricTransportMessage = new(new FabricTransportRequestHeader(Mock.Of<Stream>()), new FabricTransportRequestBody(Mock.Of<Stream>()));
+        readonly Stream headerStream = Mock.Of<Stream>();
+        readonly Stream bodyStream = Mock.Of<Stream>();
+        readonly FabricTransportMessage fabricTransportMessage;
         readonly FabricTransportRequestContext requestContext = new(null, null);
 
         public RequestResponseAsync()
         {
+            fabricTransportMessage = new FabricTransportMessage(new FabricTransportRequestHeader(headerStream), new FabricTransportRequestBody(bodyStream));
+
             // After creating SUT, we replace DiagnosticsSource with a mock
             sut.Field<IDiagnosticEvents>().Set(diagnosticEvents);
             sut.Field<IClock>().Set(clock);
@@ -179,7 +183,7 @@ public abstract class FabricTransportMessageHandlerTest
             int interfaceId = fuzzy.Int32();
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
             _ = Mock.Get(headerSerializer)
-                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
@@ -209,10 +213,10 @@ public abstract class FabricTransportMessageHandlerTest
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>();
             var requestBody = Mock.Of<IServiceRemotingRequestMessageBody>();
             _ = Mock.Get(headerSerializer)
-                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
             _ = Mock.Get(serializersManager.GetRequestBodySerializer(0))
-                .Setup(_ => _.Deserialize(It.IsAny<IIncomingMessageBody>()))
+                .Setup(_ => _.Deserialize(It.Is<IIncomingMessageBody>(b => b.GetReceivedBuffer() == bodyStream)))
                 .Returns(requestBody);
 
             _ = await sut.RequestResponseAsync(requestContext, fabricTransportMessage);
@@ -244,7 +248,7 @@ public abstract class FabricTransportMessageHandlerTest
             int interfaceId = fuzzy.Int32();
             var requestHeader = Mock.Of<IServiceRemotingRequestMessageHeader>(h => h.InterfaceId == interfaceId);
             _ = Mock.Get(headerSerializer)
-                .Setup(_ => _.DeserializeRequestHeaders(It.IsAny<IMessageHeader>()))
+                .Setup(_ => _.DeserializeRequestHeaders(It.Is<IMessageHeader>(h => h.GetReceivedBuffer() == headerStream)))
                 .Returns(requestHeader);
             var responseBody = Mock.Of<IServiceRemotingResponseMessageBody>();
             var responseMessage = Mock.Of<IServiceRemotingResponseMessage>(r => r.GetBody() == responseBody);
