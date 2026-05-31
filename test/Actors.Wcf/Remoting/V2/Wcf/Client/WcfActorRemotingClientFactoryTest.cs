@@ -25,7 +25,7 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Wcf.Client;
 
 public abstract class WcfActorRemotingClientFactoryTest
 {
-    readonly WcfActorRemotingClientFactory sut;
+    readonly IServiceRemotingClientFactory sut;
 
     // Constructor parameters
     readonly Binding clientBinding = null;
