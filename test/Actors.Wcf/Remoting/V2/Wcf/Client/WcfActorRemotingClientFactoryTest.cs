@@ -193,6 +193,18 @@ public abstract class WcfActorRemotingClientFactoryTest
                 servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
 
         [Fact]
+        public void UsesGivenSerializationProvider()
+        {
+            var expected = Mock.Of<IServiceRemotingMessageSerializationProvider>();
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, expected, useWrappedMessage);
+
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            Assert.Same(expected, manager.GetSerializationProvider());
+        }
+
+        [Fact]
         public void AppendsFabricActorExceptionConvertor()
         {
             var deserializer = sut.Field<ExceptionDeserializer>().Value;
@@ -245,18 +257,6 @@ public abstract class WcfActorRemotingClientFactoryTest
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             Assert.Same(traceId, wcfFactory.Property<string>().Value);
-        }
-
-        [Fact]
-        public void UsesGivenSerializationProvider()
-        {
-            var expected = Mock.Of<IServiceRemotingMessageSerializationProvider>();
-            var sut = new WcfActorRemotingClientFactory(
-                clientBinding, callbackClient, exceptionHandlers,
-                servicePartitionResolver, traceId, expected, useWrappedMessage);
-
-            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
-            Assert.Same(expected, manager.GetSerializationProvider());
         }
     }
 
