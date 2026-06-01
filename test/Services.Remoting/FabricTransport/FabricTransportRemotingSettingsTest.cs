@@ -30,6 +30,14 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(expected, sut.ConnectTimeout);
             Assert.Equal(expected, transportSettings.ConnectTimeout);
         }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            transportSettings.ConnectTimeout = expected;
+            Assert.Equal(expected, sut.ConnectTimeout);
+        }
     }
 
     public sealed class Constructor : FabricTransportRemotingSettingsTest
@@ -104,6 +112,14 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(expected, sut.KeepAliveTimeout);
             Assert.Equal(expected, transportSettings.KeepAliveTimeout);
         }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            transportSettings.KeepAliveTimeout = expected;
+            Assert.Equal(expected, sut.KeepAliveTimeout);
+        }
     }
 
     public sealed class LoadFrom : FabricTransportRemotingSettingsTest
@@ -126,6 +142,14 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(expected, sut.MaxConcurrentCalls);
             Assert.Equal(expected, transportSettings.MaxConcurrentCalls);
         }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            long expected = fuzzy.Int64();
+            transportSettings.MaxConcurrentCalls = expected;
+            Assert.Equal(expected, sut.MaxConcurrentCalls);
+        }
     }
 
     public sealed class MaxMessageSize : FabricTransportRemotingSettingsTest
@@ -137,6 +161,14 @@ public abstract class FabricTransportRemotingSettingsTest
             sut.MaxMessageSize = expected;
             Assert.Equal(expected, sut.MaxMessageSize);
             Assert.Equal(expected, transportSettings.MaxMessageSize);
+        }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            long expected = fuzzy.Int64();
+            transportSettings.MaxMessageSize = expected;
+            Assert.Equal(expected, sut.MaxMessageSize);
         }
     }
 
@@ -150,6 +182,14 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(expected, sut.MaxQueueSize);
             Assert.Equal(expected, transportSettings.MaxQueueSize);
         }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            long expected = fuzzy.Int64();
+            transportSettings.MaxQueueSize = expected;
+            Assert.Equal(expected, sut.MaxQueueSize);
+        }
     }
 
     public sealed class OperationTimeout : FabricTransportRemotingSettingsTest
@@ -162,6 +202,14 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(expected, sut.OperationTimeout);
             Assert.Equal(expected, transportSettings.OperationTimeout);
         }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            transportSettings.OperationTimeout = expected;
+            Assert.Equal(expected, sut.OperationTimeout);
+        }
     }
 
     public sealed class SecurityCredentials : FabricTransportRemotingSettingsTest
@@ -173,6 +221,14 @@ public abstract class FabricTransportRemotingSettingsTest
             sut.SecurityCredentials = expected;
             Assert.Same(expected, sut.SecurityCredentials);
             Assert.Same(expected, transportSettings.SecurityCredentials);
+        }
+
+        [Fact]
+        public void ReadsValueFromInnerSettings()
+        {
+            var expected = new WindowsCredentials();
+            transportSettings.SecurityCredentials = expected;
+            Assert.Same(expected, sut.SecurityCredentials);
         }
     }
 
