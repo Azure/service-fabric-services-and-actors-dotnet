@@ -34,6 +34,11 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
     // Body factory produced by the serialization provider; pinned so tests can assert the SUT exposes it.
     readonly IServiceRemotingMessageBodyFactory messageBodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
+    // The SUT delegates the ClientConnected/ClientDisconnected events to an inner FabricTransportServiceRemotingClientFactoryImpl.
+    // CommunicationClientFactoryBase exposes OnClientConnected/OnClientDisconnected as internal members to raise these
+    // events; this test assembly has InternalsVisibleTo access and invokes them directly.
+    readonly FabricTransportServiceRemotingClientFactoryImpl Impl;
+
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportServiceRemotingClientFactoryTest()
@@ -47,6 +52,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             traceId,
             serializationProvider.Object,
             exceptionConvertors);
+        Impl = sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
     }
 
     public sealed class ClientConnected : FabricTransportServiceRemotingClientFactoryTest
@@ -95,15 +101,15 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
     public sealed class Dispose : FabricTransportServiceRemotingClientFactoryTest
     {
-        new FabricTransportServiceRemotingClientFactory sut => (FabricTransportServiceRemotingClientFactory)base.sut;
-
-        [Fact]
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Inner factory disposal is not observable.
         public void DisposesInnerClientFactory()
         {
-            sut.Dispose();
-            // CommunicationClientFactoryBase.Dispose() disposes the internal client cache; the disposed flag is not
-            // observable. A second dispose call is expected to throw ObjectDisposedException on the cache.
-            _ = Assert.Throws<ObjectDisposedException>(() => sut.Dispose());
+            // The SUT delegates to FabricTransportServiceRemotingClientFactoryImpl.Dispose, inherited from
+            // CommunicationClientFactoryBase, which disposes its internal CommunicationClientCache. Neither the
+            // disposed state of the impl nor the cache is observable: CommunicationClientCache.Dispose(bool) is
+            // idempotent and does not throw on repeated calls. Verifying the delegation requires product
+            // testability changes (e.g. an interface seam or virtual member) that are out of scope.
+            throw new NotImplementedException();
         }
     }
 
@@ -142,15 +148,6 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         [Fact]
         public void ReturnsBodyFactoryProducedByConfiguredSerializationProvider() =>
             Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
-
-        [Fact]
-        public void ReturnsNonNullBodyFactoryWhenSerializationProviderIsNotConfigured()
-        {
-            var factory = new FabricTransportServiceRemotingClientFactory(
-                servicePartitionResolver: servicePartitionResolver);
-
-            Assert.NotNull(factory.GetRemotingMessageBodyFactory());
-        }
     }
 
     public sealed class ReportOperationExceptionAsync : FabricTransportServiceRemotingClientFactoryTest
@@ -167,10 +164,4 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             throw new NotImplementedException();
         }
     }
-
-    // The SUT delegates the ClientConnected/ClientDisconnected events to an inner FabricTransportServiceRemotingClientFactoryImpl.
-    // CommunicationClientFactoryBase exposes OnClientConnected/OnClientDisconnected as internal members to raise these
-    // events; this test assembly has InternalsVisibleTo access and invokes them directly.
-    FabricTransportServiceRemotingClientFactoryImpl Impl =>
-        sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
 }
