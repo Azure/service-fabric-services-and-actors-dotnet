@@ -5,94 +5,94 @@
 
 using System;
 using System.Collections.Generic;
-using Moq;
-using Inspector;
-using Xunit;
-using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
+using System.Collections.ObjectModel;
 using System.Fabric;
 using System.Fabric.Description;
-using System.Collections.ObjectModel;
-using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
-using Microsoft.ServiceFabric.Services.Remoting.V2.Wcf.Runtime;
+using System.ServiceModel.Channels;
+using Inspector;
 using Microsoft.ServiceFabric.Actors.Runtime;
-using Microsoft.ServiceFabric.Actors;
-using System.Threading.Tasks;
+using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Wcf.Runtime;
+using Moq;
+using Xunit;
 
 namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Wcf.Runtime;
 
 public abstract class WcfActorServiceRemotingListenerTest
 {
-    public class Constructor
+    readonly WcfActorServiceRemotingListener sut;
+
+    // Constructor parameters
+    readonly ActorService actorService;
+    readonly Binding listenerBinding = null;
+    readonly bool useWrappedMessage = false;
+    readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
+    readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = 4 };
+
+    WcfActorServiceRemotingListenerTest()
+    {
+        var endpoints = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
+        var activationContext = Mock.Of<ICodePackageActivationContext>();
+        Mock.Get(activationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
+        Mock.Get(activationContext).Setup(c => c.ApplicationName).Returns("fabric:/DummyApp");
+        Mock.Get(activationContext).Setup(c => c.ApplicationTypeName).Returns("fabric:/DummyApp");
+
+        var serviceContext = new StatefulServiceContext(
+            new NodeContext("NodeName", new NodeId(0, 1), 0, "NodeType", "127.0.0.1"),
+            activationContext,
+            "DummyServiceType",
+            new Uri("fabric:/DummyApp/DummyService"),
+            null,
+            Guid.NewGuid(),
+            1L);
+
+        actorService = new ActorService(
+            serviceContext,
+            ActorTypeInformation.Get(typeof(DummyActor)),
+            null,
+            null,
+            null,
+            new ActorServiceSettings());
+
+        sut = new WcfActorServiceRemotingListener(
+            actorService,
+            listenerBinding,
+            useWrappedMessage,
+            exceptionConvertors,
+            settings);
+    }
+
+    public sealed class Constructor_ActorService_Binding_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings : WcfActorServiceRemotingListenerTest
     {
         [Fact]
-        public void CreatesWcfActorServiceRemotingListenerWithGivenExceptionConvertors()
+        public void PrependsGivenExceptionConvertorsToDefaultConvertors()
         {
-            // Arrange
-            var exceptionConvertors = new List<IExceptionConvertor> { new SystemExceptionConvertor() };
-            var settings = new WcfRemotingListenerSettings
-            {
-                RemotingExceptionDepth = 4
-            };
+            WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = wcfRemotingService.Field<ExceptionSerializer>().Value;
+            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
 
-            var mockEndpointsCollection = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
-            var mockCodePackageActivationContext = Mock.Of<ICodePackageActivationContext>();
-            Mock.Get(mockCodePackageActivationContext).Setup(c => c.GetEndpoints()).Returns(mockEndpointsCollection);
-            Mock.Get(mockCodePackageActivationContext).Setup(c => c.ApplicationName).Returns("fabric:/DummyApp");
-            Mock.Get(mockCodePackageActivationContext).Setup(c => c.ApplicationTypeName).Returns("fabric:/DummyApp");
+            Assert.Equal(5, actual.Count);
+            Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], actual[0]);
+            _ = (FabricActorExceptionConvertor)actual[1];
+            _ = (SystemExceptionConvertor)actual[2];
+            _ = (FabricExceptionConvertor)actual[3];
+            _ = (DefaultExceptionConvertor)actual[4];
+        }
 
-            var statefulServiceContext = new StatefulServiceContext(
-                new NodeContext("NodeName", new NodeId(0, 1), 0, "NodeType", "127.0.0.1"),
-                mockCodePackageActivationContext,
-                "DummyServiceType",
-                new Uri("fabric:/DummyApp/DummyService"),
-                null,
-                Guid.NewGuid(),
-                1L
-            );
+        [Fact]
+        public void PassesGivenSettingsToExceptionSerializer()
+        {
+            WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = wcfRemotingService.Field<ExceptionSerializer>().Value;
 
-            ActorTypeInformation actorTypeInfo = ActorTypeInformation.Get(typeof(DummyActor));
-
-            ActorService dummyActorService = new ActorService(
-                statefulServiceContext,
-                actorTypeInfo,
-                null,
-                null,
-                null,
-                new ActorServiceSettings());
-
-            // Act
-            var listener = new WcfActorServiceRemotingListener(
-                actorService: dummyActorService,
-                listenerBinding: null,
-                useWrappedMessage: false,
-                exceptionConvertors: exceptionConvertors,
-                settings: settings
-            );
-
-            // Assert
-            WcfRemotingService wcfRemotingService = listener.Field<WcfRemotingService>().Value;
-            ExceptionSerializer actualSerializer = wcfRemotingService.Field<ExceptionSerializer>().Value;
-
-            IEnumerable<IExceptionConvertor> actualConvertors = actualSerializer.Field<IEnumerable<IExceptionConvertor>>().Value;
-            Assert.NotNull(actualConvertors);
-
-            var convertorList = new List<IExceptionConvertor>(actualConvertors);
-            Assert.Equal(5, convertorList.Count);
-            Assert.IsType<SystemExceptionConvertor>(convertorList[0]); // passed in
-            Assert.IsType<FabricActorExceptionConvertor>(convertorList[1]); // default
-            Assert.IsType<SystemExceptionConvertor>(convertorList[2]); // default
-            Assert.IsType<FabricExceptionConvertor>(convertorList[3]); // default
-            Assert.IsType<DefaultExceptionConvertor>(convertorList[4]); // default
-
-            var actualSettings = actualSerializer.Field<IExceptionSerializerSettings>().Value;
-            Assert.Same(settings, actualSettings);
+            Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
         }
     }
 }
 
 public interface IDummyActor : IActor { }
 
-// Dummy actor type for proper ActorTypeInformation
 class DummyActor : Actor, IDummyActor
 {
     public DummyActor(ActorService service, ActorId id) : base(service, id) { }
