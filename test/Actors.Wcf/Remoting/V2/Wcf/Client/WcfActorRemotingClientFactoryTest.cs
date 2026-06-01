@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.ServiceModel;
 using System.ServiceModel.Channels;
 using Fuzzy;
 using Inspector;
@@ -155,6 +156,18 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
+        public void PassesClientBindingToWcfCommunicationClientFactory()
+        {
+            Binding expected = new NetTcpBinding();
+            var sut = new WcfActorRemotingClientFactory(
+                expected, callbackClient, exceptionHandlers, exceptionConvertors,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Same(expected, wcfFactory.Field<Binding>("clientBinding").Value);
+        }
+
+        [Fact]
         public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
         {
             var sut = new WcfActorRemotingClientFactory(
@@ -184,6 +197,18 @@ public abstract class WcfActorRemotingClientFactoryTest
 
             Assert.Equal(3, actual.Count);
             _ = (FabricActorExceptionConvertor)actual[0];
+        }
+
+        [Fact]
+        public void PassesClientBindingToWcfCommunicationClientFactory()
+        {
+            Binding expected = new NetTcpBinding();
+            var sut = new WcfActorRemotingClientFactory(
+                expected, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Same(expected, wcfFactory.Field<Binding>("clientBinding").Value);
         }
     }
 
