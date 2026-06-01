@@ -98,6 +98,16 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
+        public void UsesActorRemotingSerializationManagerWithBasicDataContractActorHeaderSerializer()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingSerializationManager)manager;
+            _ = (BasicDataContractActorHeaderSerializer)manager.GetHeaderSerializer();
+        }
+
+        [Fact]
         public void PrependsGivenExceptionConvertorsToDefaultConvertors()
         {
             WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
@@ -218,6 +228,16 @@ public abstract class WcfActorServiceRemotingListenerTest
             ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
 
             Assert.Same(serializationProvider, manager.Field<IServiceRemotingMessageSerializationProvider>().Value);
+        }
+
+        [Fact]
+        public void UsesActorRemotingSerializationManagerWithBasicDataContractActorHeaderSerializer()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingSerializationManager)manager;
+            _ = (BasicDataContractActorHeaderSerializer)manager.GetHeaderSerializer();
         }
 
         [Fact]
