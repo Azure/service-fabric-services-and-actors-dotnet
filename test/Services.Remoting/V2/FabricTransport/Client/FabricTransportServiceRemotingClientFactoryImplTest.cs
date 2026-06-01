@@ -95,8 +95,9 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         }
 
         [Fact]
-        public void DoesNotThrowWhenRemotingSettingsIsNull() =>
-            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+        public void UsesDefaultSettingsWhenRemotingSettingsIsNull()
+        {
+            FabricTransportServiceRemotingClientFactoryImpl factory = new(
                 serializersManager,
                 remotingSettings: null,
                 remotingCallbackMessageHandler,
@@ -105,9 +106,13 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
                 exceptionConvertors,
                 traceId);
 
+            Assert.NotNull(factory.Field<FabricTransportRemotingSettings>().Value);
+        }
+
         [Fact]
-        public void DoesNotThrowWhenRemotingCallbackMessageHandlerIsNull() =>
-            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+        public void CreatesCallbackMessageHandlerWhenRemotingCallbackMessageHandlerIsNull()
+        {
+            FabricTransportServiceRemotingClientFactoryImpl factory = new(
                 serializersManager,
                 remotingSettings,
                 remotingCallbackMessageHandler: null,
@@ -116,9 +121,13 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
                 exceptionConvertors,
                 traceId);
 
+            _ = (FabricTransportRemotingCallbackMessageHandler)factory.Field<IFabricTransportCallbackMessageHandler>().Value;
+        }
+
         [Fact]
-        public void DoesNotThrowWhenExceptionConvertorsIsNull() =>
-            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+        public void CreatesExceptionDeserializerWhenExceptionConvertorsIsNull()
+        {
+            FabricTransportServiceRemotingClientFactoryImpl factory = new(
                 serializersManager,
                 remotingSettings,
                 remotingCallbackMessageHandler,
@@ -126,6 +135,9 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
                 exceptionHandlers,
                 exceptionConvertors: null,
                 traceId);
+
+            Assert.NotNull(factory.Field<ExceptionDeserializer>().Value);
+        }
     }
 
     public sealed class CreateClientAsync : FabricTransportServiceRemotingClientFactoryImplTest
