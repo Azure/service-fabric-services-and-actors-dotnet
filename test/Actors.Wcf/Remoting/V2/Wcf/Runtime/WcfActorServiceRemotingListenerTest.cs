@@ -179,19 +179,18 @@ public abstract class WcfActorServiceRemotingListenerTest
     public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings
         : WcfActorServiceRemotingListenerTest
     {
+        new readonly WcfActorServiceRemotingListener sut;
+
         // Constructor parameters
         readonly ServiceContext serviceContext;
         readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
         readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
         readonly EndpointAddress address = new(new Uri("http://localhost/" + fuzzy.String().LettersOrDigits()));
 
-        public Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings() =>
-            serviceContext = actorService.Context;
-
-        [Fact]
-        public void PassesGivenMessageHandlerToBase()
+        public Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings()
         {
-            var listener = new WcfActorServiceRemotingListener(
+            serviceContext = actorService.Context;
+            sut = new WcfActorServiceRemotingListener(
                 serviceContext,
                 serviceRemotingMessageHandler,
                 serializationProvider,
@@ -200,8 +199,12 @@ public abstract class WcfActorServiceRemotingListenerTest
                 useWrappedMessage,
                 exceptionConvertors,
                 settings);
+        }
 
-            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+        [Fact]
+        public void PassesGivenMessageHandlerToBase()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
 
             Assert.Same(serviceRemotingMessageHandler, remotingService.Field<IServiceRemotingMessageHandler>().Value);
         }
@@ -209,17 +212,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         [Fact]
         public void UsesGivenSerializationProvider()
         {
-            var listener = new WcfActorServiceRemotingListener(
-                serviceContext,
-                serviceRemotingMessageHandler,
-                serializationProvider,
-                listenerBinding,
-                address,
-                useWrappedMessage,
-                exceptionConvertors,
-                settings);
-
-            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
             ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
 
             Assert.Same(serializationProvider, manager.Field<IServiceRemotingMessageSerializationProvider>().Value);
@@ -266,17 +259,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         [Fact]
         public void PrependsGivenExceptionConvertorsToDefaultConvertors()
         {
-            var listener = new WcfActorServiceRemotingListener(
-                serviceContext,
-                serviceRemotingMessageHandler,
-                serializationProvider,
-                listenerBinding,
-                address,
-                useWrappedMessage,
-                exceptionConvertors,
-                settings);
-
-            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
             IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
 
@@ -292,17 +275,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         [Fact]
         public void PassesGivenSettingsToExceptionSerializer()
         {
-            var listener = new WcfActorServiceRemotingListener(
-                serviceContext,
-                serviceRemotingMessageHandler,
-                serializationProvider,
-                listenerBinding,
-                address,
-                useWrappedMessage,
-                exceptionConvertors,
-                settings);
-
-            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
 
             Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
@@ -311,17 +284,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         [Fact]
         public void PassesGivenListenerBindingToBase()
         {
-            var listener = new WcfActorServiceRemotingListener(
-                serviceContext,
-                serviceRemotingMessageHandler,
-                serializationProvider,
-                listenerBinding,
-                address,
-                useWrappedMessage,
-                exceptionConvertors,
-                settings);
-
-            ICommunicationListener wcfListener = listener.Field<ICommunicationListener>().Value;
+            ICommunicationListener wcfListener = sut.Field<ICommunicationListener>().Value;
             ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
 
             Assert.Same(listenerBinding, endpoint.Binding);
@@ -330,17 +293,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         [Fact]
         public void PassesGivenAddressToBase()
         {
-            var listener = new WcfActorServiceRemotingListener(
-                serviceContext,
-                serviceRemotingMessageHandler,
-                serializationProvider,
-                listenerBinding,
-                address,
-                useWrappedMessage,
-                exceptionConvertors,
-                settings);
-
-            ICommunicationListener wcfListener = listener.Field<ICommunicationListener>().Value;
+            ICommunicationListener wcfListener = sut.Field<ICommunicationListener>().Value;
             ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
 
             Assert.Same(address, endpoint.Address);
