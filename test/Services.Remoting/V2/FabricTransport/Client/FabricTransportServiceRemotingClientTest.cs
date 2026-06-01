@@ -20,7 +20,9 @@ public abstract class FabricTransportServiceRemotingClientTest
 
     // Constructor parameters
     readonly ServiceRemotingMessageSerializersManager serializersManager = null;
-    readonly FabricTransportClient fabricTransportClient = null;
+    // FabricTransportClient has a protected default constructor and its public constructor invokes native code. Bypass
+    // initialization so tests that don't dispatch through the transport can share a non-null instance via the base fixture.
+    readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
     readonly FabricTransportRemotingClientEventHandler remotingHandler = new();
     readonly ExceptionDeserializer exceptionDeserializer = new([]);
 
@@ -48,12 +50,9 @@ public abstract class FabricTransportServiceRemotingClientTest
         [Fact]
         public void ReturnsConnectionAddressOfTransportClient()
         {
-            // FabricTransportClient has a protected default constructor and a private-set ConnectionAddress property.
-            // Bypass the public constructor (which invokes native code) and set the backing field via Inspector.
-            var transportClient = Type<FabricTransportClient>.Uninitialized();
+            // FabricTransportClient.ConnectionAddress has a private setter; set the backing field via Inspector.
             string value = fuzzy.String();
-            transportClient.Property<string>().Set(value);
-            var sut = new FabricTransportServiceRemotingClient(serializersManager, transportClient, remotingHandler, exceptionDeserializer);
+            fabricTransportClient.Property<string>().Set(value);
 
             Assert.Same(value, sut.ConnectionAddress);
         }
