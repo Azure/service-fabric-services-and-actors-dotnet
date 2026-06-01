@@ -262,11 +262,14 @@ public abstract class WcfActorRemotingClientFactoryTest
 
     public sealed class Constructor_IServiceRemotingCallbackMessageHandler : WcfActorRemotingClientFactoryTest
     {
+        new readonly WcfActorRemotingClientFactory sut;
+
+        public Constructor_IServiceRemotingCallbackMessageHandler() =>
+            sut = new WcfActorRemotingClientFactory(callbackClient);
+
         [Fact]
         public void AppendsFabricActorExceptionConvertor()
         {
-            var sut = new WcfActorRemotingClientFactory(callbackClient);
-
             var deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
@@ -277,8 +280,6 @@ public abstract class WcfActorRemotingClientFactoryTest
         [Fact]
         public void AppendsActorRemotingExceptionHandler()
         {
-            var sut = new WcfActorRemotingClientFactory(callbackClient);
-
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
 
@@ -289,8 +290,6 @@ public abstract class WcfActorRemotingClientFactoryTest
         [Fact]
         public void PassesCallbackClientToWcfCommunicationClientFactory()
         {
-            var sut = new WcfActorRemotingClientFactory(callbackClient);
-
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
             Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
