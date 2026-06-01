@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.FabricTransport.Client;
-using Microsoft.ServiceFabric.Services.Communication.Client;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
 using Moq;
 using Xunit;
@@ -19,7 +18,10 @@ public abstract class FabricTransportServiceRemotingClientTest
     readonly FabricTransportServiceRemotingClient sut;
 
     // Constructor parameters
-    readonly ServiceRemotingMessageSerializersManager serializersManager = null;
+    // ServiceRemotingMessageSerializersManager's constructor allocates non-trivial collaborators (header serializer,
+    // serialization provider, body serializer cache). Bypass initialization so the shared fixture supplies a non-null
+    // instance without that overhead; tests that exercise serialization pin specific behavior on their own instances.
+    readonly ServiceRemotingMessageSerializersManager serializersManager = Type<ServiceRemotingMessageSerializersManager>.Uninitialized();
     // FabricTransportClient has a protected default constructor and its public constructor invokes native code. Bypass
     // initialization so tests that don't dispatch through the transport can share a non-null instance via the base fixture.
     readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
@@ -117,7 +119,7 @@ public abstract class FabricTransportServiceRemotingClientTest
         public void ForwardsValueToRemotingHandler()
         {
             sut.Endpoint = value;
-            Assert.Same(value, RaiseOnConnected().Endpoint);
+            Assert.Same(value, remotingHandler.Field<FabricTransportServiceRemotingClient>().Value.Endpoint);
         }
 
         [Fact]
@@ -140,7 +142,7 @@ public abstract class FabricTransportServiceRemotingClientTest
         public void ForwardsValueToRemotingHandler()
         {
             sut.ListenerName = value;
-            Assert.Same(value, RaiseOnConnected().ListenerName);
+            Assert.Same(value, remotingHandler.Field<FabricTransportServiceRemotingClient>().Value.ListenerName);
         }
 
         [Fact]
@@ -164,14 +166,68 @@ public abstract class FabricTransportServiceRemotingClientTest
     public sealed class RequestResponseAsync : FabricTransportServiceRemotingClientTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Serializer-getter and transport-send members cannot be intercepted in tests.
-        public Task SendsSerializedRequestAndReturnsDeserializedResponse()
+        public Task SerializesRequestAndReturnsDeserializedResponse()
         {
-            // The SUT depends on the concrete ServiceRemotingMessageSerializersManager and calls its non-virtual
-            // GetRequestBodySerializer, GetResponseBodySerializer, and GetHeaderSerializer methods to serialize the
-            // request, then calls FabricTransportClient.RequestResponseAsync, a non-virtual instance method that
-            // dereferences the private nativeClient field initialized only by the public constructor's native COM call.
-            // Neither dependency can be replaced with a test double. Covering the serialize/send/deserialize path
-            // requires product testability changes that are out of scope for putting this SUT under test.
+            // Happy path: a non-null serialized body is wrapped in a FabricTransportRequestBody carrying the send
+            // buffers, dispatched through FabricTransportClient.RequestResponseAsync, and the returned transport
+            // response is deserialized into a ServiceRemotingResponseMessage. The SUT depends on the concrete
+            // ServiceRemotingMessageSerializersManager (non-virtual GetHeaderSerializer / GetRequestBodySerializer /
+            // GetResponseBodySerializer) and FabricTransportClient.RequestResponseAsync, a non-virtual instance
+            // method that dereferences the private nativeClient field initialized only by the public constructor's
+            // native COM call. Neither dependency can be replaced with a test double, so exercising the
+            // serialize/send/deserialize path requires product testability changes that are out of scope for
+            // putting this SUT under test.
+            throw new NotImplementedException();
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Request body serializer cannot be intercepted in tests.
+        public Task UsesEmptyTransportBodyWhenSerializedRequestBodyIsNull()
+        {
+            // When IServiceRemotingRequestMessageBodySerializer.Serialize returns null, the SUT constructs a
+            // FabricTransportRequestBody with an empty ArraySegment list and no dispose callback instead of
+            // dereferencing the null serialized body. Covering this branch requires intercepting the non-virtual
+            // ServiceRemotingMessageSerializersManager.GetRequestBodySerializer to return a stub that yields null,
+            // and intercepting FabricTransportClient.RequestResponseAsync to capture the resulting transport
+            // message. Both members are non-virtual on concrete types that cannot be replaced with test doubles,
+            // so this branch requires product testability changes out of scope for putting this SUT under test.
+            throw new NotImplementedException();
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Transport-send member cannot be intercepted in tests.
+        public Task ReturnsResponseWithNullHeaderWhenTransportResponseIsNull()
+        {
+            // When FabricTransportClient.RequestResponseAsync returns null (or a message with a null header), the
+            // SUT passes a null IncomingMessageHeader to the header deserializer, skips the remote-exception check,
+            // and returns a ServiceRemotingResponseMessage whose header reflects whatever the deserializer
+            // produced. Exercising this branch requires intercepting FabricTransportClient.RequestResponseAsync to
+            // return null, but the method is non-virtual on a concrete type that dereferences a private
+            // nativeClient field initialized only by the public constructor's native COM call. This requires
+            // product testability changes out of scope for putting this SUT under test.
+            throw new NotImplementedException();
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Serializer-getter and transport-send members cannot be intercepted in tests.
+        public Task ThrowsRemoteExceptionWhenResponseHeaderHasRemoteExceptionFlag()
+        {
+            // When the deserialized response header contains the "HasRemoteException" entry, the SUT delegates to
+            // ExceptionDeserializer.DeserializeRemoteExceptionAndThrowAsync against the response body stream
+            // instead of returning a ServiceRemotingResponseMessage. Covering this branch requires intercepting
+            // both ServiceRemotingMessageSerializersManager.GetHeaderSerializer (to yield a header containing the
+            // flag) and FabricTransportClient.RequestResponseAsync (to supply the body stream). Both are
+            // non-virtual on concrete types that cannot be replaced with test doubles, so this branch requires
+            // product testability changes out of scope for putting this SUT under test.
+            throw new NotImplementedException();
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Transport-send member cannot be intercepted in tests.
+        public Task ReturnsResponseWithNullBodyWhenTransportResponseBodyIsNull()
+        {
+            // When the transport response is non-null but its body is null, the SUT skips response body
+            // deserialization and returns a ServiceRemotingResponseMessage with a null IServiceRemotingResponseMessageBody.
+            // Exercising this branch requires intercepting FabricTransportClient.RequestResponseAsync to return a
+            // message with a null body, but the method is non-virtual on a concrete type that dereferences a
+            // private nativeClient field initialized only by the public constructor's native COM call. This
+            // requires product testability changes out of scope for putting this SUT under test.
             throw new NotImplementedException();
         }
 
@@ -202,7 +258,7 @@ public abstract class FabricTransportServiceRemotingClientTest
         public void ForwardsValueToRemotingHandler()
         {
             sut.ResolvedServicePartition = value;
-            Assert.Same(value, RaiseOnConnected().ResolvedServicePartition);
+            Assert.Same(value, remotingHandler.Field<FabricTransportServiceRemotingClient>().Value.ResolvedServicePartition);
         }
 
         [Fact]
@@ -225,11 +281,4 @@ public abstract class FabricTransportServiceRemotingClientTest
         }
     }
 
-    FabricTransportServiceRemotingClient RaiseOnConnected()
-    {
-        FabricTransportServiceRemotingClient client = null;
-        remotingHandler.ClientConnected += (_, e) => client = e.Client;
-        ((IFabricTransportClientEventHandler)remotingHandler).OnConnected();
-        return client;
-    }
 }
