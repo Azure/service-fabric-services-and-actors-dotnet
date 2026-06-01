@@ -133,6 +133,20 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
+        public void PassesServicePartitionResolverToWcfCommunicationClientFactory()
+        {
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Same(servicePartitionResolver, wcfFactory.ServiceResolver);
+        }
+
+        [Fact]
+        public void PassesTraceIdToWcfCommunicationClientFactory()
+        {
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Equal(traceId, wcfFactory.Property<string>("TraceId").Value);
+        }
+
+        [Fact]
         public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
         {
             var sut = new WcfActorRemotingClientFactory(
