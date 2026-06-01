@@ -134,6 +134,20 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
+        public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers: null, exceptionConvertors,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            Assert.Equal(3, actual.Count);
+            _ = (ActorRemotingExceptionHandler)actual[0];
+        }
+
+        [Fact]
         public void PassesServicePartitionResolverToWcfCommunicationClientFactory()
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
@@ -165,20 +179,6 @@ public abstract class WcfActorRemotingClientFactoryTest
 
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             Assert.Same(expected, wcfFactory.Field<Binding>().Value);
-        }
-
-        [Fact]
-        public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
-        {
-            var sut = new WcfActorRemotingClientFactory(
-                clientBinding, callbackClient, exceptionHandlers: null, exceptionConvertors,
-                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
-
-            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
-
-            Assert.Equal(3, actual.Count);
-            _ = (ActorRemotingExceptionHandler)actual[0];
         }
     }
 
