@@ -10,6 +10,7 @@ using System.Fabric;
 using System.Fabric.Description;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
+using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
@@ -23,6 +24,8 @@ namespace Microsoft.ServiceFabric.Actors.Remoting.V2.Wcf.Runtime;
 
 public abstract class WcfActorServiceRemotingListenerTest
 {
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
     readonly WcfActorServiceRemotingListener sut;
 
     // Constructor parameters
@@ -30,32 +33,28 @@ public abstract class WcfActorServiceRemotingListenerTest
     readonly Binding listenerBinding = null;
     readonly bool useWrappedMessage = false;
     readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new List<IExceptionConvertor> { Mock.Of<IExceptionConvertor>() };
-    readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = 4 };
+    readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = fuzzy.Int32() };
 
     WcfActorServiceRemotingListenerTest()
     {
         var endpoints = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
         var codePackageActivationContext = Mock.Of<ICodePackageActivationContext>();
         _ = Mock.Get(codePackageActivationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
-        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationName).Returns("fabric:/DummyApp");
-        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationTypeName).Returns("fabric:/DummyApp");
+        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationName).Returns(fuzzy.String());
+        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationTypeName).Returns(fuzzy.String());
 
+        // SUT parses NodeContext.IPAddressOrFQDN as a URI hostname, which requires letters/digits only.
+        var nodeContext = new NodeContext(fuzzy.String(), fuzzy.NodeId(), fuzzy.Int64(), fuzzy.String(), fuzzy.String().LettersOrDigits());
         var serviceContext = new StatefulServiceContext(
-            new NodeContext("NodeName", new NodeId(0, 1), 0, "NodeType", "127.0.0.1"),
+            nodeContext,
             codePackageActivationContext,
-            "DummyServiceType",
-            new Uri("fabric:/DummyApp/DummyService"),
+            fuzzy.String(),
+            fuzzy.Uri(),
             null,
             Guid.NewGuid(),
-            1L);
+            fuzzy.Int64());
 
-        actorService = new ActorService(
-            serviceContext,
-            ActorTypeInformation.Get(typeof(DummyActor)),
-            null,
-            null,
-            null,
-            new ActorServiceSettings());
+        actorService = new ActorService(serviceContext, ActorTypeInformation.Get(typeof(DummyActor)));
 
         sut = new WcfActorServiceRemotingListener(
             actorService,
