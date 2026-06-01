@@ -97,6 +97,25 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             impl.OnClientDisconnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
+    public sealed class Constructor : FabricTransportServiceRemotingClientFactoryTest
+    {
+        [Fact]
+        public void StoresBodyFactoryProducedByConfiguredSerializationProvider() =>
+            Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
+    }
+
+    public sealed class Constructor_ServiceRemotingMessageSerializersManager : FabricTransportServiceRemotingClientFactoryTest
+    {
+        [Fact]
+        public void StoresBodyFactoryProducedByConfiguredSerializersManager()
+        {
+            var serializersManager = new ServiceRemotingMessageSerializersManager(serializationProvider.Object, headerSerializer: null);
+            var factory = new FabricTransportServiceRemotingClientFactory(serializersManager, servicePartitionResolver: servicePartitionResolver);
+
+            Assert.Same(messageBodyFactory, factory.GetRemotingMessageBodyFactory());
+        }
+    }
+
     public sealed class Dispose : FabricTransportServiceRemotingClientFactoryTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Inner factory disposal is not observable.
@@ -138,22 +157,6 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             // Verifying the delegation requires product testability changes (e.g. an interface seam or virtual member)
             // that are out of scope for putting this SUT under test.
             throw new NotImplementedException();
-        }
-    }
-
-    public sealed class GetRemotingMessageBodyFactory : FabricTransportServiceRemotingClientFactoryTest
-    {
-        [Fact]
-        public void ReturnsBodyFactoryProducedByConfiguredSerializationProvider() =>
-            Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
-
-        [Fact]
-        public void ReturnsBodyFactoryProducedByConfiguredSerializersManager()
-        {
-            var serializersManager = new ServiceRemotingMessageSerializersManager(serializationProvider.Object, headerSerializer: null);
-            var factory = new FabricTransportServiceRemotingClientFactory(serializersManager, servicePartitionResolver: servicePartitionResolver);
-
-            Assert.Same(messageBodyFactory, factory.GetRemotingMessageBodyFactory());
         }
     }
 
