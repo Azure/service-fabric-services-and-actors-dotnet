@@ -57,6 +57,12 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         }
     }
 
+    public sealed class GetDefault : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.GetDefault, which reads a config package via the Service Fabric runtime.
+        public void Test() => throw new NotImplementedException();
+    }
+
     public sealed class GetInternalSettings : FabricTransportRemotingListenerSettingsTest
     {
         [Fact]
@@ -120,6 +126,12 @@ public abstract class FabricTransportRemotingListenerSettingsTest
             sut.KeepAliveTimeout = expected;
             Assert.Equal(expected, sut.KeepAliveTimeout);
         }
+    }
+
+    public sealed class LoadFrom : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.LoadFrom, which reads a config package via the Service Fabric runtime.
+        public void Test() => throw new NotImplementedException();
     }
 
     public sealed class MaxConcurrentCalls : FabricTransportRemotingListenerSettingsTest
@@ -206,6 +218,12 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         }
     }
 
+    public sealed class TryLoadFrom : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.TryLoadFrom, which reads a config package via the Service Fabric runtime.
+        public void Test() => throw new NotImplementedException();
+    }
+
     public sealed class UseWrappedMessage : FabricTransportRemotingListenerSettingsTest
     {
         [Theory]
@@ -216,23 +234,5 @@ public abstract class FabricTransportRemotingListenerSettingsTest
             sut.UseWrappedMessage = expected;
             Assert.Equal(expected, sut.UseWrappedMessage);
         }
-    }
-
-    public sealed class LoadFrom : FabricTransportRemotingListenerSettingsTest
-    {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.LoadFrom, which reads a config package via the Service Fabric runtime.
-        public void Test() => throw new NotImplementedException();
-    }
-
-    public sealed class TryLoadFrom : FabricTransportRemotingListenerSettingsTest
-    {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.TryLoadFrom, which reads a config package via the Service Fabric runtime.
-        public void Test() => throw new NotImplementedException();
-    }
-
-    public sealed class GetDefault : FabricTransportRemotingListenerSettingsTest
-    {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.GetDefault, which reads a config package via the Service Fabric runtime.
-        public void Test() => throw new NotImplementedException();
     }
 }
