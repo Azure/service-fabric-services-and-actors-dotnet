@@ -1,0 +1,200 @@
+// ------------------------------------------------------------
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+// ------------------------------------------------------------
+
+using System;
+using System.Fabric;
+using Fuzzy;
+using Microsoft.ServiceFabric.FabricTransport;
+using Xunit;
+
+namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
+
+public abstract class FabricTransportRemotingSettingsTest
+{
+    readonly FabricTransportRemotingSettings sut = new();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    public sealed class ConnectTimeout : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            sut.ConnectTimeout = expected;
+            Assert.Equal(expected, sut.ConnectTimeout);
+        }
+    }
+
+    public sealed class GetDefault : FabricTransportRemotingSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.GetDefault, which reads a config package via the Service Fabric runtime.
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+    }
+
+    public sealed class GetInternalSettings : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void ReturnsTransportSettingsCarryingDelegatedProperties()
+        {
+            TimeSpan operationTimeout = fuzzy.TimeSpan();
+            TimeSpan keepAliveTimeout = fuzzy.TimeSpan();
+            TimeSpan connectTimeout = fuzzy.TimeSpan();
+            long maxMessageSize = fuzzy.Int64();
+            long maxQueueSize = fuzzy.Int64();
+            long maxConcurrentCalls = fuzzy.Int64();
+            var securityCredentials = new WindowsCredentials();
+            sut.OperationTimeout = operationTimeout;
+            sut.KeepAliveTimeout = keepAliveTimeout;
+            sut.ConnectTimeout = connectTimeout;
+            sut.MaxMessageSize = maxMessageSize;
+            sut.MaxQueueSize = maxQueueSize;
+            sut.MaxConcurrentCalls = maxConcurrentCalls;
+            sut.SecurityCredentials = securityCredentials;
+
+            FabricTransportSettings actual = sut.GetInternalSettings();
+
+            Assert.Equal(operationTimeout, actual.OperationTimeout);
+            Assert.Equal(keepAliveTimeout, actual.KeepAliveTimeout);
+            Assert.Equal(connectTimeout, actual.ConnectTimeout);
+            Assert.Equal(maxMessageSize, actual.MaxMessageSize);
+            Assert.Equal(maxQueueSize, actual.MaxQueueSize);
+            Assert.Equal(maxConcurrentCalls, actual.MaxConcurrentCalls);
+            Assert.Same(securityCredentials, actual.SecurityCredentials);
+        }
+
+        [Fact]
+        public void ReturnsTransportSettingsProvidedToInternalConstructor()
+        {
+            var transportSettings = new FabricTransportSettings();
+            var sut = new FabricTransportRemotingSettings(transportSettings);
+
+            Assert.Same(transportSettings, sut.GetInternalSettings());
+        }
+    }
+
+    public sealed class HeaderBufferSize : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void ReturnsDefaultHeaderBufferSize() =>
+            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
+
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            int expected = fuzzy.Int32();
+            sut.HeaderBufferSize = expected;
+            Assert.Equal(expected, sut.HeaderBufferSize);
+        }
+    }
+
+    public sealed class HeaderMaxBufferCount : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void ReturnsDefaultHeaderMaxBufferCount() =>
+            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
+
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            int expected = fuzzy.Int32();
+            sut.HeaderMaxBufferCount = expected;
+            Assert.Equal(expected, sut.HeaderMaxBufferCount);
+        }
+    }
+
+    public sealed class KeepAliveTimeout : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            sut.KeepAliveTimeout = expected;
+            Assert.Equal(expected, sut.KeepAliveTimeout);
+        }
+    }
+
+    public sealed class LoadFrom : FabricTransportRemotingSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.LoadFrom, which reads a config package via the Service Fabric runtime.
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+    }
+
+    public sealed class MaxConcurrentCalls : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            long expected = fuzzy.Int64();
+            sut.MaxConcurrentCalls = expected;
+            Assert.Equal(expected, sut.MaxConcurrentCalls);
+        }
+    }
+
+    public sealed class MaxMessageSize : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            long expected = fuzzy.Int64();
+            sut.MaxMessageSize = expected;
+            Assert.Equal(expected, sut.MaxMessageSize);
+        }
+    }
+
+    public sealed class MaxQueueSize : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            long expected = fuzzy.Int64();
+            sut.MaxQueueSize = expected;
+            Assert.Equal(expected, sut.MaxQueueSize);
+        }
+    }
+
+    public sealed class OperationTimeout : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            TimeSpan expected = fuzzy.TimeSpan();
+            sut.OperationTimeout = expected;
+            Assert.Equal(expected, sut.OperationTimeout);
+        }
+    }
+
+    public sealed class SecurityCredentials : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void IsSetToGivenValue()
+        {
+            var expected = new WindowsCredentials();
+            sut.SecurityCredentials = expected;
+            Assert.Same(expected, sut.SecurityCredentials);
+        }
+    }
+
+    public sealed class TryLoadFrom : FabricTransportRemotingSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.TryLoadFrom, which reads a config package via the Service Fabric runtime.
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+    }
+
+    public sealed class UseWrappedMessage : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void ReturnsFalse() => Assert.False(sut.UseWrappedMessage);
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void IsSetToGivenValue(bool expected)
+        {
+            sut.UseWrappedMessage = expected;
+            Assert.Equal(expected, sut.UseWrappedMessage);
+        }
+    }
+}
