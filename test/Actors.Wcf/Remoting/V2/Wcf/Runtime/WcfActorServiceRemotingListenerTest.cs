@@ -43,9 +43,9 @@ public abstract class WcfActorServiceRemotingListenerTest
 
         var endpoints = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
         var codePackageActivationContext = Mock.Of<ICodePackageActivationContext>();
-        _ = Mock.Get(codePackageActivationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
-        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationName).Returns(fuzzy.String());
-        _ = Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationTypeName).Returns(fuzzy.String());
+        _ = Mock.Get(codePackageActivationContext).Setup(_ => _.GetEndpoints()).Returns(endpoints);
+        _ = Mock.Get(codePackageActivationContext).Setup(_ => _.ApplicationName).Returns(fuzzy.String());
+        _ = Mock.Get(codePackageActivationContext).Setup(_ => _.ApplicationTypeName).Returns(fuzzy.String());
 
         // SUT parses NodeContext.IPAddressOrFQDN as a URI hostname, which requires letters/digits only.
         var nodeContext = new NodeContext(fuzzy.String(), fuzzy.NodeId(), fuzzy.Int64(), fuzzy.String(), fuzzy.String().LettersOrDigits());
@@ -324,5 +324,5 @@ public abstract class WcfActorServiceRemotingListenerTest
 
     public interface IDummyActor : IActor { }
 
-    class DummyActor(ActorService service, ActorId id) : Actor(service, id), IDummyActor;
+    sealed class DummyActor(ActorService service, ActorId id) : Actor(service, id), IDummyActor;
 }
