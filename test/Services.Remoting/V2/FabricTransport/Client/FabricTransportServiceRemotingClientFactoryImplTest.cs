@@ -99,16 +99,19 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         }
 
         [Fact]
-        public void InitializesExceptionDeserializer() =>
-            Assert.NotNull(sut.Field<ExceptionDeserializer>().Value);
+        public void ForwardsExceptionConvertorsToExceptionDeserializer()
+        {
+            var deserializer = sut.Field<ExceptionDeserializer>().Value;
+            Assert.Contains(exceptionConvertors.Single(), deserializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+        }
 
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersAfterCallerSuppliedHandlers() =>
             Assert.Collection(
                 sut.ExceptionHandlers,
                 h => Assert.Same(exceptionHandlers.Single(), h),
-                h => _ = (ExceptionHandler)h,
-                h => _ = (ServiceRemotingExceptionHandler)h);
+                h => Assert.IsType<ExceptionHandler>(h),
+                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
 
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersWhenCallerSuppliedHandlersIsNull()
@@ -124,8 +127,8 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
             Assert.Collection(
                 factory.ExceptionHandlers,
-                h => _ = (ExceptionHandler)h,
-                h => _ = (ServiceRemotingExceptionHandler)h);
+                h => Assert.IsType<ExceptionHandler>(h),
+                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
         }
 
         [Fact]
