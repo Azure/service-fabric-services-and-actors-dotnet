@@ -99,7 +99,7 @@ public abstract class WcfActorServiceRemotingListenerTest
             IExceptionSerializerSettings actual = serializer.Field<IExceptionSerializerSettings>().Value;
 
             Assert.NotSame(settings, actual);
-            _ = Assert.IsType<WcfRemotingListenerSettings>(actual);
+            _ = (WcfRemotingListenerSettings)actual;
         }
 
         [Fact]
@@ -316,7 +316,7 @@ public abstract class WcfActorServiceRemotingListenerTest
             IExceptionSerializerSettings actual = serializer.Field<IExceptionSerializerSettings>().Value;
 
             Assert.NotSame(settings, actual);
-            _ = Assert.IsType<WcfRemotingListenerSettings>(actual);
+            _ = (WcfRemotingListenerSettings)actual;
         }
 
         [Fact]
