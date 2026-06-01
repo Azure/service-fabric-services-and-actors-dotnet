@@ -62,7 +62,11 @@ public abstract class FabricTransportRemotingSettingsTest
     public sealed class GetDefault : FabricTransportRemotingSettingsTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.GetDefault, which reads a config package via the Service Fabric runtime.
-        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() =>
+            // GetDefault delegates to FabricTransportSettings.GetDefault, which loads a native config package through the
+            // Service Fabric runtime. The runtime is not available in the unit test process, so this branch cannot be
+            // exercised without SUT changes that make the underlying configuration source substitutable.
+            throw new NotImplementedException();
     }
 
     public sealed class GetInternalSettings : FabricTransportRemotingSettingsTest
@@ -134,7 +138,11 @@ public abstract class FabricTransportRemotingSettingsTest
     public sealed class LoadFrom : FabricTransportRemotingSettingsTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.LoadFrom, which reads a config package via the Service Fabric runtime.
-        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() =>
+            // LoadFrom delegates to FabricTransportSettings.LoadFrom, which resolves a named config package through the
+            // Service Fabric runtime. The runtime is not available in the unit test process, so this branch cannot be
+            // exercised without SUT changes that make the underlying configuration source substitutable.
+            throw new NotImplementedException();
     }
 
     public sealed class MaxConcurrentCalls : FabricTransportRemotingSettingsTest
@@ -200,7 +208,11 @@ public abstract class FabricTransportRemotingSettingsTest
     public sealed class TryLoadFrom : FabricTransportRemotingSettingsTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.TryLoadFrom, which reads a config package via the Service Fabric runtime.
-        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() => throw new NotImplementedException();
+        public void IsTestabilityLimitedByFabricTransportRuntimeDependency() =>
+            // TryLoadFrom delegates to FabricTransportSettings.TryLoadFrom, which resolves a named config package through
+            // the Service Fabric runtime. The runtime is not available in the unit test process, so this branch cannot
+            // be exercised without SUT changes that make the underlying configuration source substitutable.
+            throw new NotImplementedException();
     }
 
     public sealed class UseWrappedMessage : FabricTransportRemotingSettingsTest
