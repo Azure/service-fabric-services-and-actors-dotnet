@@ -21,7 +21,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
     readonly IServiceRemotingClientFactory sut;
 
     // Constructor parameters
-    readonly FabricTransportRemotingSettings remotingSettings = null;
+    readonly FabricTransportRemotingSettings remotingSettings;
     readonly IServiceRemotingCallbackMessageHandler remotingCallbackMessageHandler = Mock.Of<IServiceRemotingCallbackMessageHandler>();
     // ServicePartitionResolver.GetDefault() depends on the Service Fabric runtime; inject a mock so the base fixture
     // does not require the runtime to be available.
@@ -59,7 +59,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             CommunicationClientEventArgs<IServiceRemotingClient> actualArgs = null;
             sut.ClientConnected += (s, e) => { actualSender = s; actualArgs = e; };
 
-            RaiseInnerEvent(nameof(ClientConnected), client);
+            Impl.OnClientConnected(client);
 
             Assert.Same(sut, actualSender);
             Assert.NotNull(actualArgs);
@@ -68,7 +68,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
         [Fact]
         public void IsNotRaisedWhenItHasNoSubscribers() =>
-            RaiseInnerEvent(nameof(ClientConnected), Type<FabricTransportServiceRemotingClient>.Uninitialized());
+            Impl.OnClientConnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
     public sealed class ClientDisconnected : FabricTransportServiceRemotingClientFactoryTest
@@ -81,7 +81,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             CommunicationClientEventArgs<IServiceRemotingClient> actualArgs = null;
             sut.ClientDisconnected += (s, e) => { actualSender = s; actualArgs = e; };
 
-            RaiseInnerEvent(nameof(ClientDisconnected), client);
+            Impl.OnClientDisconnected(client);
 
             Assert.Same(sut, actualSender);
             Assert.NotNull(actualArgs);
@@ -90,12 +90,12 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
         [Fact]
         public void IsNotRaisedWhenItHasNoSubscribers() =>
-            RaiseInnerEvent(nameof(ClientDisconnected), Type<FabricTransportServiceRemotingClient>.Uninitialized());
+            Impl.OnClientDisconnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
     public sealed class Dispose : FabricTransportServiceRemotingClientFactoryTest
     {
-        new readonly FabricTransportServiceRemotingClientFactory sut = (FabricTransportServiceRemotingClientFactory)base.sut;
+        new FabricTransportServiceRemotingClientFactory sut => (FabricTransportServiceRemotingClientFactory)base.sut;
 
         [Fact]
         public void DisposesInnerClientFactory()
@@ -168,12 +168,9 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         }
     }
 
-    // The SUT subscribes private OnClientConnected/OnClientDisconnected to the inner impl's auto-events; their backing
-    // delegate fields share the event names. Raise the inner event by invoking the delegate directly.
-    void RaiseInnerEvent(string name, FabricTransportServiceRemotingClient client)
-    {
-        var impl = sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
-        var handler = impl.Field<EventHandler<CommunicationClientEventArgs<FabricTransportServiceRemotingClient>>>(name).Value;
-        handler?.Invoke(impl, new CommunicationClientEventArgs<FabricTransportServiceRemotingClient> { Client = client });
-    }
+    // The SUT delegates the ClientConnected/ClientDisconnected events to an inner FabricTransportServiceRemotingClientFactoryImpl.
+    // CommunicationClientFactoryBase exposes OnClientConnected/OnClientDisconnected as internal members to raise these
+    // events; this test assembly has InternalsVisibleTo access and invokes them directly.
+    FabricTransportServiceRemotingClientFactoryImpl Impl =>
+        sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
 }
