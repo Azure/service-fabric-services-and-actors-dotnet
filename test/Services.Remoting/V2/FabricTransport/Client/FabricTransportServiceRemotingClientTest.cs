@@ -139,6 +139,16 @@ public abstract class FabricTransportServiceRemotingClientTest
             // requires product testability changes that are out of scope for putting this SUT under test.
             throw new NotImplementedException();
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. RequestResponseAsync throws NullReferenceException for null request.
+        public async Task ThrowsArgumentNullExceptionWhenRequestMessageIsNull()
+        {
+            // RequestResponseAsync dereferences remotingRequestRequestMessage to read its header before validating
+            // the argument, so a null request currently throws NullReferenceException. This test pins down the
+            // desired post-fix behavior: the SUT should throw ArgumentNullException naming the offending parameter.
+            var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(null));
+            Assert.Equal("remotingRequestRequestMessage", exception.ParamName);
+        }
     }
 
     public sealed class ResolvedServicePartition : FabricTransportServiceRemotingClientTest
