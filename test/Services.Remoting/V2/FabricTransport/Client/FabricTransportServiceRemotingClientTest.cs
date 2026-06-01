@@ -179,10 +179,15 @@ public abstract class FabricTransportServiceRemotingClientTest
     {
         readonly IServiceRemotingRequestMessage requestMessage = Mock.Of<IServiceRemotingRequestMessage>();
 
-        // TODO: SUT bug. SendOneWay throws NotImplementedException instead of sending a one-way message as documented on IServiceRemotingClient.
-        [Fact(Explicit = true)]
-        public void ThrowsNotImplementedException() =>
+        [Fact(Explicit = true)] // TODO: SUT bug. SendOneWay throws NotImplementedException instead of sending a one-way message as documented on IServiceRemotingClient.
+        public void ThrowsNotImplementedException()
+        {
+            // IServiceRemotingClient.SendOneWay is documented as "Sends a one-way message to the service", but the
+            // FabricTransport implementation unconditionally throws NotImplementedException instead of forwarding the
+            // request to the transport client. This test pins down the current broken behavior so the bug stays visible
+            // until SendOneWay is implemented to send the message over the transport.
             Assert.Throws<NotImplementedException>(() => sut.SendOneWay(requestMessage));
+        }
     }
 
     FabricTransportServiceRemotingClient RaiseOnConnected()
