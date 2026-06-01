@@ -158,7 +158,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         public void PassesTraceIdToWcfCommunicationClientFactory()
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            Assert.Equal(traceId, wcfFactory.Property<string>().Value);
+            Assert.Same(traceId, wcfFactory.Property<string>().Value);
         }
 
         [Fact]
@@ -244,7 +244,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         public void PassesTraceIdToWcfCommunicationClientFactory()
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            Assert.Equal(traceId, wcfFactory.Property<string>().Value);
+            Assert.Same(traceId, wcfFactory.Property<string>().Value);
         }
 
         [Fact]
@@ -275,16 +275,6 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
-        public void PassesCallbackClientToWcfCommunicationClientFactory()
-        {
-            var sut = new WcfActorRemotingClientFactory(callbackClient);
-
-            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
-            Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
-        }
-
-        [Fact]
         public void AppendsActorRemotingExceptionHandler()
         {
             var sut = new WcfActorRemotingClientFactory(callbackClient);
@@ -294,6 +284,16 @@ public abstract class WcfActorRemotingClientFactoryTest
 
             Assert.Equal(3, actual.Count);
             _ = (ActorRemotingExceptionHandler)actual[0];
+        }
+
+        [Fact]
+        public void PassesCallbackClientToWcfCommunicationClientFactory()
+        {
+            var sut = new WcfActorRemotingClientFactory(callbackClient);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
+            Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
         }
     }
 }
