@@ -377,7 +377,6 @@ public abstract class WcfActorServiceRemotingListenerTest
     {
         new readonly WcfActorServiceRemotingListener sut;
 
-        // Constructor parameters
         readonly ServiceContext serviceContext;
         readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
         readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
