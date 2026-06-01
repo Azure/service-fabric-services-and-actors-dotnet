@@ -49,7 +49,7 @@ public abstract class FabricTransportServiceRemotingClientTest
         {
             // FabricTransportClient has a protected default constructor and a private-set ConnectionAddress property.
             // Bypass the public constructor (which invokes native code) and set the backing field via Inspector.
-            FabricTransportClient transportClient = Type<FabricTransportClient>.Uninitialized();
+            var transportClient = Type<FabricTransportClient>.Uninitialized();
             string value = fuzzy.String();
             transportClient.Property<string>().Set(value);
             var sut = new FabricTransportServiceRemotingClient(serializersManager, transportClient, remotingHandler, exceptionDeserializer);
