@@ -1,0 +1,222 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+
+using System;
+using System.Collections.Generic;
+using System.Fabric;
+using System.Linq;
+using Fuzzy;
+using Inspector;
+using Microsoft.ServiceFabric.FabricTransport.Client;
+using Microsoft.ServiceFabric.Services.Client;
+using Microsoft.ServiceFabric.Services.Communication.Client;
+using Microsoft.ServiceFabric.Services.Remoting.Client;
+using Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Client;
+using Moq;
+using Xunit;
+using ExceptionHandler = Microsoft.ServiceFabric.Services.Remoting.FabricTransport.ExceptionHandler;
+
+namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Client;
+
+public abstract class FabricTransportServiceRemotingClientFactoryImplTest
+{
+    readonly FabricTransportServiceRemotingClientFactoryImpl sut;
+
+    // Constructor parameters
+    // ServiceRemotingMessageSerializersManager's constructor allocates non-trivial collaborators; bypass it because the
+    // SUT only stores the reference and forwards it to FabricTransportRemotingCallbackMessageHandler.
+    readonly ServiceRemotingMessageSerializersManager serializersManager = Type<ServiceRemotingMessageSerializersManager>.Uninitialized();
+    readonly FabricTransportRemotingSettings remotingSettings = new();
+    readonly IServiceRemotingCallbackMessageHandler remotingCallbackMessageHandler = Mock.Of<IServiceRemotingCallbackMessageHandler>();
+    // ServicePartitionResolver.GetDefault() depends on the Service Fabric runtime; inject a mock so the base fixture
+    // does not require the runtime to be available.
+    readonly IServicePartitionResolver servicePartitionResolver = Mock.Of<IServicePartitionResolver>();
+    readonly IEnumerable<IExceptionHandler> exceptionHandlers = new[] { Mock.Of<IExceptionHandler>() };
+    readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new[] { Mock.Of<IExceptionConvertor>() };
+    readonly string traceId = fuzzy.String();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    FabricTransportServiceRemotingClientFactoryImplTest() =>
+        sut = new FabricTransportServiceRemotingClientFactoryImpl(
+            serializersManager,
+            remotingSettings,
+            remotingCallbackMessageHandler,
+            servicePartitionResolver,
+            exceptionHandlers,
+            exceptionConvertors,
+            traceId);
+
+    public sealed class AbortClient : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportServiceRemotingClient.Abort cannot be intercepted in tests.
+        public void AbortsClient()
+        {
+            // The SUT delegates to FabricTransportServiceRemotingClient.Abort, which dereferences the private
+            // nativeClient field initialized only by the public constructor's native COM call. A test double cannot
+            // intercept the call, and an instance bypassing that constructor would throw on Abort(). Verifying the
+            // delegation requires product testability changes (e.g. an interface seam or virtual member) that are out
+            // of scope for putting this SUT under test.
+            throw new NotImplementedException();
+        }
+    }
+
+    public sealed class Constructor : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        [Fact]
+        public void AppendsFabricTransportAndRemotingExceptionHandlersAfterCallerSuppliedHandlers()
+        {
+            IExceptionHandler[] actual = sut.ExceptionHandlers.ToArray();
+
+            Assert.Same(exceptionHandlers.Single(), actual[0]);
+            Assert.IsType<ExceptionHandler>(actual[1]);
+            Assert.IsType<ServiceRemotingExceptionHandler>(actual[2]);
+            Assert.Equal(3, actual.Length);
+        }
+
+        [Fact]
+        public void AppendsFabricTransportAndRemotingExceptionHandlersWhenCallerSuppliedHandlersIsNull()
+        {
+            FabricTransportServiceRemotingClientFactoryImpl factory = new(
+                serializersManager,
+                remotingSettings,
+                remotingCallbackMessageHandler,
+                servicePartitionResolver,
+                exceptionHandlers: null,
+                exceptionConvertors,
+                traceId);
+
+            IExceptionHandler[] actual = factory.ExceptionHandlers.ToArray();
+            Assert.IsType<ExceptionHandler>(actual[0]);
+            Assert.IsType<ServiceRemotingExceptionHandler>(actual[1]);
+            Assert.Equal(2, actual.Length);
+        }
+
+        [Fact]
+        public void DoesNotThrowWhenRemotingSettingsIsNull() =>
+            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+                serializersManager,
+                remotingSettings: null,
+                remotingCallbackMessageHandler,
+                servicePartitionResolver,
+                exceptionHandlers,
+                exceptionConvertors,
+                traceId);
+
+        [Fact]
+        public void DoesNotThrowWhenRemotingCallbackMessageHandlerIsNull() =>
+            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+                serializersManager,
+                remotingSettings,
+                remotingCallbackMessageHandler: null,
+                servicePartitionResolver,
+                exceptionHandlers,
+                exceptionConvertors,
+                traceId);
+
+        [Fact]
+        public void DoesNotThrowWhenExceptionConvertorsIsNull() =>
+            _ = new FabricTransportServiceRemotingClientFactoryImpl(
+                serializersManager,
+                remotingSettings,
+                remotingCallbackMessageHandler,
+                servicePartitionResolver,
+                exceptionHandlers,
+                exceptionConvertors: null,
+                traceId);
+    }
+
+    public sealed class CreateClientAsync : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient cannot be created without the Service Fabric runtime.
+        public void ReturnsClientForEndpoint()
+        {
+            // The SUT constructs a FabricTransportClient whose public constructor invokes native COM. A test double
+            // cannot intercept the call and the real path requires a running cluster. Verifying that the SUT wires up
+            // the native client, the serializers manager, the event handlers and the exception deserializer requires
+            // product testability changes (e.g. an interface seam) that are out of scope for putting this SUT under
+            // test.
+            throw new NotImplementedException();
+        }
+    }
+
+    public sealed class OpenClient : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportServiceRemotingClient.OpenAsync cannot be intercepted in tests.
+        public void OpensClient()
+        {
+            // The SUT delegates to FabricTransportServiceRemotingClient.OpenAsync, which dereferences the private
+            // nativeClient field initialized only by the public constructor's native COM call. Verifying the
+            // delegation requires product testability changes (e.g. an interface seam or virtual member) that are out
+            // of scope for putting this SUT under test.
+            throw new NotImplementedException();
+        }
+    }
+
+    public sealed class ValidateClient : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        // Method parameters
+        readonly FabricTransportServiceRemotingClient remotingClient;
+
+        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
+        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
+        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+        readonly Func<FabricTransportServiceRemotingClient, bool> validateClient;
+
+        public ValidateClient()
+        {
+            remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
+            validateClient = sut.Declared().Method<Func<FabricTransportServiceRemotingClient, bool>>();
+        }
+
+        [Fact]
+        public void ReturnsTrueWhenClientIsValid() =>
+            Assert.True(validateClient(remotingClient));
+
+        [Fact]
+        public void ReturnsFalseWhenClientIsNotValid()
+        {
+            remotingClient.Property<bool>().Set(false); // IsValid
+
+            Assert.False(validateClient(remotingClient));
+        }
+    }
+
+    public sealed class ValidateClient_String_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        // Method parameters
+        readonly string endpoint = fuzzy.String();
+        readonly FabricTransportServiceRemotingClient remotingClient;
+
+        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+        readonly Func<string, FabricTransportServiceRemotingClient, bool> validateClient;
+
+        public ValidateClient_String_FabricTransportServiceRemotingClient()
+        {
+            remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
+            fabricTransportClient.Property<string>().Set(endpoint); // ConnectionAddress
+            validateClient = sut.Declared().Method<Func<string, FabricTransportServiceRemotingClient, bool>>();
+        }
+
+        [Fact]
+        public void ReturnsTrueWhenClientIsValidAndConnectionAddressEqualsEndpoint() =>
+            Assert.True(validateClient(endpoint, remotingClient));
+
+        [Fact]
+        public void ReturnsFalseWhenClientIsNotValid()
+        {
+            remotingClient.Property<bool>().Set(false); // IsValid
+
+            Assert.False(validateClient(endpoint, remotingClient));
+        }
+
+        [Fact]
+        public void ReturnsFalseWhenConnectionAddressDoesNotEqualEndpoint()
+        {
+            fabricTransportClient.Property<string>().Set(endpoint + fuzzy.String());
+
+            Assert.False(validateClient(endpoint, remotingClient));
+        }
+    }
+}
