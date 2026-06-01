@@ -67,6 +67,10 @@ public abstract class FabricTransportServiceRemotingClientTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate serializersManager; consuming members dereference it and throw NullReferenceException.
         public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
         {
+            // The constructor stores the null reference without validation. RequestResponseAsync later dereferences
+            // serializersManager to obtain the header and body serializers, surfacing the bug as a low-level
+            // NullReferenceException. This test pins down the desired post-fix behavior: the constructor should throw
+            // ArgumentNullException naming the offending parameter.
             var thrown = Assert.Throws<ArgumentNullException>(() =>
                 new FabricTransportServiceRemotingClient(null, fabricTransportClient, remotingHandler, exceptionDeserializer));
             Assert.Equal(sut.Constructor().Parameter<ServiceRemotingMessageSerializersManager>().Name, thrown.ParamName);
@@ -75,6 +79,10 @@ public abstract class FabricTransportServiceRemotingClientTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate fabricTransportClient; consuming members dereference it and throw NullReferenceException.
         public void ThrowsArgumentNullExceptionWhenFabricTransportClientIsNull()
         {
+            // The constructor stores the null reference without validation. ConnectionAddress, OpenAsync,
+            // RequestResponseAsync, and Abort later dereference fabricTransportClient, surfacing the bug as a low-level
+            // NullReferenceException. This test pins down the desired post-fix behavior: the constructor should throw
+            // ArgumentNullException naming the offending parameter.
             var thrown = Assert.Throws<ArgumentNullException>(() =>
                 new FabricTransportServiceRemotingClient(serializersManager, null, remotingHandler, exceptionDeserializer));
             Assert.Equal(sut.Constructor().Parameter<FabricTransportClient>().Name, thrown.ParamName);
@@ -83,6 +91,10 @@ public abstract class FabricTransportServiceRemotingClientTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate exceptionDeserializer; RequestResponseAsync dereferences it and throws NullReferenceException.
         public void ThrowsArgumentNullExceptionWhenExceptionDeserializerIsNull()
         {
+            // The constructor stores the null reference without validation. RequestResponseAsync later dereferences
+            // exceptionDeserializer when the response carries a remote exception header, surfacing the bug as a
+            // low-level NullReferenceException. This test pins down the desired post-fix behavior: the constructor
+            // should throw ArgumentNullException naming the offending parameter.
             var thrown = Assert.Throws<ArgumentNullException>(() =>
                 new FabricTransportServiceRemotingClient(serializersManager, fabricTransportClient, remotingHandler, null));
             Assert.Equal(sut.Constructor().Parameter<ExceptionDeserializer>().Name, thrown.ParamName);
