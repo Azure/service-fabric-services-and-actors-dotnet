@@ -64,6 +64,30 @@ public abstract class FabricTransportServiceRemotingClientTest
         [Fact]
         public void InitializesIsValidToTrue() =>
             Assert.True(sut.IsValid);
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate serializersManager; consuming members dereference it and throw NullReferenceException.
+        public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() =>
+                new FabricTransportServiceRemotingClient(null, fabricTransportClient, remotingHandler, exceptionDeserializer));
+            Assert.Equal(sut.Constructor().Parameter<ServiceRemotingMessageSerializersManager>().Name, thrown.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate fabricTransportClient; consuming members dereference it and throw NullReferenceException.
+        public void ThrowsArgumentNullExceptionWhenFabricTransportClientIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() =>
+                new FabricTransportServiceRemotingClient(serializersManager, null, remotingHandler, exceptionDeserializer));
+            Assert.Equal(sut.Constructor().Parameter<FabricTransportClient>().Name, thrown.ParamName);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate exceptionDeserializer; RequestResponseAsync dereferences it and throws NullReferenceException.
+        public void ThrowsArgumentNullExceptionWhenExceptionDeserializerIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() =>
+                new FabricTransportServiceRemotingClient(serializersManager, fabricTransportClient, remotingHandler, null));
+            Assert.Equal(sut.Constructor().Parameter<ExceptionDeserializer>().Name, thrown.ParamName);
+        }
     }
 
     public sealed class Endpoint : FabricTransportServiceRemotingClientTest
