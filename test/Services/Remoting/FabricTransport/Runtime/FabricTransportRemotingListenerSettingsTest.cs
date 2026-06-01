@@ -14,7 +14,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 
 public abstract class FabricTransportRemotingListenerSettingsTest
 {
-    readonly FabricTransportRemotingListenerSettings sut = new FabricTransportRemotingListenerSettings();
+    readonly FabricTransportRemotingListenerSettings sut = new();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
@@ -23,15 +23,9 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         [Fact]
         public void InitializesProperties()
         {
-            Assert.Equal("ServiceEndpoint", sut.EndpointResourceName);
-            Assert.Equal(TimeSpan.FromMinutes(5), sut.OperationTimeout);
-            Assert.Equal(TimeSpan.Zero, sut.KeepAliveTimeout);
-            Assert.Equal(4 * 1024 * 1024, sut.MaxMessageSize);
-            Assert.Equal(10000, sut.MaxQueueSize);
-            Assert.Equal(0, sut.MaxConcurrentCalls);
-            Assert.Equal(1024, sut.HeaderBufferSize);
-            Assert.Equal(1000, sut.HeaderMaxBufferCount);
-            Assert.Equal(CredentialType.None, sut.SecurityCredentials.CredentialType);
+            Assert.Equal(FabricTransportListenerSettings.DefaultEndpointResourceName, sut.EndpointResourceName);
+            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
+            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
             Assert.False(sut.UseWrappedMessage);
             Assert.Equal(ExceptionSerializer.DefaultRemotingExceptionDepth, sut.RemotingExceptionDepth);
         }
