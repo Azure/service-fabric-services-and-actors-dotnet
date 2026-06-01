@@ -110,6 +110,20 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Same(listenerBinding, endpoint.Binding);
         }
+
+        [Fact]
+        public void UsesWrappedRequestMessageFactoryAndWrappingSerializationProviderWhenUseWrappedMessageIsTrue()
+        {
+            var listener = new WcfActorServiceRemotingListener(actorService, listenerBinding, useWrappedMessage: true);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            IServiceRemotingMessageHandler handler = remotingService.Field<IServiceRemotingMessageHandler>().Value;
+            IServiceRemotingMessageBodyFactory factory = handler.Field<IServiceRemotingMessageBodyFactory>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (WrappedRequestMessageFactory)factory;
+            _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
+        }
     }
 
     public sealed class Constructor_ActorService_Binding_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings : WcfActorServiceRemotingListenerTest
@@ -329,6 +343,32 @@ public abstract class WcfActorServiceRemotingListenerTest
             ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
 
             Assert.Same(address, endpoint.Address);
+        }
+
+        [Fact]
+        public void UsesGivenSerializationProvider()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            Assert.Same(serializationProvider, manager.Field<IServiceRemotingMessageSerializationProvider>().Value);
+        }
+
+        [Fact]
+        public void UsesActorRemotingWrappingDataContractSerializationProviderWhenSerializationProviderIsNullAndUseWrappedMessageIsTrue()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider: null,
+                listenerBinding,
+                address,
+                useWrappedMessage: true);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
         }
     }
 
