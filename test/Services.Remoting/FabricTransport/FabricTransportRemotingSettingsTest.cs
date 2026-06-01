@@ -43,6 +43,9 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
             Assert.False(sut.UseWrappedMessage);
         }
+
+        [Fact]
+        public void InitializesFabricTransportSettings() => Assert.NotNull(sut.GetInternalSettings());
     }
 
     public sealed class Constructor_FabricTransportSettings : FabricTransportRemotingSettingsTest
