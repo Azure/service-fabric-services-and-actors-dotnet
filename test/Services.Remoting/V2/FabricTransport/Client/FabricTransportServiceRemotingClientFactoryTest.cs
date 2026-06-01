@@ -102,6 +102,21 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         [Fact]
         public void StoresBodyFactoryProducedByConfiguredSerializationProvider() =>
             Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
+
+        [Fact]
+        public void DoesNotThrowWhenRemotingSettingsIsNotNull()
+        {
+            var factory = new FabricTransportServiceRemotingClientFactory(
+                new FabricTransportRemotingSettings(),
+                remotingCallbackMessageHandler,
+                servicePartitionResolver,
+                exceptionHandlers,
+                traceId,
+                serializationProvider.Object,
+                exceptionConvertors);
+
+            Assert.Same(messageBodyFactory, factory.GetRemotingMessageBodyFactory());
+        }
     }
 
     public sealed class Constructor_ServiceRemotingMessageSerializersManager : FabricTransportServiceRemotingClientFactoryTest
