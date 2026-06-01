@@ -129,6 +129,15 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
             Assert.Same(messageBodyFactory, factory.GetRemotingMessageBodyFactory());
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing serializersManager validation.
+        public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(
+                () => new FabricTransportServiceRemotingClientFactory(serializersManager: null, servicePartitionResolver: servicePartitionResolver));
+
+            Assert.Equal("serializersManager", thrown.ParamName);
+        }
     }
 
     public sealed class Dispose : FabricTransportServiceRemotingClientFactoryTest
