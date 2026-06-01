@@ -75,7 +75,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
         [Fact]
         public void InitializesTraceIdFromTraceId() =>
-            Assert.Equal(traceId, sut.Field<string>().Value);
+            Assert.Equal(traceId, sut.Protected().Property<string>().Value);
 
         [Fact]
         public void InitializesSerializersManagerFromSerializersManager() =>
