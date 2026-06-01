@@ -196,7 +196,7 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         [Fact]
         public void IsSetToMaxValueWhenValueIsNegative()
         {
-            base.sut.RemotingExceptionDepth = -fuzzy.Int32().Minimum(1);
+            base.sut.RemotingExceptionDepth = fuzzy.Int32().Maximum(-1);
             Assert.Equal(int.MaxValue, sut.RemotingExceptionDepth);
         }
     }
