@@ -287,11 +287,11 @@ public abstract class WcfActorServiceRemotingListenerTest
             Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
         }
     }
-}
 
-public interface IDummyActor : IActor { }
+    public interface IDummyActor : IActor { }
 
-class DummyActor : Actor, IDummyActor
-{
-    public DummyActor(ActorService service, ActorId id) : base(service, id) { }
+    class DummyActor : Actor, IDummyActor
+    {
+        public DummyActor(ActorService service, ActorId id) : base(service, id) { }
+    }
 }
