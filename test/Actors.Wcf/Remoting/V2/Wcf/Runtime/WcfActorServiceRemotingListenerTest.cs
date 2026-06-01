@@ -213,6 +213,50 @@ public abstract class WcfActorServiceRemotingListenerTest
 
     }
 
+    [Obsolete("Tests an [Obsolete] WcfActorServiceRemotingListener constructor.")]
+    public sealed class Constructor_ActorService_Binding_Boolean : WcfActorServiceRemotingListenerTest
+    {
+        new readonly WcfActorServiceRemotingListener sut;
+
+        public Constructor_ActorService_Binding_Boolean() =>
+            sut = new WcfActorServiceRemotingListener(actorService, listenerBinding, useWrappedMessage);
+
+        [Fact]
+        public void AppendsOnlyFabricActorExceptionConvertorBecauseExceptionConvertorsDefaultsToNull()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
+
+            Assert.Collection(
+                actual,
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
+        }
+
+        [Fact]
+        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsDefaultsToNull()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            IExceptionSerializerSettings actual = serializer.Field<IExceptionSerializerSettings>().Value;
+
+            Assert.NotSame(settings, actual);
+            _ = Assert.IsType<WcfRemotingListenerSettings>(actual);
+        }
+
+        [Fact]
+        public void PassesGivenListenerBindingToBase()
+        {
+            ICommunicationListener wcfListener = sut.Field<ICommunicationListener>().Value;
+            ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
+
+            Assert.Same(listenerBinding, endpoint.Binding);
+        }
+    }
+
     public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings
         : WcfActorServiceRemotingListenerTest
     {
@@ -351,6 +395,81 @@ public abstract class WcfActorServiceRemotingListenerTest
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
 
             Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
+        }
+
+        [Fact]
+        public void PassesGivenListenerBindingToBase()
+        {
+            ICommunicationListener wcfListener = sut.Field<ICommunicationListener>().Value;
+            ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
+
+            Assert.Same(listenerBinding, endpoint.Binding);
+        }
+
+        [Fact]
+        public void PassesGivenAddressToBase()
+        {
+            ICommunicationListener wcfListener = sut.Field<ICommunicationListener>().Value;
+            ServiceEndpoint endpoint = wcfListener.Field<ServiceEndpoint>().Value;
+
+            Assert.Same(address, endpoint.Address);
+        }
+    }
+
+    [Obsolete("Tests an [Obsolete] WcfActorServiceRemotingListener constructor.")]
+    public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean : WcfActorServiceRemotingListenerTest
+    {
+        new readonly WcfActorServiceRemotingListener sut;
+
+        readonly ServiceContext serviceContext;
+        readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
+        readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
+        readonly EndpointAddress address = new(fuzzy.Uri());
+
+        public Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean()
+        {
+            serviceContext = actorService.Context;
+            sut = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage);
+        }
+
+        [Fact]
+        public void AppendsOnlyFabricActorExceptionConvertorBecauseExceptionConvertorsDefaultsToNull()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
+
+            Assert.Collection(
+                actual,
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
+        }
+
+        [Fact]
+        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsDefaultsToNull()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            IExceptionSerializerSettings actual = serializer.Field<IExceptionSerializerSettings>().Value;
+
+            Assert.NotSame(settings, actual);
+            _ = Assert.IsType<WcfRemotingListenerSettings>(actual);
+        }
+
+        [Fact]
+        public void PassesGivenMessageHandlerToBase()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+
+            Assert.Same(serviceRemotingMessageHandler, remotingService.Field<IServiceRemotingMessageHandler>().Value);
         }
 
         [Fact]
