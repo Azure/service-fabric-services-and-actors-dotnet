@@ -30,13 +30,6 @@ public abstract class FabricTransportServiceRemotingClientTest
     FabricTransportServiceRemotingClientTest() =>
         sut = new(serializersManager, fabricTransportClient, remotingHandler, exceptionDeserializer);
 
-    public sealed class Constructor : FabricTransportServiceRemotingClientTest
-    {
-        [Fact]
-        public void InitializesIsValidToTrue() =>
-            Assert.True(sut.IsValid);
-    }
-
     public sealed class Abort : FabricTransportServiceRemotingClientTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient cannot be constructed in tests.
@@ -52,14 +45,25 @@ public abstract class FabricTransportServiceRemotingClientTest
 
     public sealed class ConnectionAddress : FabricTransportServiceRemotingClientTest
     {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient cannot be constructed in tests.
+        [Fact]
         public void ReturnsConnectionAddressOfTransportClient()
         {
-            // The getter forwards to FabricTransportClient.ConnectionAddress, which is internal with no virtual
-            // surface and cannot be constructed or mocked in tests. Exercising this property requires product
-            // testability changes that are out of scope for putting this SUT under test.
-            throw new NotImplementedException();
+            // FabricTransportClient has a protected default constructor and a private-set ConnectionAddress property.
+            // Bypass the public constructor (which invokes native code) and set the backing field via Inspector.
+            FabricTransportClient transportClient = Type<FabricTransportClient>.Uninitialized();
+            string value = fuzzy.String();
+            transportClient.Property<string>().Set(value);
+            var sut = new FabricTransportServiceRemotingClient(serializersManager, transportClient, remotingHandler, exceptionDeserializer);
+
+            Assert.Same(value, sut.ConnectionAddress);
         }
+    }
+
+    public sealed class Constructor : FabricTransportServiceRemotingClientTest
+    {
+        [Fact]
+        public void InitializesIsValidToTrue() =>
+            Assert.True(sut.IsValid);
     }
 
     public sealed class Endpoint : FabricTransportServiceRemotingClientTest
@@ -160,7 +164,6 @@ public abstract class FabricTransportServiceRemotingClientTest
 
     public sealed class SendOneWay : FabricTransportServiceRemotingClientTest
     {
-        // Method parameters
         readonly IServiceRemotingRequestMessage requestMessage = Mock.Of<IServiceRemotingRequestMessage>();
 
         [Fact]
