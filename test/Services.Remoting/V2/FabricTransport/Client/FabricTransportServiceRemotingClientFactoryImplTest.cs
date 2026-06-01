@@ -66,37 +66,16 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
     public sealed class Constructor : FabricTransportServiceRemotingClientFactoryImplTest
     {
         [Fact]
-        public void InitializesServiceResolverFromServicePartitionResolver() =>
-            Assert.Same(servicePartitionResolver, sut.ServiceResolver);
-
-        [Fact]
-        public void InitializesTraceIdFromTraceId() =>
-            Assert.Equal(traceId, sut.Protected().Property<string>().Value);
-
-        [Fact]
-        public void InitializesSerializersManagerFromSerializersManager() =>
-            Assert.Same(serializersManager, sut.Field<ServiceRemotingMessageSerializersManager>().Value);
-
-        [Fact]
-        public void InitializesSettingsFromRemotingSettings() =>
-            Assert.Same(remotingSettings, sut.Field<FabricTransportRemotingSettings>().Value);
-
-        [Fact]
-        public void InitializesDisposer() =>
-            Assert.NotNull(sut.Field<NativeFabricTransportMessageDisposer>().Value);
-
-        [Fact]
-        public void WrapsRemotingCallbackMessageHandlerInFabricTransportRemotingCallbackMessageHandler()
+        public void InitializesFieldsFromParameters()
         {
+            Assert.Same(servicePartitionResolver, sut.ServiceResolver);
+            Assert.Equal(traceId, sut.Protected().Property<string>().Value);
+            Assert.Same(serializersManager, sut.Field<ServiceRemotingMessageSerializersManager>().Value);
+            Assert.Same(remotingSettings, sut.Field<FabricTransportRemotingSettings>().Value);
+            Assert.NotNull(sut.Field<NativeFabricTransportMessageDisposer>().Value);
             var handler = (FabricTransportRemotingCallbackMessageHandler)sut.Field<IFabricTransportCallbackMessageHandler>().Value;
-
             Assert.Same(remotingCallbackMessageHandler, handler.Field<IServiceRemotingCallbackMessageHandler>().Value);
             Assert.Same(serializersManager, handler.Field<ServiceRemotingMessageSerializersManager>().Value);
-        }
-
-        [Fact]
-        public void ForwardsExceptionConvertorsToExceptionDeserializer()
-        {
             var deserializer = sut.Field<ExceptionDeserializer>().Value;
             Assert.Contains(exceptionConvertors.Single(), deserializer.Field<IEnumerable<IExceptionConvertor>>().Value);
         }
@@ -106,8 +85,8 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
             Assert.Collection(
                 sut.ExceptionHandlers,
                 h => Assert.Same(exceptionHandlers.Single(), h),
-                h => Assert.IsType<ExceptionHandler>(h),
-                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
+                h => Assert.Equal(typeof(ExceptionHandler), h.GetType()),
+                h => Assert.Equal(typeof(ServiceRemotingExceptionHandler), h.GetType()));
 
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersWhenCallerSuppliedHandlersIsNull()
@@ -123,8 +102,8 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
             Assert.Collection(
                 factory.ExceptionHandlers,
-                h => Assert.IsType<ExceptionHandler>(h),
-                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
+                h => Assert.Equal(typeof(ExceptionHandler), h.GetType()),
+                h => Assert.Equal(typeof(ServiceRemotingExceptionHandler), h.GetType()));
         }
 
         [Fact]
@@ -170,6 +149,25 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
                 traceId);
 
             Assert.NotNull(factory.Field<ExceptionDeserializer>().Value);
+        }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate serializersManager; FabricTransportRemotingCallbackMessageHandler and created remoting clients dereference it and throw NullReferenceException.
+        public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
+        {
+            // The constructor stores the null reference without validation. FabricTransportRemotingCallbackMessageHandler
+            // dereferences serializersManager when handling callbacks, and created FabricTransportServiceRemotingClient
+            // instances dereference it during RequestResponseAsync, surfacing the bug as a low-level
+            // NullReferenceException. This test pins down the desired post-fix behavior: the constructor should throw
+            // ArgumentNullException naming the offending parameter.
+            var thrown = Assert.Throws<ArgumentNullException>(() => new FabricTransportServiceRemotingClientFactoryImpl(
+                serializersManager: null,
+                remotingSettings,
+                remotingCallbackMessageHandler,
+                servicePartitionResolver,
+                exceptionHandlers,
+                exceptionConvertors,
+                traceId));
+            Assert.Equal(sut.Constructor().Parameter<ServiceRemotingMessageSerializersManager>().Name, thrown.ParamName);
         }
     }
 
