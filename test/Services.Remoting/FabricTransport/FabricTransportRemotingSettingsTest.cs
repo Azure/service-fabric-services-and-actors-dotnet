@@ -16,7 +16,7 @@ public abstract class FabricTransportRemotingSettingsTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    protected FabricTransportRemotingSettingsTest() => sut = new FabricTransportRemotingSettings(transportSettings);
+    FabricTransportRemotingSettingsTest() => sut = new FabricTransportRemotingSettings(transportSettings);
 
     public sealed class ConnectTimeout : FabricTransportRemotingSettingsTest
     {
