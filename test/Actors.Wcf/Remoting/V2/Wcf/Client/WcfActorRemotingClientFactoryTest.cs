@@ -203,6 +203,17 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
+        public void AppendsActorRemotingExceptionHandlerToGivenExceptionHandlers()
+        {
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            Assert.Equal(4, actual.Count);
+            Assert.Same(exceptionHandlers.Single(), actual[0]);
+            _ = (ActorRemotingExceptionHandler)actual[1];
+        }
+
+        [Fact]
         public void PassesClientBindingToWcfCommunicationClientFactory()
         {
             Binding expected = new NetTcpBinding();
@@ -220,17 +231,6 @@ public abstract class WcfActorRemotingClientFactoryTest
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
             Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
-        }
-
-        [Fact]
-        public void AppendsActorRemotingExceptionHandlerToGivenExceptionHandlers()
-        {
-            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
-
-            Assert.Equal(4, actual.Count);
-            Assert.Same(exceptionHandlers.Single(), actual[0]);
-            _ = (ActorRemotingExceptionHandler)actual[1];
         }
 
         [Fact]
