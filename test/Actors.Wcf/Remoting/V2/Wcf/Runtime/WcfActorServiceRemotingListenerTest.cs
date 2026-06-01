@@ -175,6 +175,7 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Same(listenerBinding, endpoint.Binding);
         }
+
     }
 
     public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings
