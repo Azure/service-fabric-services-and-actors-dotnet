@@ -35,7 +35,7 @@ public abstract class WcfActorServiceRemotingListenerTest
     readonly bool useWrappedMessage = false;
     readonly IExceptionConvertor givenConvertor = Mock.Of<IExceptionConvertor>();
     readonly List<IExceptionConvertor> exceptionConvertors;
-    readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = fuzzy.Int32() };
+    readonly WcfRemotingListenerSettings settings = new();
 
     WcfActorServiceRemotingListenerTest()
     {
