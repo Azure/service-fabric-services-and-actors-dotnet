@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
-// ------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
@@ -35,7 +33,7 @@ public abstract class WcfActorServiceRemotingListenerTest
     readonly ActorService actorService;
     readonly Binding listenerBinding = new BasicHttpBinding();
     readonly bool useWrappedMessage = false;
-    readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new List<IExceptionConvertor> { Mock.Of<IExceptionConvertor>() };
+    readonly List<IExceptionConvertor> exceptionConvertors = [Mock.Of<IExceptionConvertor>()];
     readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = fuzzy.Int32() };
 
     WcfActorServiceRemotingListenerTest()
@@ -105,7 +103,7 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Collection(
                 actual,
-                c => Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], c),
+                c => Assert.Same(exceptionConvertors[0], c),
                 c => _ = (FabricActorExceptionConvertor)c,
                 c => _ = (SystemExceptionConvertor)c,
                 c => _ = (FabricExceptionConvertor)c,
@@ -265,7 +263,7 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Collection(
                 actual,
-                c => Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], c),
+                c => Assert.Same(exceptionConvertors[0], c),
                 c => _ = (FabricActorExceptionConvertor)c,
                 c => _ = (SystemExceptionConvertor)c,
                 c => _ = (FabricExceptionConvertor)c,
@@ -302,8 +300,5 @@ public abstract class WcfActorServiceRemotingListenerTest
 
     public interface IDummyActor : IActor { }
 
-    class DummyActor : Actor, IDummyActor
-    {
-        public DummyActor(ActorService service, ActorId id) : base(service, id) { }
-    }
+    class DummyActor(ActorService service, ActorId id) : Actor(service, id), IDummyActor;
 }
