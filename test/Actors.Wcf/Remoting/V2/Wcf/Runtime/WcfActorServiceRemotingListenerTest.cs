@@ -108,6 +108,31 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
+        public void UsesActorRemotingDataContractSerializationProviderWhenUseWrappedMessageIsFalse()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
+        }
+
+        [Fact]
+        public void UsesActorRemotingWrappingDataContractSerializationProviderWhenUseWrappedMessageIsTrue()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                actorService,
+                listenerBinding,
+                useWrappedMessage: true,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
+        }
+
+        [Fact]
         public void PrependsGivenExceptionConvertorsToDefaultConvertors()
         {
             WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
