@@ -33,11 +33,14 @@ public abstract class WcfActorServiceRemotingListenerTest
     readonly ActorService actorService;
     readonly Binding listenerBinding = new BasicHttpBinding();
     readonly bool useWrappedMessage = false;
-    readonly List<IExceptionConvertor> exceptionConvertors = [Mock.Of<IExceptionConvertor>()];
+    readonly IExceptionConvertor givenConvertor = Mock.Of<IExceptionConvertor>();
+    readonly List<IExceptionConvertor> exceptionConvertors;
     readonly WcfRemotingListenerSettings settings = new() { RemotingExceptionDepth = fuzzy.Int32() };
 
     WcfActorServiceRemotingListenerTest()
     {
+        exceptionConvertors = [givenConvertor];
+
         var endpoints = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
         var codePackageActivationContext = Mock.Of<ICodePackageActivationContext>();
         _ = Mock.Get(codePackageActivationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
@@ -103,7 +106,7 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Collection(
                 actual,
-                c => Assert.Same(exceptionConvertors[0], c),
+                c => Assert.Same(givenConvertor, c),
                 c => _ = (FabricActorExceptionConvertor)c,
                 c => _ = (SystemExceptionConvertor)c,
                 c => _ = (FabricExceptionConvertor)c,
@@ -263,7 +266,7 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             Assert.Collection(
                 actual,
-                c => Assert.Same(exceptionConvertors[0], c),
+                c => Assert.Same(givenConvertor, c),
                 c => _ = (FabricActorExceptionConvertor)c,
                 c => _ = (SystemExceptionConvertor)c,
                 c => _ = (FabricExceptionConvertor)c,
