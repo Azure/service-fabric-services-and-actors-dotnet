@@ -197,7 +197,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         readonly ServiceContext serviceContext;
         readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
         readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
-        readonly EndpointAddress address = new(new Uri("http://localhost/" + fuzzy.String().LettersOrDigits()));
+        readonly EndpointAddress address = new(fuzzy.Uri());
 
         public Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings()
         {
