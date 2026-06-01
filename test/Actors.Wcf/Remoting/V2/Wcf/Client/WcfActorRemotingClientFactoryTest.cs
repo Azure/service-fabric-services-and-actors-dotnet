@@ -147,6 +147,14 @@ public abstract class WcfActorRemotingClientFactoryTest
         }
 
         [Fact]
+        public void PassesCallbackClientToWcfCommunicationClientFactory()
+        {
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            var callbackReceiver = wcfFactory.Field("callbackObject").Value;
+            Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
+        }
+
+        [Fact]
         public void AppendsActorRemotingExceptionHandlerWhenExceptionHandlersIsNull()
         {
             var sut = new WcfActorRemotingClientFactory(
@@ -191,6 +199,16 @@ public abstract class WcfActorRemotingClientFactoryTest
 
             Assert.Equal(3, actual.Count);
             _ = (FabricActorExceptionConvertor)actual[0];
+        }
+
+        [Fact]
+        public void PassesCallbackClientToWcfCommunicationClientFactory()
+        {
+            var sut = new WcfActorRemotingClientFactory(callbackClient);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            var callbackReceiver = wcfFactory.Field("callbackObject").Value;
+            Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
         }
     }
 }
