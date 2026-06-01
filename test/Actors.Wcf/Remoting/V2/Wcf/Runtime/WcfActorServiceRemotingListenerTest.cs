@@ -295,6 +295,31 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
+        public void AppendsOnlyFabricActorExceptionConvertorWhenExceptionConvertorsIsNull()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage,
+                exceptionConvertors: null,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
+
+            Assert.Collection(
+                actual,
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
+        }
+
+        [Fact]
         public void PassesGivenSettingsToExceptionSerializer()
         {
             WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
