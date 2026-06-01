@@ -11,8 +11,10 @@ namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
 
 public abstract class FabricTransportRemotingSettingsTest
 {
-    readonly FabricTransportSettings transportSettings = new();
     readonly FabricTransportRemotingSettings sut;
+
+    // Constructor parameters
+    readonly FabricTransportSettings transportSettings = new();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
