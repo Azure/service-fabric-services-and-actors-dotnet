@@ -283,5 +283,17 @@ public abstract class WcfActorRemotingClientFactoryTest
             var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
             Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
         }
+
+        [Fact]
+        public void AppendsActorRemotingExceptionHandler()
+        {
+            var sut = new WcfActorRemotingClientFactory(callbackClient);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            Assert.Equal(3, actual.Count);
+            _ = (ActorRemotingExceptionHandler)actual[0];
+        }
     }
 }
