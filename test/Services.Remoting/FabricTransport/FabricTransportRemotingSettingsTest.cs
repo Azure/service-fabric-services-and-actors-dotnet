@@ -28,6 +28,17 @@ public abstract class FabricTransportRemotingSettingsTest
         }
     }
 
+    public sealed class Constructor : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void InitializesProperties()
+        {
+            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
+            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
+            Assert.False(sut.UseWrappedMessage);
+        }
+    }
+
     public sealed class GetDefault : FabricTransportRemotingSettingsTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportSettings.GetDefault, which reads a config package via the Service Fabric runtime.
@@ -78,10 +89,6 @@ public abstract class FabricTransportRemotingSettingsTest
     public sealed class HeaderBufferSize : FabricTransportRemotingSettingsTest
     {
         [Fact]
-        public void ReturnsDefaultHeaderBufferSize() =>
-            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
-
-        [Fact]
         public void IsSetToGivenValue()
         {
             int expected = fuzzy.Int32();
@@ -92,10 +99,6 @@ public abstract class FabricTransportRemotingSettingsTest
 
     public sealed class HeaderMaxBufferCount : FabricTransportRemotingSettingsTest
     {
-        [Fact]
-        public void ReturnsDefaultHeaderMaxBufferCount() =>
-            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
-
         [Fact]
         public void IsSetToGivenValue()
         {
@@ -185,9 +188,6 @@ public abstract class FabricTransportRemotingSettingsTest
 
     public sealed class UseWrappedMessage : FabricTransportRemotingSettingsTest
     {
-        [Fact]
-        public void ReturnsFalse() => Assert.False(sut.UseWrappedMessage);
-
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
