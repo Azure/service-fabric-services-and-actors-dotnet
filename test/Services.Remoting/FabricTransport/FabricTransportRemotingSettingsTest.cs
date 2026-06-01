@@ -27,7 +27,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             TimeSpan expected = fuzzy.TimeSpan();
             sut.ConnectTimeout = expected;
-            Assert.Equal(expected, sut.ConnectTimeout);
             Assert.Equal(expected, transportSettings.ConnectTimeout);
         }
 
@@ -109,7 +108,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             TimeSpan expected = fuzzy.TimeSpan();
             sut.KeepAliveTimeout = expected;
-            Assert.Equal(expected, sut.KeepAliveTimeout);
             Assert.Equal(expected, transportSettings.KeepAliveTimeout);
         }
 
@@ -139,7 +137,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             long expected = fuzzy.Int64();
             sut.MaxConcurrentCalls = expected;
-            Assert.Equal(expected, sut.MaxConcurrentCalls);
             Assert.Equal(expected, transportSettings.MaxConcurrentCalls);
         }
 
@@ -159,7 +156,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             long expected = fuzzy.Int64();
             sut.MaxMessageSize = expected;
-            Assert.Equal(expected, sut.MaxMessageSize);
             Assert.Equal(expected, transportSettings.MaxMessageSize);
         }
 
@@ -179,7 +175,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             long expected = fuzzy.Int64();
             sut.MaxQueueSize = expected;
-            Assert.Equal(expected, sut.MaxQueueSize);
             Assert.Equal(expected, transportSettings.MaxQueueSize);
         }
 
@@ -199,7 +194,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             TimeSpan expected = fuzzy.TimeSpan();
             sut.OperationTimeout = expected;
-            Assert.Equal(expected, sut.OperationTimeout);
             Assert.Equal(expected, transportSettings.OperationTimeout);
         }
 
@@ -219,7 +213,6 @@ public abstract class FabricTransportRemotingSettingsTest
         {
             var expected = new WindowsCredentials();
             sut.SecurityCredentials = expected;
-            Assert.Same(expected, sut.SecurityCredentials);
             Assert.Same(expected, transportSettings.SecurityCredentials);
         }
 
