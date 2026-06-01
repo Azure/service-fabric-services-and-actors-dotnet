@@ -210,6 +210,67 @@ public abstract class WcfActorRemotingClientFactoryTest
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
             Assert.Same(expected, wcfFactory.Field<Binding>().Value);
         }
+
+        [Fact]
+        public void PassesCallbackClientToWcfCommunicationClientFactory()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
+            Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
+        }
+
+        [Fact]
+        public void AppendsActorRemotingExceptionHandlerToGivenExceptionHandlers()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            List<IExceptionHandler> actual = wcfFactory.ExceptionHandlers.ToList();
+
+            Assert.Equal(4, actual.Count);
+            Assert.Same(exceptionHandlers.Single(), actual[0]);
+            _ = (ActorRemotingExceptionHandler)actual[1];
+        }
+
+        [Fact]
+        public void PassesServicePartitionResolverToWcfCommunicationClientFactory()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Same(servicePartitionResolver, wcfFactory.ServiceResolver);
+        }
+
+        [Fact]
+        public void PassesTraceIdToWcfCommunicationClientFactory()
+        {
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
+
+            var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
+            Assert.Equal(traceId, wcfFactory.Property<string>().Value);
+        }
+
+        [Fact]
+        public void UsesGivenSerializationProvider()
+        {
+            var expected = Mock.Of<IServiceRemotingMessageSerializationProvider>();
+            var sut = new WcfActorRemotingClientFactory(
+                clientBinding, callbackClient, exceptionHandlers,
+                servicePartitionResolver, traceId, expected, useWrappedMessage);
+
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            Assert.Same(expected, manager.GetSerializationProvider());
+        }
     }
 
     public sealed class Constructor_IServiceRemotingCallbackMessageHandler : WcfActorRemotingClientFactoryTest
