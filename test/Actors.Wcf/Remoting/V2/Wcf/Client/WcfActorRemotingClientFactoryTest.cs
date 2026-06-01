@@ -55,7 +55,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         [Fact]
         public void UsesActorRemotingSerializationManagerWithBasicDataContractActorHeaderSerializer()
         {
-            ServiceRemotingMessageSerializersManager manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
             _ = (ActorRemotingSerializationManager)manager;
             _ = (BasicDataContractActorHeaderSerializer)manager.GetHeaderSerializer();
         }
@@ -63,7 +63,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         [Fact]
         public void UsesActorRemotingDataContractSerializationProviderWhenSerializationProviderIsNull()
         {
-            ServiceRemotingMessageSerializersManager manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
             _ = (ActorRemotingDataContractSerializationProvider)manager.GetSerializationProvider();
         }
 
@@ -75,7 +75,7 @@ public abstract class WcfActorRemotingClientFactoryTest
                 clientBinding, callbackClient, exceptionHandlers, exceptionConvertors,
                 servicePartitionResolver, traceId, expected, useWrappedMessage);
 
-            ServiceRemotingMessageSerializersManager manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
             Assert.Same(expected, manager.GetSerializationProvider());
         }
 
@@ -92,14 +92,14 @@ public abstract class WcfActorRemotingClientFactoryTest
                 clientBinding, callbackClient, exceptionHandlers, exceptionConvertors,
                 servicePartitionResolver, traceId, serializationProvider: null, useWrappedMessage: true);
 
-            ServiceRemotingMessageSerializersManager manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
+            var manager = sut.Field<ServiceRemotingMessageSerializersManager>().Value;
             _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.GetSerializationProvider();
         }
 
         [Fact]
         public void AppendsFabricActorExceptionConvertorToGivenExceptionConvertors()
         {
-            ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
+            var deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
             Assert.Equal(4, actual.Count);
@@ -114,7 +114,7 @@ public abstract class WcfActorRemotingClientFactoryTest
                 clientBinding, callbackClient, exceptionHandlers, exceptionConvertors: null,
                 servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
 
-            ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
+            var deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
             Assert.Equal(3, actual.Count);
@@ -171,7 +171,7 @@ public abstract class WcfActorRemotingClientFactoryTest
                 clientBinding, callbackClient, exceptionHandlers,
                 servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
 
-            ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
+            var deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
             Assert.Equal(3, actual.Count);
@@ -186,7 +186,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         {
             var sut = new WcfActorRemotingClientFactory(callbackClient);
 
-            ExceptionDeserializer deserializer = sut.Field<ExceptionDeserializer>().Value;
+            var deserializer = sut.Field<ExceptionDeserializer>().Value;
             List<IExceptionConvertor> actual = deserializer.Field<IEnumerable<IExceptionConvertor>>().Value.ToList();
 
             Assert.Equal(3, actual.Count);
