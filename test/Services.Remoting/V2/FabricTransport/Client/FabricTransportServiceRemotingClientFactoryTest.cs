@@ -71,7 +71,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         }
 
         [Fact]
-        public void IsNotRaisedWhenItHasNoSubscribers() =>
+        public void DoesNotThrowWhenItHasNoSubscribers() =>
             impl.OnClientConnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
@@ -93,7 +93,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         }
 
         [Fact]
-        public void IsNotRaisedWhenItHasNoSubscribers() =>
+        public void DoesNotThrowWhenItHasNoSubscribers() =>
             impl.OnClientDisconnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
