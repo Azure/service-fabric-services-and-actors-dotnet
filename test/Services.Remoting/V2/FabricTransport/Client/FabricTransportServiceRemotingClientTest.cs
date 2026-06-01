@@ -3,7 +3,6 @@
 
 using System;
 using System.Fabric;
-using System.Linq;
 using System.Threading.Tasks;
 using Fuzzy;
 using Inspector;
@@ -23,7 +22,7 @@ public abstract class FabricTransportServiceRemotingClientTest
     readonly ServiceRemotingMessageSerializersManager serializersManager = null;
     readonly FabricTransportClient fabricTransportClient = null;
     readonly FabricTransportRemotingClientEventHandler remotingHandler = new();
-    readonly ExceptionDeserializer exceptionDeserializer = new(Enumerable.Empty<IExceptionConvertor>());
+    readonly ExceptionDeserializer exceptionDeserializer = new([]);
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
