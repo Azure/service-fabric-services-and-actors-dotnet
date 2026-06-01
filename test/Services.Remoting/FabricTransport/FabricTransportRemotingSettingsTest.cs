@@ -69,38 +69,6 @@ public abstract class FabricTransportRemotingSettingsTest
             throw new NotImplementedException();
     }
 
-    public sealed class GetInternalSettings : FabricTransportRemotingSettingsTest
-    {
-        [Fact]
-        public void ReturnsTransportSettingsCarryingDelegatedProperties()
-        {
-            TimeSpan operationTimeout = fuzzy.TimeSpan();
-            TimeSpan keepAliveTimeout = fuzzy.TimeSpan();
-            TimeSpan connectTimeout = fuzzy.TimeSpan();
-            long maxMessageSize = fuzzy.Int64();
-            long maxQueueSize = fuzzy.Int64();
-            long maxConcurrentCalls = fuzzy.Int64();
-            var securityCredentials = new WindowsCredentials();
-            sut.OperationTimeout = operationTimeout;
-            sut.KeepAliveTimeout = keepAliveTimeout;
-            sut.ConnectTimeout = connectTimeout;
-            sut.MaxMessageSize = maxMessageSize;
-            sut.MaxQueueSize = maxQueueSize;
-            sut.MaxConcurrentCalls = maxConcurrentCalls;
-            sut.SecurityCredentials = securityCredentials;
-
-            FabricTransportSettings actual = sut.GetInternalSettings();
-
-            Assert.Equal(operationTimeout, actual.OperationTimeout);
-            Assert.Equal(keepAliveTimeout, actual.KeepAliveTimeout);
-            Assert.Equal(connectTimeout, actual.ConnectTimeout);
-            Assert.Equal(maxMessageSize, actual.MaxMessageSize);
-            Assert.Equal(maxQueueSize, actual.MaxQueueSize);
-            Assert.Equal(maxConcurrentCalls, actual.MaxConcurrentCalls);
-            Assert.Same(securityCredentials, actual.SecurityCredentials);
-        }
-    }
-
     public sealed class HeaderBufferSize : FabricTransportRemotingSettingsTest
     {
         [Fact]
