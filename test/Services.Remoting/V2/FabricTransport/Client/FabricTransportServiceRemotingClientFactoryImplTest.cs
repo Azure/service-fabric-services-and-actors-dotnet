@@ -7,6 +7,7 @@ using System.Fabric;
 using System.Linq;
 using Fuzzy;
 using Inspector;
+using Microsoft.ServiceFabric.FabricTransport;
 using Microsoft.ServiceFabric.FabricTransport.Client;
 using Microsoft.ServiceFabric.Services.Client;
 using Microsoft.ServiceFabric.Services.Communication.Client;
@@ -68,6 +69,39 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
     public sealed class Constructor : FabricTransportServiceRemotingClientFactoryImplTest
     {
+        [Fact]
+        public void InitializesServiceResolverFromServicePartitionResolver() =>
+            Assert.Same(servicePartitionResolver, sut.ServiceResolver);
+
+        [Fact]
+        public void InitializesTraceIdFromTraceId() =>
+            Assert.Equal(traceId, sut.Field<string>().Value);
+
+        [Fact]
+        public void InitializesSerializersManagerFromSerializersManager() =>
+            Assert.Same(serializersManager, sut.Field<ServiceRemotingMessageSerializersManager>().Value);
+
+        [Fact]
+        public void InitializesSettingsFromRemotingSettings() =>
+            Assert.Same(remotingSettings, sut.Field<FabricTransportRemotingSettings>().Value);
+
+        [Fact]
+        public void InitializesDisposer() =>
+            Assert.NotNull(sut.Field<NativeFabricTransportMessageDisposer>().Value);
+
+        [Fact]
+        public void WrapsRemotingCallbackMessageHandlerInFabricTransportRemotingCallbackMessageHandler()
+        {
+            var handler = (FabricTransportRemotingCallbackMessageHandler)sut.Field<IFabricTransportCallbackMessageHandler>().Value;
+
+            Assert.Same(remotingCallbackMessageHandler, handler.Field<IServiceRemotingCallbackMessageHandler>().Value);
+            Assert.Same(serializersManager, handler.Field<ServiceRemotingMessageSerializersManager>().Value);
+        }
+
+        [Fact]
+        public void InitializesExceptionDeserializer() =>
+            Assert.NotNull(sut.Field<ExceptionDeserializer>().Value);
+
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersAfterCallerSuppliedHandlers() =>
             Assert.Collection(
