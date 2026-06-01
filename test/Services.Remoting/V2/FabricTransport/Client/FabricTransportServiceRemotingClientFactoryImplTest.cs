@@ -37,10 +37,6 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
     readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new[] { Mock.Of<IExceptionConvertor>() };
     readonly string traceId = fuzzy.String();
 
-    // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
-    // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
-    readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
-
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportServiceRemotingClientFactoryImplTest() =>
@@ -206,6 +202,10 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
     public sealed class ValidateClient_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
     {
+        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
+        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
+        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+
         // Method parameters
         readonly FabricTransportServiceRemotingClient remotingClient;
 
@@ -232,6 +232,10 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
     public sealed class ValidateClient_String_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
     {
+        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
+        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
+        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+
         // Method parameters
         readonly string endpoint = fuzzy.String();
         readonly FabricTransportServiceRemotingClient remotingClient;
