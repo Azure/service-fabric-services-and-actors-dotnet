@@ -18,19 +18,6 @@ public abstract class FabricTransportRemotingListenerSettingsTest
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
-    public sealed class Constructor : FabricTransportRemotingListenerSettingsTest
-    {
-        [Fact]
-        public void InitializesProperties()
-        {
-            Assert.Equal(FabricTransportListenerSettings.DefaultEndpointResourceName, sut.EndpointResourceName);
-            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
-            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
-            Assert.False(sut.UseWrappedMessage);
-            Assert.Equal(ExceptionSerializer.DefaultRemotingExceptionDepth, sut.RemotingExceptionDepth);
-        }
-    }
-
     public sealed class DefaultEndpointResourceName : FabricTransportRemotingListenerSettingsTest
     {
         [Fact]
@@ -42,6 +29,10 @@ public abstract class FabricTransportRemotingListenerSettingsTest
 
     public sealed class EndpointResourceName : FabricTransportRemotingListenerSettingsTest
     {
+        [Fact]
+        public void ReturnsDefaultValueExposedByFabricTransportListenerSettings() =>
+            Assert.Equal(FabricTransportListenerSettings.DefaultEndpointResourceName, sut.EndpointResourceName);
+
         [Fact]
         public void IsSetToGivenValue()
         {
@@ -92,6 +83,10 @@ public abstract class FabricTransportRemotingListenerSettingsTest
     public sealed class HeaderBufferSize : FabricTransportRemotingListenerSettingsTest
     {
         [Fact]
+        public void ReturnsDefaultHeaderBufferSize() =>
+            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
+
+        [Fact]
         public void IsSetToGivenValue()
         {
             int expected = fuzzy.Int32();
@@ -102,6 +97,10 @@ public abstract class FabricTransportRemotingListenerSettingsTest
 
     public sealed class HeaderMaxBufferCount : FabricTransportRemotingListenerSettingsTest
     {
+        [Fact]
+        public void ReturnsDefaultHeaderMaxBufferCount() =>
+            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
+
         [Fact]
         public void IsSetToGivenValue()
         {
@@ -179,6 +178,10 @@ public abstract class FabricTransportRemotingListenerSettingsTest
         public RemotingExceptionDepth() => sut = base.sut;
 
         [Fact]
+        public void ReturnsDefaultRemotingExceptionDepth() =>
+            Assert.Equal(ExceptionSerializer.DefaultRemotingExceptionDepth, sut.RemotingExceptionDepth);
+
+        [Fact]
         public void IsSetToGivenPositiveValue()
         {
             int expected = fuzzy.Int32().Minimum(1);
@@ -220,6 +223,9 @@ public abstract class FabricTransportRemotingListenerSettingsTest
 
     public sealed class UseWrappedMessage : FabricTransportRemotingListenerSettingsTest
     {
+        [Fact]
+        public void ReturnsFalse() => Assert.False(sut.UseWrappedMessage);
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
