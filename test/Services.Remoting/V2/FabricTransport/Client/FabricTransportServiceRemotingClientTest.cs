@@ -167,7 +167,7 @@ public abstract class FabricTransportServiceRemotingClientTest
 
         [Fact]
         public void ThrowsNotImplementedException() =>
-            _ = Assert.Throws<NotImplementedException>(() => sut.SendOneWay(requestMessage));
+            Assert.Throws<NotImplementedException>(() => sut.SendOneWay(requestMessage));
     }
 
     FabricTransportServiceRemotingClient RaiseOnConnected()
