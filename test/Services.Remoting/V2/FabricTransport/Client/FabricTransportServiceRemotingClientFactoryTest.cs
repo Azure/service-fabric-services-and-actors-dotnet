@@ -104,7 +104,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
 
         [Fact]
-        public void DoesNotThrowWhenRemotingSettingsIsNotNull()
+        public void StoresBodyFactoryProducedByConfiguredSerializationProviderWhenRemotingSettingsIsNotNull()
         {
             var factory = new FabricTransportServiceRemotingClientFactory(
                 new FabricTransportRemotingSettings(),
