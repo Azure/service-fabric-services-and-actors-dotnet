@@ -31,13 +31,14 @@ public abstract class FabricTransportServiceRemotingClientTest
 
     public sealed class Abort : FabricTransportServiceRemotingClientTest
     {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient cannot be constructed in tests.
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient.Abort cannot be intercepted in tests.
         public void SetsIsValidToFalseAndAbortsTransportClient()
         {
-            // FabricTransportClient is internal and sealed with no virtual surface, so a test double cannot intercept
-            // the Abort() call the SUT delegates to. Verifying IsValid transitions to false and the transport client
-            // is aborted requires product testability changes (e.g. an interface seam or virtual members) that are
-            // out of scope for putting this SUT under test.
+            // The SUT depends on the concrete FabricTransportClient and calls its non-virtual Abort() method, which
+            // dereferences the private nativeClient field initialized only by the public constructor's native COM call.
+            // A test double cannot intercept the call, and an instance bypassing that constructor would throw on Abort().
+            // Verifying IsValid transitions to false and the transport client is aborted requires product testability
+            // changes (e.g. an interface seam or virtual members) that are out of scope for putting this SUT under test.
             throw new NotImplementedException();
         }
     }
@@ -114,25 +115,28 @@ public abstract class FabricTransportServiceRemotingClientTest
 
     public sealed class OpenAsync : FabricTransportServiceRemotingClientTest
     {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient cannot be constructed in tests.
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. FabricTransportClient.OpenAsync cannot be intercepted in tests.
         public Task DelegatesToTransportClient()
         {
-            // OpenAsync forwards directly to FabricTransportClient.OpenAsync, which is internal and sealed with no
-            // virtual surface, so a test double cannot intercept the call. Exercising this delegation requires
-            // product testability changes that are out of scope for putting this SUT under test.
+            // OpenAsync forwards directly to FabricTransportClient.OpenAsync, a non-virtual instance method that
+            // dereferences the private nativeClient field initialized only by the public constructor's native COM call.
+            // A test double cannot intercept the call, and an instance bypassing that constructor would throw on OpenAsync().
+            // Exercising this delegation requires product testability changes that are out of scope for putting this SUT under test.
             throw new NotImplementedException();
         }
     }
 
     public sealed class RequestResponseAsync : FabricTransportServiceRemotingClientTest
     {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. ServiceRemotingMessageSerializersManager and FabricTransportClient cannot be mocked.
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Serializer-getter and transport-send members cannot be intercepted in tests.
         public Task SendsSerializedRequestAndReturnsDeserializedResponse()
         {
-            // The SUT calls non-virtual members on ServiceRemotingMessageSerializersManager to serialize the request
-            // and on FabricTransportClient to send it; both types are internal with no virtual surface, so neither
-            // can be replaced with a test double. Covering the serialize/send/deserialize path requires product
-            // testability changes that are out of scope for putting this SUT under test.
+            // The SUT depends on the concrete ServiceRemotingMessageSerializersManager and calls its non-virtual
+            // GetRequestBodySerializer, GetResponseBodySerializer, and GetHeaderSerializer methods to serialize the
+            // request, then calls FabricTransportClient.RequestResponseAsync, a non-virtual instance method that
+            // dereferences the private nativeClient field initialized only by the public constructor's native COM call.
+            // Neither dependency can be replaced with a test double. Covering the serialize/send/deserialize path
+            // requires product testability changes that are out of scope for putting this SUT under test.
             throw new NotImplementedException();
         }
     }
