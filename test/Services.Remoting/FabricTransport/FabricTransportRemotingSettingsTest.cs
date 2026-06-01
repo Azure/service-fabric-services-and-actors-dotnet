@@ -34,6 +34,8 @@ public abstract class FabricTransportRemotingSettingsTest
 
     public sealed class Constructor : FabricTransportRemotingSettingsTest
     {
+        new readonly FabricTransportRemotingSettings sut = new();
+
         [Fact]
         public void InitializesProperties()
         {
@@ -41,6 +43,20 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
             Assert.False(sut.UseWrappedMessage);
         }
+    }
+
+    public sealed class Constructor_FabricTransportSettings : FabricTransportRemotingSettingsTest
+    {
+        [Fact]
+        public void InitializesProperties()
+        {
+            Assert.Equal(V2.Constants.DefaultHeaderBufferSize, sut.HeaderBufferSize);
+            Assert.Equal(V2.Constants.DefaultHeaderMaxBufferCount, sut.HeaderMaxBufferCount);
+            Assert.False(sut.UseWrappedMessage);
+        }
+
+        [Fact]
+        public void StoresGivenFabricTransportSettings() => Assert.Same(transportSettings, sut.GetInternalSettings());
     }
 
     public sealed class GetDefault : FabricTransportRemotingSettingsTest
@@ -78,15 +94,6 @@ public abstract class FabricTransportRemotingSettingsTest
             Assert.Equal(maxQueueSize, actual.MaxQueueSize);
             Assert.Equal(maxConcurrentCalls, actual.MaxConcurrentCalls);
             Assert.Same(securityCredentials, actual.SecurityCredentials);
-        }
-
-        [Fact]
-        public void ReturnsTransportSettingsProvidedToInternalConstructor()
-        {
-            var transportSettings = new FabricTransportSettings();
-            var sut = new FabricTransportRemotingSettings(transportSettings);
-
-            Assert.Same(transportSettings, sut.GetInternalSettings());
         }
     }
 
