@@ -18,7 +18,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Client;
 
 public abstract class FabricTransportServiceRemotingClientFactoryTest
 {
-    readonly IServiceRemotingClientFactory sut;
+    readonly FabricTransportServiceRemotingClientFactory sut;
 
     // Constructor parameters
     readonly FabricTransportRemotingSettings remotingSettings;
@@ -37,7 +37,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
     // The SUT delegates the ClientConnected/ClientDisconnected events to an inner FabricTransportServiceRemotingClientFactoryImpl.
     // CommunicationClientFactoryBase exposes OnClientConnected/OnClientDisconnected as internal members to raise these
     // events; this test assembly has InternalsVisibleTo access and invokes them directly.
-    readonly FabricTransportServiceRemotingClientFactoryImpl Impl;
+    readonly FabricTransportServiceRemotingClientFactoryImpl impl;
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
@@ -52,7 +52,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             traceId,
             serializationProvider.Object,
             exceptionConvertors);
-        Impl = sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
+        impl = sut.Field<FabricTransportServiceRemotingClientFactoryImpl>().Value;
     }
 
     public sealed class ClientConnected : FabricTransportServiceRemotingClientFactoryTest
@@ -65,7 +65,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             CommunicationClientEventArgs<IServiceRemotingClient> actualArgs = null;
             sut.ClientConnected += (s, e) => { actualSender = s; actualArgs = e; };
 
-            Impl.OnClientConnected(client);
+            impl.OnClientConnected(client);
 
             Assert.Same(sut, actualSender);
             Assert.NotNull(actualArgs);
@@ -74,7 +74,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
         [Fact]
         public void IsNotRaisedWhenItHasNoSubscribers() =>
-            Impl.OnClientConnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
+            impl.OnClientConnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
     public sealed class ClientDisconnected : FabricTransportServiceRemotingClientFactoryTest
@@ -87,7 +87,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
             CommunicationClientEventArgs<IServiceRemotingClient> actualArgs = null;
             sut.ClientDisconnected += (s, e) => { actualSender = s; actualArgs = e; };
 
-            Impl.OnClientDisconnected(client);
+            impl.OnClientDisconnected(client);
 
             Assert.Same(sut, actualSender);
             Assert.NotNull(actualArgs);
@@ -96,7 +96,7 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
 
         [Fact]
         public void IsNotRaisedWhenItHasNoSubscribers() =>
-            Impl.OnClientDisconnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
+            impl.OnClientDisconnected(Type<FabricTransportServiceRemotingClient>.Uninitialized());
     }
 
     public sealed class Dispose : FabricTransportServiceRemotingClientFactoryTest
@@ -148,6 +148,15 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
         [Fact]
         public void ReturnsBodyFactoryProducedByConfiguredSerializationProvider() =>
             Assert.Same(messageBodyFactory, sut.GetRemotingMessageBodyFactory());
+
+        [Fact]
+        public void ReturnsBodyFactoryProducedByConfiguredSerializersManager()
+        {
+            var serializersManager = new ServiceRemotingMessageSerializersManager(serializationProvider.Object, headerSerializer: null);
+            var factory = new FabricTransportServiceRemotingClientFactory(serializersManager, servicePartitionResolver: servicePartitionResolver);
+
+            Assert.Same(messageBodyFactory, factory.GetRemotingMessageBodyFactory());
+        }
     }
 
     public sealed class ReportOperationExceptionAsync : FabricTransportServiceRemotingClientFactoryTest
