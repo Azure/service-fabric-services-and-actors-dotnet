@@ -36,6 +36,10 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
     readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new[] { Mock.Of<IExceptionConvertor>() };
     readonly string traceId = fuzzy.String();
 
+    // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
+    // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
+    readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportServiceRemotingClientFactoryImplTest() =>
@@ -65,15 +69,12 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
     public sealed class Constructor : FabricTransportServiceRemotingClientFactoryImplTest
     {
         [Fact]
-        public void AppendsFabricTransportAndRemotingExceptionHandlersAfterCallerSuppliedHandlers()
-        {
-            IExceptionHandler[] actual = sut.ExceptionHandlers.ToArray();
-
-            Assert.Same(exceptionHandlers.Single(), actual[0]);
-            Assert.IsType<ExceptionHandler>(actual[1]);
-            Assert.IsType<ServiceRemotingExceptionHandler>(actual[2]);
-            Assert.Equal(3, actual.Length);
-        }
+        public void AppendsFabricTransportAndRemotingExceptionHandlersAfterCallerSuppliedHandlers() =>
+            Assert.Collection(
+                sut.ExceptionHandlers,
+                h => Assert.Same(exceptionHandlers.Single(), h),
+                h => _ = (ExceptionHandler)h,
+                h => _ = (ServiceRemotingExceptionHandler)h);
 
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersWhenCallerSuppliedHandlersIsNull()
@@ -87,10 +88,10 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
                 exceptionConvertors,
                 traceId);
 
-            IExceptionHandler[] actual = factory.ExceptionHandlers.ToArray();
-            Assert.IsType<ExceptionHandler>(actual[0]);
-            Assert.IsType<ServiceRemotingExceptionHandler>(actual[1]);
-            Assert.Equal(2, actual.Length);
+            Assert.Collection(
+                factory.ExceptionHandlers,
+                h => _ = (ExceptionHandler)h,
+                h => _ = (ServiceRemotingExceptionHandler)h);
         }
 
         [Fact]
@@ -159,9 +160,6 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         // Method parameters
         readonly FabricTransportServiceRemotingClient remotingClient;
 
-        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
-        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
-        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
         readonly Func<FabricTransportServiceRemotingClient, bool> validateClient;
 
         public ValidateClient()
@@ -189,13 +187,12 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         readonly string endpoint = fuzzy.String();
         readonly FabricTransportServiceRemotingClient remotingClient;
 
-        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
         readonly Func<string, FabricTransportServiceRemotingClient, bool> validateClient;
 
         public ValidateClient_String_FabricTransportServiceRemotingClient()
         {
             remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
-            fabricTransportClient.Property<string>().Set(endpoint); // ConnectionAddress
+            fabricTransportClient.Property<string>().Set(new string(endpoint.ToCharArray())); // ConnectionAddress, distinct instance with equal value
             validateClient = sut.Declared().Method<Func<string, FabricTransportServiceRemotingClient, bool>>();
         }
 
@@ -215,6 +212,15 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         public void ReturnsFalseWhenConnectionAddressDoesNotEqualEndpoint()
         {
             fabricTransportClient.Property<string>().Set(endpoint + fuzzy.String());
+
+            Assert.False(validateClient(endpoint, remotingClient));
+        }
+
+        [Fact]
+        public void DoesNotEvaluateConnectionAddressWhenClientIsNotValid()
+        {
+            remotingClient.Property<bool>().Set(false); // IsValid
+            fabricTransportClient.Property<string>().Set(null); // ConnectionAddress.Equals would throw NRE if evaluated
 
             Assert.False(validateClient(endpoint, remotingClient));
         }
