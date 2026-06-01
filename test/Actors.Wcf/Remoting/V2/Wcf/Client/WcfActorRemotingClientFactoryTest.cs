@@ -144,7 +144,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         public void PassesTraceIdToWcfCommunicationClientFactory()
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            Assert.Equal(traceId, wcfFactory.Property<string>("TraceId").Value);
+            Assert.Equal(traceId, wcfFactory.Property<string>().Value);
         }
 
         [Fact]
