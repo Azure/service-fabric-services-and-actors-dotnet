@@ -8,10 +8,12 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Fabric;
 using System.Fabric.Description;
+using System.ServiceModel;
 using System.ServiceModel.Channels;
 using Inspector;
 using Microsoft.ServiceFabric.Actors.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Wcf.Runtime;
 using Moq;
@@ -66,6 +68,33 @@ public abstract class WcfActorServiceRemotingListenerTest
     public sealed class Constructor_ActorService_Binding_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings : WcfActorServiceRemotingListenerTest
     {
         [Fact]
+        public void UsesDataContractRemotingMessageFactoryWhenUseWrappedMessageIsFalse()
+        {
+            WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
+            IServiceRemotingMessageHandler handler = remotingService.Field<IServiceRemotingMessageHandler>().Value;
+            IServiceRemotingMessageBodyFactory factory = handler.Field<IServiceRemotingMessageBodyFactory>().Value;
+
+            _ = (DataContractRemotingMessageFactory)factory;
+        }
+
+        [Fact]
+        public void UsesWrappedRequestMessageFactoryWhenUseWrappedMessageIsTrue()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                actorService,
+                listenerBinding,
+                useWrappedMessage: true,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            IServiceRemotingMessageHandler handler = remotingService.Field<IServiceRemotingMessageHandler>().Value;
+            IServiceRemotingMessageBodyFactory factory = handler.Field<IServiceRemotingMessageBodyFactory>().Value;
+
+            _ = (WrappedRequestMessageFactory)factory;
+        }
+
+        [Fact]
         public void PrependsGivenExceptionConvertorsToDefaultConvertors()
         {
             WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
@@ -81,10 +110,177 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
+        public void AppendsOnlyFabricActorExceptionConvertorWhenExceptionConvertorsIsNull()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                actorService,
+                listenerBinding,
+                useWrappedMessage,
+                exceptionConvertors: null,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+
+            Assert.Equal(4, actual.Count);
+            _ = (FabricActorExceptionConvertor)actual[0];
+            _ = (SystemExceptionConvertor)actual[1];
+            _ = (FabricExceptionConvertor)actual[2];
+            _ = (DefaultExceptionConvertor)actual[3];
+        }
+
+        [Fact]
         public void PassesGivenSettingsToExceptionSerializer()
         {
             WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = wcfRemotingService.Field<ExceptionSerializer>().Value;
+
+            Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
+        }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // GetContext is the first argument evaluated when chaining to base and explicitly throws
+            // ArgumentNullException("actorService") before actorService is dereferenced elsewhere.
+            var exception = Assert.Throws<ArgumentNullException>(() => new WcfActorServiceRemotingListener(
+                actorService: null,
+                listenerBinding,
+                useWrappedMessage,
+                exceptionConvertors,
+                settings));
+            Assert.Equal(nameof(actorService), exception.ParamName);
+        }
+    }
+
+    public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings
+        : WcfActorServiceRemotingListenerTest
+    {
+        // Constructor parameters
+        readonly ServiceContext serviceContext;
+        readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
+        readonly IServiceRemotingMessageSerializationProvider serializationProvider = Mock.Of<IServiceRemotingMessageSerializationProvider>();
+        readonly EndpointAddress address = null;
+
+        public Constructor_ServiceContext_IServiceRemotingMessageHandler_IServiceRemotingMessageSerializationProvider_Binding_EndpointAddress_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings() =>
+            serviceContext = actorService.Context;
+
+        [Fact]
+        public void PassesGivenMessageHandlerToBase()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+
+            Assert.Same(serviceRemotingMessageHandler, remotingService.Field<IServiceRemotingMessageHandler>().Value);
+        }
+
+        [Fact]
+        public void UsesGivenSerializationProvider()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            Assert.Same(serializationProvider, manager.Field<IServiceRemotingMessageSerializationProvider>().Value);
+        }
+
+        [Fact]
+        public void UsesActorRemotingDataContractSerializationProviderWhenSerializationProviderIsNullAndUseWrappedMessageIsFalse()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider: null,
+                listenerBinding,
+                address,
+                useWrappedMessage: false,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
+        }
+
+        [Fact]
+        public void UsesActorRemotingWrappingDataContractSerializationProviderWhenSerializationProviderIsNullAndUseWrappedMessageIsTrue()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider: null,
+                listenerBinding,
+                address,
+                useWrappedMessage: true,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ServiceRemotingMessageSerializersManager manager = remotingService.Field<ServiceRemotingMessageSerializersManager>().Value;
+
+            _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
+        }
+
+        [Fact]
+        public void PrependsGivenExceptionConvertorsToDefaultConvertors()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
+            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+
+            Assert.Equal(5, actual.Count);
+            Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], actual[0]);
+            _ = (FabricActorExceptionConvertor)actual[1];
+            _ = (SystemExceptionConvertor)actual[2];
+            _ = (FabricExceptionConvertor)actual[3];
+            _ = (DefaultExceptionConvertor)actual[4];
+        }
+
+        [Fact]
+        public void PassesGivenSettingsToExceptionSerializer()
+        {
+            var listener = new WcfActorServiceRemotingListener(
+                serviceContext,
+                serviceRemotingMessageHandler,
+                serializationProvider,
+                listenerBinding,
+                address,
+                useWrappedMessage,
+                exceptionConvertors,
+                settings);
+
+            WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
+            ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
 
             Assert.Same(settings, serializer.Field<IExceptionSerializerSettings>().Value);
         }
