@@ -31,7 +31,7 @@ public abstract class FabricTransportRemotingListenerSettingsTest
             Assert.Equal(0, sut.MaxConcurrentCalls);
             Assert.Equal(1024, sut.HeaderBufferSize);
             Assert.Equal(1000, sut.HeaderMaxBufferCount);
-            Assert.IsType<NoneSecurityCredentials>(sut.SecurityCredentials);
+            Assert.Equal(CredentialType.None, sut.SecurityCredentials.CredentialType);
             Assert.False(sut.UseWrappedMessage);
             Assert.Equal(ExceptionSerializer.DefaultRemotingExceptionDepth, sut.RemotingExceptionDepth);
         }
@@ -227,6 +227,12 @@ public abstract class FabricTransportRemotingListenerSettingsTest
     public sealed class TryLoadFrom_String_FabricTransportRemotingListenerSettings_String : FabricTransportRemotingListenerSettingsTest
     {
         [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.TryLoadFrom, which reads a config package via the Service Fabric runtime.
+        public void Test() => throw new NotImplementedException();
+    }
+
+    public sealed class GetDefault_String : FabricTransportRemotingListenerSettingsTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportListenerSettings.GetDefault, which reads a config package via the Service Fabric runtime.
         public void Test() => throw new NotImplementedException();
     }
 }
