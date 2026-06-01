@@ -35,14 +35,14 @@ public abstract class WcfActorServiceRemotingListenerTest
     WcfActorServiceRemotingListenerTest()
     {
         var endpoints = Mock.Of<KeyedCollection<string, EndpointResourceDescription>>();
-        var activationContext = Mock.Of<ICodePackageActivationContext>();
-        Mock.Get(activationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
-        Mock.Get(activationContext).Setup(c => c.ApplicationName).Returns("fabric:/DummyApp");
-        Mock.Get(activationContext).Setup(c => c.ApplicationTypeName).Returns("fabric:/DummyApp");
+        var codePackageActivationContext = Mock.Of<ICodePackageActivationContext>();
+        Mock.Get(codePackageActivationContext).Setup(c => c.GetEndpoints()).Returns(endpoints);
+        Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationName).Returns("fabric:/DummyApp");
+        Mock.Get(codePackageActivationContext).Setup(c => c.ApplicationTypeName).Returns("fabric:/DummyApp");
 
         var serviceContext = new StatefulServiceContext(
             new NodeContext("NodeName", new NodeId(0, 1), 0, "NodeType", "127.0.0.1"),
-            activationContext,
+            codePackageActivationContext,
             "DummyServiceType",
             new Uri("fabric:/DummyApp/DummyService"),
             null,
