@@ -147,7 +147,7 @@ public abstract class FabricTransportServiceRemotingClientTest
             // the argument, so a null request currently throws NullReferenceException. This test pins down the
             // desired post-fix behavior: the SUT should throw ArgumentNullException naming the offending parameter.
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(() => sut.RequestResponseAsync(null));
-            Assert.Equal("remotingRequestRequestMessage", exception.ParamName);
+            Assert.Equal(sut.Method(nameof(sut.RequestResponseAsync)).Parameter<IServiceRemotingRequestMessage>().Name, exception.ParamName);
         }
     }
 
