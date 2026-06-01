@@ -30,8 +30,6 @@ public abstract class FabricTransportServiceRemotingClientFactoryTest
     readonly string traceId = fuzzy.String();
     readonly Mock<IServiceRemotingMessageSerializationProvider> serializationProvider = new();
     readonly IEnumerable<IExceptionConvertor> exceptionConvertors = new[] { Mock.Of<IExceptionConvertor>() };
-
-    // Body factory produced by the serialization provider; pinned so tests can assert the SUT exposes it.
     readonly IServiceRemotingMessageBodyFactory messageBodyFactory = Mock.Of<IServiceRemotingMessageBodyFactory>();
 
     // The SUT delegates the ClientConnected/ClientDisconnected events to an inner FabricTransportServiceRemotingClientFactoryImpl.
