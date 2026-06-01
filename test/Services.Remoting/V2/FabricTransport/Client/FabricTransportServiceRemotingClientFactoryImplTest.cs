@@ -155,14 +155,14 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         }
     }
 
-    public sealed class ValidateClient : FabricTransportServiceRemotingClientFactoryImplTest
+    public sealed class ValidateClient_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
     {
         // Method parameters
         readonly FabricTransportServiceRemotingClient remotingClient;
 
         readonly Func<FabricTransportServiceRemotingClient, bool> validateClient;
 
-        public ValidateClient()
+        public ValidateClient_FabricTransportServiceRemotingClient()
         {
             remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
             validateClient = sut.Declared().Method<Func<FabricTransportServiceRemotingClient, bool>>();
