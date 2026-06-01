@@ -99,14 +99,15 @@ public abstract class WcfActorServiceRemotingListenerTest
         {
             WcfRemotingService wcfRemotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = wcfRemotingService.Field<ExceptionSerializer>().Value;
-            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
 
-            Assert.Equal(5, actual.Count);
-            Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], actual[0]);
-            _ = (FabricActorExceptionConvertor)actual[1];
-            _ = (SystemExceptionConvertor)actual[2];
-            _ = (FabricExceptionConvertor)actual[3];
-            _ = (DefaultExceptionConvertor)actual[4];
+            Assert.Collection(
+                actual,
+                c => Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], c),
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
         }
 
         [Fact]
@@ -121,13 +122,14 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
-            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
 
-            Assert.Equal(4, actual.Count);
-            _ = (FabricActorExceptionConvertor)actual[0];
-            _ = (SystemExceptionConvertor)actual[1];
-            _ = (FabricExceptionConvertor)actual[2];
-            _ = (DefaultExceptionConvertor)actual[3];
+            Assert.Collection(
+                actual,
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
         }
 
         [Fact]
@@ -256,14 +258,15 @@ public abstract class WcfActorServiceRemotingListenerTest
 
             WcfRemotingService remotingService = listener.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
-            var actual = new List<IExceptionConvertor>(serializer.Field<IEnumerable<IExceptionConvertor>>().Value);
+            IEnumerable<IExceptionConvertor> actual = serializer.Field<IEnumerable<IExceptionConvertor>>().Value;
 
-            Assert.Equal(5, actual.Count);
-            Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], actual[0]);
-            _ = (FabricActorExceptionConvertor)actual[1];
-            _ = (SystemExceptionConvertor)actual[2];
-            _ = (FabricExceptionConvertor)actual[3];
-            _ = (DefaultExceptionConvertor)actual[4];
+            Assert.Collection(
+                actual,
+                c => Assert.Same(((List<IExceptionConvertor>)exceptionConvertors)[0], c),
+                c => _ = (FabricActorExceptionConvertor)c,
+                c => _ = (SystemExceptionConvertor)c,
+                c => _ = (FabricExceptionConvertor)c,
+                c => _ = (DefaultExceptionConvertor)c);
         }
 
         [Fact]
