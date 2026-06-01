@@ -150,7 +150,7 @@ public abstract class WcfActorRemotingClientFactoryTest
         public void PassesCallbackClientToWcfCommunicationClientFactory()
         {
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            var callbackReceiver = wcfFactory.Field("callbackObject").Value;
+            var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
             Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
         }
 
@@ -207,7 +207,7 @@ public abstract class WcfActorRemotingClientFactoryTest
             var sut = new WcfActorRemotingClientFactory(callbackClient);
 
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            var callbackReceiver = wcfFactory.Field("callbackObject").Value;
+            var callbackReceiver = wcfFactory.Declared().Field<object>().Value;
             Assert.Same(callbackClient, callbackReceiver.Field<IServiceRemotingCallbackMessageHandler>().Value);
         }
     }
