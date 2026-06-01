@@ -92,7 +92,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
-        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsDefaultsToNull()
+        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsIsNotAParameter()
         {
             WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
@@ -309,7 +309,7 @@ public abstract class WcfActorServiceRemotingListenerTest
         }
 
         [Fact]
-        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsDefaultsToNull()
+        public void DefaultsSettingsToNewWcfRemotingListenerSettingsBecauseSettingsIsNotAParameter()
         {
             WcfRemotingService remotingService = sut.Field<WcfRemotingService>().Value;
             ExceptionSerializer serializer = remotingService.Field<ExceptionSerializer>().Value;
