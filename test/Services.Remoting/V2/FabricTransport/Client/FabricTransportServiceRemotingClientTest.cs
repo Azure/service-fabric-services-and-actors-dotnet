@@ -87,7 +87,7 @@ public abstract class FabricTransportServiceRemotingClientTest
 
         [Fact]
         public void DoesNotThrowWhenRemotingHandlerIsNull() =>
-            new FabricTransportServiceRemotingClient(null, null, null, exceptionDeserializer).Endpoint = value;
+            new FabricTransportServiceRemotingClient(serializersManager, fabricTransportClient, null, exceptionDeserializer).Endpoint = value;
     }
 
     public sealed class ListenerName : FabricTransportServiceRemotingClientTest
@@ -110,7 +110,7 @@ public abstract class FabricTransportServiceRemotingClientTest
 
         [Fact]
         public void DoesNotThrowWhenRemotingHandlerIsNull() =>
-            new FabricTransportServiceRemotingClient(null, null, null, exceptionDeserializer).ListenerName = value;
+            new FabricTransportServiceRemotingClient(serializersManager, fabricTransportClient, null, exceptionDeserializer).ListenerName = value;
     }
 
     public sealed class OpenAsync : FabricTransportServiceRemotingClientTest
@@ -162,7 +162,7 @@ public abstract class FabricTransportServiceRemotingClientTest
 
         [Fact]
         public void DoesNotThrowWhenRemotingHandlerIsNull() =>
-            new FabricTransportServiceRemotingClient(null, null, null, exceptionDeserializer).ResolvedServicePartition = value;
+            new FabricTransportServiceRemotingClient(serializersManager, fabricTransportClient, null, exceptionDeserializer).ResolvedServicePartition = value;
     }
 
     public sealed class SendOneWay : FabricTransportServiceRemotingClientTest
