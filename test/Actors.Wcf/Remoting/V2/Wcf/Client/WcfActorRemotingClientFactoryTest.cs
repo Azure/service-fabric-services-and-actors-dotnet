@@ -164,7 +164,7 @@ public abstract class WcfActorRemotingClientFactoryTest
                 servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
 
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            Assert.Same(expected, wcfFactory.Field<Binding>("clientBinding").Value);
+            Assert.Same(expected, wcfFactory.Field<Binding>().Value);
         }
 
         [Fact]
@@ -208,7 +208,7 @@ public abstract class WcfActorRemotingClientFactoryTest
                 servicePartitionResolver, traceId, serializationProvider, useWrappedMessage);
 
             var wcfFactory = sut.Field<WcfCommunicationClientFactory<IServiceRemotingContract>>().Value;
-            Assert.Same(expected, wcfFactory.Field<Binding>("clientBinding").Value);
+            Assert.Same(expected, wcfFactory.Field<Binding>().Value);
         }
     }
 
