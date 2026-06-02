@@ -61,7 +61,7 @@ public abstract class InterfaceDetailsStoreTest
     public sealed class UpdateKnownTypeDetail : InterfaceDetailsStoreTest
     {
         readonly InterfaceDescription interfaceDescription = ServiceInterfaceDescription.Create(typeof(IDummy));
-        readonly MethodBodyTypesBuildResult buildResult = NewBuildResult(new Dictionary<string, MethodBodyTypes>
+        readonly MethodBodyTypesBuildResult methodBodyTypesBuildResult = NewBuildResult(new Dictionary<string, MethodBodyTypes>
         {
             ["FirstAsync"] = new() { RequestBodyType = typeof(RequestBody), ResponseBodyType = typeof(ResponseBody) },
             ["SecondAsync"] = new() { RequestBodyType = null, ResponseBodyType = null },
@@ -69,7 +69,7 @@ public abstract class InterfaceDetailsStoreTest
 
         InterfaceDetails Act()
         {
-            sut.UpdateKnownTypeDetail(interfaceDescription, buildResult);
+            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
             sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails details);
             return details;
         }
@@ -77,7 +77,7 @@ public abstract class InterfaceDetailsStoreTest
         [Fact]
         public void StoresInterfaceDetailsAccessibleByInterfaceId()
         {
-            sut.UpdateKnownTypeDetail(interfaceDescription, buildResult);
+            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
 
             Assert.True(sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails details));
             Assert.NotNull(details);
@@ -86,7 +86,7 @@ public abstract class InterfaceDetailsStoreTest
         [Fact]
         public void StoresInterfaceDetailsAccessibleByInterfaceTypeFullName()
         {
-            sut.UpdateKnownTypeDetail(interfaceDescription, buildResult);
+            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
 
             Assert.True(sut.TryGetKnownTypes(interfaceDescription.InterfaceType.FullName, out InterfaceDetails details));
             Assert.NotNull(details);
