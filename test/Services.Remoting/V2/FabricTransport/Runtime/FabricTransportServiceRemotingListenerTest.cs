@@ -90,7 +90,9 @@ public abstract class FabricTransportServiceRemotingListenerTest
 
     public sealed class OpenAsync : FabricTransportServiceRemotingListenerTest
     {
+        // Method parameters
         readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+
         readonly string listenAddress = fuzzy.String();
         readonly string publishAddress;
         readonly string endpointSuffix = fuzzy.String();
