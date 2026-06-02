@@ -158,43 +158,43 @@ public abstract class InterfaceDescriptionTest
             il.Emit(OpCodes.Ret);
             return type.CreateType();
         }
+
+        interface IGeneric<T>
+        {
+            Task DoAsync(T value);
+        }
+
+        interface IOverloaded
+        {
+            Task DoAsync();
+            Task DoAsync(int value);
+        }
+
+        interface IGenericMethod
+        {
+            Task DoAsync<T>(T value);
+        }
+
+        interface INonTask
+        {
+            int DoAsync();
+        }
+
+        interface IVoid
+        {
+            void Do();
+        }
+
+        interface IGenericTask
+        {
+            Task<string> DoAsync();
+        }
     }
 
     interface IRemotedInterface
     {
         Task FirstAsync();
         Task SecondAsync();
-    }
-
-    interface IGeneric<T>
-    {
-        Task DoAsync(T value);
-    }
-
-    interface IOverloaded
-    {
-        Task DoAsync();
-        Task DoAsync(int value);
-    }
-
-    interface IGenericMethod
-    {
-        Task DoAsync<T>(T value);
-    }
-
-    interface INonTask
-    {
-        int DoAsync();
-    }
-
-    interface IVoid
-    {
-        void Do();
-    }
-
-    interface IGenericTask
-    {
-        Task<string> DoAsync();
     }
 
     sealed class TestInterfaceDescription : InterfaceDescription
