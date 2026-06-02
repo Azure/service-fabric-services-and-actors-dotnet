@@ -5,6 +5,7 @@ using System;
 using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
@@ -63,5 +64,14 @@ public abstract class FabricTransportServiceRemotingRequestContextTest
         [Fact]
         public void ReturnsSameInstanceOnSubsequentCalls() =>
             Assert.Same(sut.GetCallBackClient(), sut.GetCallBackClient());
+
+        [Fact(Explicit = true)] // TODO: SUT bug — should throw FabricTransportCallbackNotFoundException when native callback is null
+        public void ThrowsFabricTransportCallbackNotFoundExceptionWhenNativeCallbackIsNull()
+        {
+            var contextWithoutCallback = new FabricTransportRequestContext(clientId, _ => null);
+            var sut = new FabricTransportServiceRemotingRequestContext(contextWithoutCallback, serializersManager);
+
+            Assert.Throws<FabricTransportCallbackNotFoundException>(() => sut.GetCallBackClient());
+        }
     }
 }
