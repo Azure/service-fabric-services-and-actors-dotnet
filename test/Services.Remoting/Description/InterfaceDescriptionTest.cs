@@ -19,7 +19,7 @@ public abstract class InterfaceDescriptionTest
     // Constructor parameters
     readonly string kindName = fuzzy.String().LettersOrDigits();
     readonly Type interfaceType = typeof(IRemotedInterface);
-    readonly bool useCRCIdGeneration = false;
+    readonly bool useCRCIdGeneration = fuzzy.Boolean();
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
@@ -104,8 +104,9 @@ public abstract class InterfaceDescriptionTest
         [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
         {
-            Assert.Equal(IdUtil.ComputeId(interfaceType), sut.Id);
-            Assert.Equal(0, sut.V1Id);
+            var noCrc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: false);
+            Assert.Equal(IdUtil.ComputeId(interfaceType), noCrc.Id);
+            Assert.Equal(0, noCrc.V1Id);
         }
 
         [Fact]
