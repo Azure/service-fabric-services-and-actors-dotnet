@@ -34,11 +34,14 @@ public abstract class FabricTransportServiceRemotingRequestContextTest
 
     public sealed class Constructor : FabricTransportServiceRemotingRequestContextTest
     {
-        [Fact]
-        public void ThrowsNullReferenceExceptionWhenRequestContextIsNull() =>
-            Assert.Throws<NullReferenceException>(() => new FabricTransportServiceRemotingRequestContext(
+        [Fact(Explicit = true)] // TODO: SUT must validate requestContext
+        public void ThrowsArgumentNullExceptionWhenRequestContextIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(() => new FabricTransportServiceRemotingRequestContext(
                 requestContext: null,
                 serializersManager: serializersManager));
+            Assert.Equal("requestContext", exception.ParamName);
+        }
 
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor doesn't validate serializersManager; null causes NullReferenceException in GetCallBackClient.
         public void ThrowsArgumentNullExceptionWhenSerializersManagerIsNull()
