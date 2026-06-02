@@ -12,8 +12,6 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.Messaging;
 public abstract class IncomingMessageBodyTest
 {
     readonly IIncomingMessageBody sut;
-
-    // Constructor parameters
     readonly Mock<Stream> receivedBufferStream = new();
 
     IncomingMessageBodyTest() =>
