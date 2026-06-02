@@ -33,6 +33,42 @@ public abstract class InterfaceDescriptionTest
 
         public Constructor() => expectedParamName = remotedInterfaceKindName + "InterfaceType";
 
+        [Fact]
+        public void InitializesInterfaceType() =>
+            Assert.Same(remotedInterfaceType, sut.InterfaceType);
+
+        [Fact]
+        public void InitializesMethodsFromInterfaceMethods()
+        {
+            string[] expected = remotedInterfaceType.GetMethods().Select(m => m.Name).ToArray();
+            string[] actual = sut.Methods.Select(m => m.Name).ToArray();
+            Assert.Equal(expected, actual);
+        }
+
+        [Fact]
+        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
+        {
+            var noCrc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: false);
+            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), noCrc.Id);
+            Assert.Equal(0, noCrc.V1Id);
+        }
+
+        [Fact]
+        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsTrue()
+        {
+            var crc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: true);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(remotedInterfaceType), crc.Id);
+            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), crc.V1Id);
+        }
+
+        [Fact]
+        public void DoesNotThrowWhenRemotedInterfaceTypeMethodReturnsVoidAndMethodReturnCheckIsEnsureReturnsVoid() =>
+            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
+
+        [Fact]
+        public void DoesNotThrowWhenRemotedInterfaceTypeMethodReturnsTaskAndMethodReturnCheckIsEnsureReturnsTask() =>
+            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericTask), useCRCIdGeneration);
+
         [Fact(Explicit = true)] // TODO: SUT bug. Missing argument validation.
         public void ThrowsArgumentNullExceptionWhenRemotedInterfaceTypeIsNull()
         {
@@ -98,42 +134,6 @@ public abstract class InterfaceDescriptionTest
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
             Assert.Equal(expectedParamName, exception.ParamName);
-        }
-
-        [Fact]
-        public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid() =>
-            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
-
-        [Fact]
-        public void AcceptsGenericTaskReturningMethodWhenReturnCheckIsEnsureReturnsTask() =>
-            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericTask), useCRCIdGeneration);
-
-        [Fact]
-        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
-        {
-            var noCrc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: false);
-            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), noCrc.Id);
-            Assert.Equal(0, noCrc.V1Id);
-        }
-
-        [Fact]
-        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsTrue()
-        {
-            var crc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: true);
-            Assert.Equal(IdUtil.ComputeIdWithCRC(remotedInterfaceType), crc.Id);
-            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), crc.V1Id);
-        }
-
-        [Fact]
-        public void InitializesInterfaceType() =>
-            Assert.Same(remotedInterfaceType, sut.InterfaceType);
-
-        [Fact]
-        public void InitializesMethodsFromInterfaceMethods()
-        {
-            string[] expected = remotedInterfaceType.GetMethods().Select(m => m.Name).ToArray();
-            string[] actual = sut.Methods.Select(m => m.Name).ToArray();
-            Assert.Equal(expected, actual);
         }
 
         static Type BuildInterfaceWithVarArgsMethod()
