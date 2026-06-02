@@ -34,7 +34,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             sut.Abort();
 
-            Mock.Get(fabricTransportListener).Verify(m => m.Abort(), Times.Once);
+            Mock.Get(fabricTransportListener).Verify(_ => _.Abort(), Times.Once);
         }
 
         [Fact]
@@ -42,9 +42,9 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             sut.Abort();
 
-            Mock.Get(meterProvider).Verify(m => m.Dispose(), Times.Once);
-            Mock.Get(fabricTransportListener).Verify(m => m.Dispose(), Times.Once);
-            Mock.Get(transportMessageHandler).Verify(m => m.Dispose(), Times.Once);
+            Mock.Get(meterProvider).Verify(_ => _.Dispose(), Times.Once);
+            Mock.Get(fabricTransportListener).Verify(_ => _.Dispose(), Times.Once);
+            Mock.Get(transportMessageHandler).Verify(_ => _.Dispose(), Times.Once);
         }
     }
 
@@ -57,7 +57,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             await sut.CloseAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(m => m.CloseAsync(cancellationToken), Times.Once);
+            Mock.Get(fabricTransportListener).Verify(_ => _.CloseAsync(cancellationToken), Times.Once);
         }
 
         [Fact]
@@ -65,9 +65,9 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             await sut.CloseAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(m => m.Dispose(), Times.Once);
-            Mock.Get(transportMessageHandler).Verify(m => m.Dispose(), Times.Once);
-            Mock.Get(meterProvider).Verify(m => m.Dispose(), Times.Once);
+            Mock.Get(fabricTransportListener).Verify(_ => _.Dispose(), Times.Once);
+            Mock.Get(transportMessageHandler).Verify(_ => _.Dispose(), Times.Once);
+            Mock.Get(meterProvider).Verify(_ => _.Dispose(), Times.Once);
         }
     }
 
@@ -87,19 +87,19 @@ public abstract class FabricTransportServiceRemotingListenerTest
         public async Task ForwardsCancellationTokenToFabricTransportListener()
         {
             Mock.Get(fabricTransportListener)
-                .Setup(m => m.OpenAsync(cancellationToken))
+                .Setup(_ => _.OpenAsync(cancellationToken))
                 .ReturnsAsync(listenAddress + "/svc");
 
             await sut.OpenAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(m => m.OpenAsync(cancellationToken), Times.Once);
+            Mock.Get(fabricTransportListener).Verify(_ => _.OpenAsync(cancellationToken), Times.Once);
         }
 
         [Fact]
         public async Task ReturnsListenUriWithListenAddressReplacedByPublishAddress()
         {
             Mock.Get(fabricTransportListener)
-                .Setup(m => m.OpenAsync(cancellationToken))
+                .Setup(_ => _.OpenAsync(cancellationToken))
                 .ReturnsAsync(listenAddress + "/svc");
 
             string result = await sut.OpenAsync(cancellationToken);
