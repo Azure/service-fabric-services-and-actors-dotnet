@@ -3,6 +3,8 @@
 
 using System;
 using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Threading.Tasks;
 using Fuzzy;
 using Microsoft.ServiceFabric.Services.Common;
@@ -57,6 +59,14 @@ public abstract class InterfaceDescriptionTest
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(kindName, typeof(IGenericMethod), useCRCIdGeneration));
+            Assert.Equal(expectedParamName, exception.ParamName);
+        }
+
+        [Fact]
+        public void ThrowsArgumentExceptionWhenInterfaceHasVariableArgsMethod()
+        {
+            var exception = Assert.Throws<ArgumentException>(
+                () => new TestInterfaceDescription(kindName, BuildInterfaceWithVarArgsMethod(), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -159,5 +169,28 @@ public abstract class InterfaceDescriptionTest
             : base(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration, methodReturnCheck)
         {
         }
+    }
+
+    static Type BuildInterfaceWithVarArgsMethod()
+    {
+        // C# does not allow declaring varargs methods on interfaces, so emit one via Reflection.Emit.
+        // The varargs validation checks CallingConvention == CallingConventions.VarArgs (no HasThis flag),
+        // so the emitted method must be static to omit HasThis.
+        var assembly = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName(nameof(BuildInterfaceWithVarArgsMethod)), AssemblyBuilderAccess.Run);
+        var module = assembly.DefineDynamicModule("M");
+        var type = module.DefineType(
+            "IVarArgs",
+            TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract);
+        var method = type.DefineMethod(
+            "DoAsync",
+            MethodAttributes.Public | MethodAttributes.Static,
+            CallingConventions.VarArgs,
+            typeof(Task),
+            Type.EmptyTypes);
+        var il = method.GetILGenerator();
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Ret);
+        return type.CreateType();
     }
 }
