@@ -131,8 +131,8 @@ public abstract class InterfaceDescriptionTest
         [Fact]
         public void InitializesMethodsFromInterfaceMethods()
         {
-            var expected = remotedInterfaceType.GetMethods().Select(m => m.Name).ToArray();
-            var actual = sut.Methods.Select(m => m.Name).ToArray();
+            string[] expected = remotedInterfaceType.GetMethods().Select(m => m.Name).ToArray();
+            string[] actual = sut.Methods.Select(m => m.Name).ToArray();
             Assert.Equal(expected, actual);
         }
     }
