@@ -56,6 +56,13 @@ public abstract class InterfaceDetailsStoreTest
             Assert.False(sut.TryGetKnownTypes(fuzzy.String(), out InterfaceDetails details));
             Assert.Null(details);
         }
+
+        [Fact(Explicit = true)] // TODO: SUT bug. TryGetKnownTypes dereferences interfaceName without validation.
+        public void ThrowsArgumentNullExceptionWhenInterfaceNameIsNull()
+        {
+            var actual = Assert.Throws<ArgumentNullException>(() => sut.TryGetKnownTypes(null, out _));
+            Assert.Equal("interfaceName", actual.ParamName);
+        }
     }
 
     public sealed class UpdateKnownTypeDetail : InterfaceDetailsStoreTest
