@@ -17,19 +17,19 @@ public abstract class InterfaceDescriptionTest
     readonly InterfaceDescription sut;
 
     // Constructor parameters
-    readonly string kindName = fuzzy.String().LettersOrDigits();
-    readonly Type interfaceType = typeof(IRemotedInterface);
+    readonly string remotedInterfaceKindName = fuzzy.String().LettersOrDigits();
+    readonly Type remotedInterfaceType = typeof(IRemotedInterface);
     readonly bool useCRCIdGeneration = fuzzy.Boolean();
     readonly MethodReturnCheck methodReturnCheck = MethodReturnCheck.EnsureReturnsTask;
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     InterfaceDescriptionTest() =>
-        sut = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration, methodReturnCheck);
+        sut = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration, methodReturnCheck);
 
     public sealed class Constructor : InterfaceDescriptionTest
     {
-        string expectedParamName => kindName + "InterfaceType";
+        string expectedParamName => remotedInterfaceKindName + "InterfaceType";
 
         // TODO: InterfaceDescription constructor calls EnsureNotGeneric before any null check, dereferencing
         // remotedInterfaceType via the GetTypeInfo extension method, producing ArgumentNullException with paramName
@@ -38,7 +38,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentNullExceptionWhenRemotedInterfaceTypeIsNull()
         {
             var exception = Assert.Throws<ArgumentNullException>(
-                () => new TestInterfaceDescription(kindName, null, useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, null, useCRCIdGeneration));
             Assert.Equal("remotedInterfaceType", exception.ParamName);
         }
 
@@ -46,7 +46,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceTypeIsOpenGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(IGeneric<>), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGeneric<>), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -54,7 +54,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceTypeIsClosedGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(IGeneric<int>), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGeneric<int>), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -62,7 +62,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceHasOverloadedMethods()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(IOverloaded), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IOverloaded), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -70,7 +70,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceHasGenericMethod()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(IGenericMethod), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericMethod), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -78,7 +78,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceHasVariableArgsMethod()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, BuildInterfaceWithVarArgsMethod(), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, BuildInterfaceWithVarArgsMethod(), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -86,7 +86,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenMethodDoesNotReturnTaskAndReturnCheckIsEnsureReturnsTask()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(INonTask), useCRCIdGeneration));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(INonTask), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -94,42 +94,42 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenMethodDoesNotReturnVoidAndReturnCheckIsEnsureReturnsVoid()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(kindName, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
+                () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
         [Fact]
         public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid() =>
-            new TestInterfaceDescription(kindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
+            new TestInterfaceDescription(remotedInterfaceKindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
 
         [Fact]
         public void AcceptsGenericTaskReturningMethodWhenReturnCheckIsEnsureReturnsTask() =>
-            new TestInterfaceDescription(kindName, typeof(IGenericTask), useCRCIdGeneration);
+            new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericTask), useCRCIdGeneration);
 
         [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
         {
-            var noCrc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: false);
-            Assert.Equal(IdUtil.ComputeId(interfaceType), noCrc.Id);
+            var noCrc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: false);
+            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), noCrc.Id);
             Assert.Equal(0, noCrc.V1Id);
         }
 
         [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsTrue()
         {
-            var crc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: true);
-            Assert.Equal(IdUtil.ComputeIdWithCRC(interfaceType), crc.Id);
-            Assert.Equal(IdUtil.ComputeId(interfaceType), crc.V1Id);
+            var crc = new TestInterfaceDescription(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration: true);
+            Assert.Equal(IdUtil.ComputeIdWithCRC(remotedInterfaceType), crc.Id);
+            Assert.Equal(IdUtil.ComputeId(remotedInterfaceType), crc.V1Id);
         }
 
         [Fact]
         public void InitializesInterfaceType() =>
-            Assert.Same(interfaceType, sut.InterfaceType);
+            Assert.Same(remotedInterfaceType, sut.InterfaceType);
 
         [Fact]
         public void InitializesMethodsFromInterfaceMethods()
         {
-            var expected = interfaceType.GetMethods().Select(m => m.Name).ToArray();
+            var expected = remotedInterfaceType.GetMethods().Select(m => m.Name).ToArray();
             var actual = sut.Methods.Select(m => m.Name).ToArray();
             Assert.Equal(expected, actual);
         }
