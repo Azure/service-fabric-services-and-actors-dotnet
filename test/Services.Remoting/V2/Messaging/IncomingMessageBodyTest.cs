@@ -3,7 +3,6 @@
 
 using System;
 using System.IO;
-using Inspector;
 using Moq;
 using Xunit;
 
@@ -23,7 +22,7 @@ public abstract class IncomingMessageBodyTest
         public void ThrowsArgumentNullExceptionWhenReceivedBufferStreamIsNull()
         {
             var thrown = Assert.Throws<ArgumentNullException>(() => new IncomingMessageBody(null));
-            Assert.Equal(sut.Constructor().Parameter<Stream>().Name, thrown.ParamName);
+            Assert.Equal(nameof(receivedBufferStream), thrown.ParamName);
         }
     }
 
