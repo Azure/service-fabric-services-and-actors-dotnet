@@ -20,11 +20,12 @@ public abstract class InterfaceDescriptionTest
     readonly string kindName = fuzzy.String().LettersOrDigits();
     readonly Type interfaceType = typeof(IRemotedInterface);
     readonly bool useCRCIdGeneration = fuzzy.Boolean();
+    readonly MethodReturnCheck methodReturnCheck = MethodReturnCheck.EnsureReturnsTask;
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     InterfaceDescriptionTest() =>
-        sut = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration);
+        sut = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration, methodReturnCheck);
 
     public sealed class Constructor : InterfaceDescriptionTest
     {
