@@ -26,14 +26,13 @@ public abstract class InterfaceDescriptionTest
 
     public sealed class Constructor : InterfaceDescriptionTest
     {
-        const string knownKind = "service";
-        const string expectedParamName = knownKind + "InterfaceType";
+        string expectedParamName => kindName + "InterfaceType";
 
         [Fact]
         public void ThrowsArgumentExceptionWhenInterfaceTypeIsOpenGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(IGeneric<>), useCRCIdGeneration));
+                () => new TestInterfaceDescription(kindName, typeof(IGeneric<>), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -41,7 +40,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceTypeIsClosedGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(IGeneric<int>), useCRCIdGeneration));
+                () => new TestInterfaceDescription(kindName, typeof(IGeneric<int>), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -49,7 +48,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceHasOverloadedMethods()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(IOverloaded), useCRCIdGeneration));
+                () => new TestInterfaceDescription(kindName, typeof(IOverloaded), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -57,7 +56,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenInterfaceHasGenericMethod()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(IGenericMethod), useCRCIdGeneration));
+                () => new TestInterfaceDescription(kindName, typeof(IGenericMethod), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -65,7 +64,7 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenMethodDoesNotReturnTaskAndReturnCheckIsEnsureReturnsTask()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(INonTask), useCRCIdGeneration));
+                () => new TestInterfaceDescription(kindName, typeof(INonTask), useCRCIdGeneration));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
@@ -73,14 +72,14 @@ public abstract class InterfaceDescriptionTest
         public void ThrowsArgumentExceptionWhenMethodDoesNotReturnVoidAndReturnCheckIsEnsureReturnsVoid()
         {
             var exception = Assert.Throws<ArgumentException>(
-                () => new TestInterfaceDescription(knownKind, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
+                () => new TestInterfaceDescription(kindName, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
             Assert.Equal(expectedParamName, exception.ParamName);
         }
 
         [Fact]
         public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid()
         {
-            var description = new TestInterfaceDescription(knownKind, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
+            var description = new TestInterfaceDescription(kindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
             Assert.Same(typeof(IVoid), description.InterfaceType);
         }
 
