@@ -49,7 +49,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
             Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Single(listeners);
-            Assert.True(listeners.ContainsKey("V2_1Listener"));
+            Assert.Contains(ServiceRemotingProviderAttribute.DefaultWrappedMessageStackListenerName, listeners);
         }
 
         [Fact]
@@ -60,7 +60,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
             Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Single(listeners);
-            Assert.True(listeners.ContainsKey("V2Listener"));
+            Assert.Contains(ServiceRemotingProviderAttribute.DefaultV2listenerName, listeners);
         }
 
         [Fact]
@@ -70,9 +70,9 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
 
             Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
-            Assert.Equal(2, listeners.Count);
-            Assert.True(listeners.ContainsKey("V2Listener"));
-            Assert.True(listeners.ContainsKey("V2_1Listener"));
+            Assert.Equal(
+                new[] { ServiceRemotingProviderAttribute.DefaultV2listenerName, ServiceRemotingProviderAttribute.DefaultWrappedMessageStackListenerName },
+                listeners.Keys);
         }
 
         [Fact]
