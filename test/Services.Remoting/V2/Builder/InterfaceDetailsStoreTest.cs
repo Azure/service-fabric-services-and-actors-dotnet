@@ -15,9 +15,6 @@ public abstract class InterfaceDetailsStoreTest
 {
     readonly InterfaceDetailsStore sut = new();
 
-    static MethodBodyTypesBuildResult NewBuildResult(IDictionary<string, MethodBodyTypes> map = null) =>
-        new(new CodeBuilderContext("TestAssembly", "TestNamespace")) { MethodBodyTypesMap = map };
-
     public sealed class TryGetKnownTypes_Int32 : InterfaceDetailsStoreTest
     {
         [Fact]
@@ -141,6 +138,9 @@ public abstract class InterfaceDetailsStoreTest
 
         class ResponseBody { }
     }
+
+    static MethodBodyTypesBuildResult NewBuildResult(IDictionary<string, MethodBodyTypes> map = null) =>
+        new(new CodeBuilderContext("TestAssembly", "TestNamespace")) { MethodBodyTypesMap = map };
 
     interface IDummy : IService
     {
