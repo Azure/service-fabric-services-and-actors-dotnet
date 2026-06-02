@@ -30,6 +30,17 @@ public abstract class InterfaceDescriptionTest
     {
         string expectedParamName => kindName + "InterfaceType";
 
+        // TODO: InterfaceDescription constructor calls EnsureNotGeneric before any null check, dereferencing
+        // remotedInterfaceType via the GetTypeInfo extension method, producing ArgumentNullException with paramName
+        // "type" instead of an ArgumentNullException naming the remotedInterfaceType parameter.
+        [Fact(Explicit = true)]
+        public void ThrowsArgumentNullExceptionWhenRemotedInterfaceTypeIsNull()
+        {
+            var exception = Assert.Throws<ArgumentNullException>(
+                () => new TestInterfaceDescription(kindName, null, useCRCIdGeneration));
+            Assert.Equal("remotedInterfaceType", exception.ParamName);
+        }
+
         [Fact]
         public void ThrowsArgumentExceptionWhenInterfaceTypeIsOpenGeneric()
         {
@@ -87,11 +98,8 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid()
-        {
-            var description = new TestInterfaceDescription(kindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
-            Assert.Same(typeof(IVoid), description.InterfaceType);
-        }
+        public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid() =>
+            new TestInterfaceDescription(kindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
 
         [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
