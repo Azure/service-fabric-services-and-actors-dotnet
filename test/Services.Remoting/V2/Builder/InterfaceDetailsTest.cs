@@ -12,31 +12,15 @@ public abstract class InterfaceDetailsTest
     public sealed class Constructor : InterfaceDetailsTest
     {
         [Fact]
-        public void InitializesIdToZero() =>
+        public void InitializesProperties()
+        {
             Assert.Equal(0, sut.Id);
-
-        [Fact]
-        public void InitializesServiceInterfaceTypeToNull() =>
             Assert.Null(sut.ServiceInterfaceType);
-
-        [Fact]
-        public void InitializesMethodNamesToEmptyDictionary() =>
             Assert.Empty(sut.MethodNames);
-
-        [Fact]
-        public void InitializesRequestKnownTypesToEmptyList() =>
             Assert.Empty(sut.RequestKnownTypes);
-
-        [Fact]
-        public void InitializesResponseKnownTypesToEmptyList() =>
             Assert.Empty(sut.ResponseKnownTypes);
-
-        [Fact]
-        public void InitializesRequestWrappedKnownTypesToEmptyList() =>
             Assert.Empty(sut.RequestWrappedKnownTypes);
-
-        [Fact]
-        public void InitializesResponseWrappedKnownTypesToEmptyList() =>
             Assert.Empty(sut.ResponseWrappedKnownTypes);
+        }
     }
 }
