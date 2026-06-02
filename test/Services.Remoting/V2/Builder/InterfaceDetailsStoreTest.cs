@@ -120,12 +120,18 @@ public abstract class InterfaceDetailsStoreTest
             Assert.Equal(new[] { typeof(ResponseBody) }, Act().ResponseWrappedKnownTypes);
 
         [Fact(Explicit = true)] // TODO: SUT bug. UpdateKnownTypeDetail dereferences interfaceDescription without validation.
-        public void ThrowsArgumentNullExceptionWhenInterfaceDescriptionIsNull() =>
-            Assert.Throws<ArgumentNullException>(() => sut.UpdateKnownTypeDetail(null, methodBodyTypesBuildResult));
+        public void ThrowsArgumentNullExceptionWhenInterfaceDescriptionIsNull()
+        {
+            var actual = Assert.Throws<ArgumentNullException>(() => sut.UpdateKnownTypeDetail(null, methodBodyTypesBuildResult));
+            Assert.Equal("interfaceDescription", actual.ParamName);
+        }
 
         [Fact(Explicit = true)] // TODO: SUT bug. UpdateKnownTypeDetail dereferences methodBodyTypesBuildResult without validation.
-        public void ThrowsArgumentNullExceptionWhenMethodBodyTypesBuildResultIsNull() =>
-            Assert.Throws<ArgumentNullException>(() => sut.UpdateKnownTypeDetail(interfaceDescription, null));
+        public void ThrowsArgumentNullExceptionWhenMethodBodyTypesBuildResultIsNull()
+        {
+            var actual = Assert.Throws<ArgumentNullException>(() => sut.UpdateKnownTypeDetail(interfaceDescription, null));
+            Assert.Equal("methodBodyTypesBuildResult", actual.ParamName);
+        }
 
         [Fact]
         public void DoesNotOverwriteInterfaceDetailsWhenInterfaceIdAlreadyExists()
