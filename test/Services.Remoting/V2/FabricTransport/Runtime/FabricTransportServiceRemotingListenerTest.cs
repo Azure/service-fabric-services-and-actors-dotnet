@@ -121,5 +121,16 @@ public abstract class FabricTransportServiceRemotingListenerTest
 
             Assert.Equal(publishAddress + endpointSuffix, result);
         }
+
+        [Fact]
+        public async Task ForwardsCancellationTokenToTaskRunSoCanceledTokenPreventsInvokingFabricTransportListener()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            await Assert.ThrowsAsync<TaskCanceledException>(() => sut.OpenAsync(cts.Token));
+
+            fabricTransportListener.Verify(_ => _.OpenAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
     }
 }
