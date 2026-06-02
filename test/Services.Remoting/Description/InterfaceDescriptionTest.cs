@@ -102,11 +102,11 @@ public abstract class InterfaceDescriptionTest
 
         [Fact]
         public void AcceptsVoidReturningMethodWhenReturnCheckIsEnsureReturnsVoid() =>
-            new TestInterfaceDescription(remotedInterfaceKindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
+            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
 
         [Fact]
         public void AcceptsGenericTaskReturningMethodWhenReturnCheckIsEnsureReturnsTask() =>
-            new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericTask), useCRCIdGeneration);
+            _ = new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericTask), useCRCIdGeneration);
 
         [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
