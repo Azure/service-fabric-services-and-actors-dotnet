@@ -18,13 +18,6 @@ public abstract class InterfaceDetailsStoreTest
     public sealed class TryGetKnownTypes_Int32 : InterfaceDetailsStoreTest
     {
         [Fact]
-        public void ReturnsFalseAndNullDetailsWhenInterfaceIdIsUnknown()
-        {
-            Assert.False(sut.TryGetKnownTypes(42, out InterfaceDetails details));
-            Assert.Null(details);
-        }
-
-        [Fact]
         public void ReturnsTrueAndDetailsPreviouslyStoredForInterfaceId()
         {
             InterfaceDescription desc = ServiceInterfaceDescription.Create(typeof(IDummy));
@@ -33,17 +26,17 @@ public abstract class InterfaceDetailsStoreTest
             Assert.True(sut.TryGetKnownTypes(desc.Id, out InterfaceDetails details));
             Assert.Same(desc.InterfaceType, details.ServiceInterfaceType);
         }
+
+        [Fact]
+        public void ReturnsFalseAndNullDetailsWhenInterfaceIdIsUnknown()
+        {
+            Assert.False(sut.TryGetKnownTypes(42, out InterfaceDetails details));
+            Assert.Null(details);
+        }
     }
 
     public sealed class TryGetKnownTypes_String : InterfaceDetailsStoreTest
     {
-        [Fact]
-        public void ReturnsFalseAndNullDetailsWhenInterfaceNameIsUnknown()
-        {
-            Assert.False(sut.TryGetKnownTypes("Missing", out InterfaceDetails details));
-            Assert.Null(details);
-        }
-
         [Fact]
         public void ReturnsTrueAndDetailsPreviouslyStoredForInterfaceTypeFullName()
         {
@@ -52,6 +45,13 @@ public abstract class InterfaceDetailsStoreTest
 
             Assert.True(sut.TryGetKnownTypes(desc.InterfaceType.FullName, out InterfaceDetails details));
             Assert.Equal(desc.Id, details.Id);
+        }
+
+        [Fact]
+        public void ReturnsFalseAndNullDetailsWhenInterfaceNameIsUnknown()
+        {
+            Assert.False(sut.TryGetKnownTypes("Missing", out InterfaceDetails details));
+            Assert.Null(details);
         }
     }
 
