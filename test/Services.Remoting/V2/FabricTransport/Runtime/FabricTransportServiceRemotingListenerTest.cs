@@ -8,6 +8,7 @@ using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Diagnostics.Metrics;
 using Microsoft.ServiceFabric.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.Runtime;
 using Moq;
 using Xunit;
 
@@ -15,7 +16,7 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
 
 public abstract class FabricTransportServiceRemotingListenerTest
 {
-    readonly FabricTransportServiceRemotingListener sut = Type<FabricTransportServiceRemotingListener>.Uninitialized();
+    readonly IServiceRemotingListener sut = Type<FabricTransportServiceRemotingListener>.Uninitialized();
 
     readonly Mock<IMeterProvider<TimeSpan>> meterProvider = new();
     readonly Mock<IFabricTransportListener> fabricTransportListener = new();
