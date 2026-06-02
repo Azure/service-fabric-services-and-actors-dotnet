@@ -27,7 +27,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         sut.Field<IFabricTransportMessageHandler>().Set(transportMessageHandler);
     }
 
-    public class Abort : FabricTransportServiceRemotingListenerTest
+    public sealed class Abort : FabricTransportServiceRemotingListenerTest
     {
         [Fact]
         public void AbortsFabricTransportListener()
@@ -48,7 +48,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
     }
 
-    public class CloseAsync : FabricTransportServiceRemotingListenerTest
+    public sealed class CloseAsync : FabricTransportServiceRemotingListenerTest
     {
         readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
 
@@ -71,7 +71,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
     }
 
-    public class OpenAsync : FabricTransportServiceRemotingListenerTest
+    public sealed class OpenAsync : FabricTransportServiceRemotingListenerTest
     {
         readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
         readonly string listenAddress = "net.tcp://listen.example:1234";
