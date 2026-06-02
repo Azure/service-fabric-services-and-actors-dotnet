@@ -53,7 +53,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
 
     public sealed class CloseAsync : FabricTransportServiceRemotingListenerTest
     {
-        readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
+        readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         [Fact]
         public async Task ForwardsCancellationTokenToFabricTransportListener()
@@ -90,7 +90,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
 
     public sealed class OpenAsync : FabricTransportServiceRemotingListenerTest
     {
-        readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
+        readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         readonly string listenAddress = fuzzy.String();
         readonly string publishAddress;
         readonly string endpointSuffix = fuzzy.String();
