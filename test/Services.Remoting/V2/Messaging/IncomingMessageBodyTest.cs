@@ -1,7 +1,9 @@
 // Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
+using System;
 using System.IO;
+using Inspector;
 using Moq;
 using Xunit;
 
@@ -16,6 +18,20 @@ public abstract class IncomingMessageBodyTest
 
     IncomingMessageBodyTest() =>
         sut = new IncomingMessageBody(receivedBufferStream.Object);
+
+    public sealed class Constructor : IncomingMessageBodyTest
+    {
+        [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate receivedBufferStream; Dispose dereferences it and throws NullReferenceException.
+        public void ThrowsArgumentNullExceptionWhenReceivedBufferStreamIsNull()
+        {
+            // The constructor stores the null reference without validation. Dispose later dereferences
+            // receivedBufferStream to call Dispose on it, surfacing the bug as a low-level NullReferenceException.
+            // This test pins down the desired post-fix behavior: the constructor should throw ArgumentNullException
+            // naming the offending parameter.
+            var thrown = Assert.Throws<ArgumentNullException>(() => new IncomingMessageBody(null));
+            Assert.Equal(sut.Constructor().Parameter<Stream>().Name, thrown.ParamName);
+        }
+    }
 
     public sealed class Dispose : IncomingMessageBodyTest
     {
