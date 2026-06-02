@@ -87,15 +87,14 @@ public abstract class FabricTransportServiceRemotingListenerTest
             publishAddress = listenAddress + fuzzy.String();
             sut.Field<string>("listenAddress").Set(listenAddress);
             sut.Field<string>("publishAddress").Set(publishAddress);
+            _ = fabricTransportListener
+                .Setup(_ => _.OpenAsync(cancellationToken))
+                .ReturnsAsync(listenAddress + endpointSuffix);
         }
 
         [Fact]
         public async Task ForwardsCancellationTokenToFabricTransportListener()
         {
-            _ = fabricTransportListener
-                .Setup(_ => _.OpenAsync(cancellationToken))
-                .ReturnsAsync(listenAddress + endpointSuffix);
-
             _ = await sut.OpenAsync(cancellationToken);
 
             fabricTransportListener.Verify(_ => _.OpenAsync(cancellationToken), Times.Once);
@@ -105,10 +104,6 @@ public abstract class FabricTransportServiceRemotingListenerTest
         [Fact]
         public async Task ReturnsListenUriWithListenAddressReplacedByPublishAddress()
         {
-            _ = fabricTransportListener
-                .Setup(_ => _.OpenAsync(cancellationToken))
-                .ReturnsAsync(listenAddress + endpointSuffix);
-
             string result = await sut.OpenAsync(cancellationToken);
 
             Assert.Equal(publishAddress + endpointSuffix, result);
