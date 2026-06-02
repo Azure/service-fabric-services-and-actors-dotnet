@@ -17,6 +17,8 @@ public abstract class DefaultExceptionConvertorTest
 
     public sealed class GetInnerExceptions : DefaultExceptionConvertorTest
     {
+        readonly Exception exception = new(fuzzy.String(), new InvalidOperationException(fuzzy.String()));
+
         [Fact]
         public void ReturnsNullWhenExceptionHasNoInnerException() =>
             Assert.Null(sut.GetInnerExceptions(new InvalidOperationException(fuzzy.String())));
@@ -24,12 +26,10 @@ public abstract class DefaultExceptionConvertorTest
         [Fact]
         public void ReturnsArrayContainingInnerExceptionWhenExceptionHasInnerException()
         {
-            var inner = new InvalidOperationException(fuzzy.String());
-
-            Exception[] result = sut.GetInnerExceptions(new Exception(fuzzy.String(), inner));
+            Exception[] result = sut.GetInnerExceptions(exception);
 
             Exception actual = Assert.Single(result);
-            Assert.Same(inner, actual);
+            Assert.Same(exception.InnerException, actual);
         }
 
         [Fact(Explicit = true)] // TODO: SUT bug. GetInnerExceptions does not validate exception; null dereference throws NullReferenceException.
