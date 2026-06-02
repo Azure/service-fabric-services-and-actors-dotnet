@@ -121,19 +121,13 @@ public abstract class InterfaceDescriptionTest
             Assert.Equal(IdUtil.ComputeIdWithCRC(interfaceType), crc.Id);
             Assert.Equal(IdUtil.ComputeId(interfaceType), crc.V1Id);
         }
-    }
 
-    public sealed class InterfaceType : InterfaceDescriptionTest
-    {
         [Fact]
-        public void ReturnsTypePassedToConstructor() =>
+        public void InitializesInterfaceType() =>
             Assert.Same(interfaceType, sut.InterfaceType);
-    }
 
-    public sealed class Methods : InterfaceDescriptionTest
-    {
         [Fact]
-        public void ReturnsDescriptionForEachInterfaceMethod()
+        public void InitializesMethodsFromInterfaceMethods()
         {
             var expected = interfaceType.GetMethods().Select(m => m.Name).ToArray();
             var actual = sut.Methods.Select(m => m.Name).ToArray();
