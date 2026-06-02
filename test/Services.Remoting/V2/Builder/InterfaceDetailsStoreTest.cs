@@ -87,8 +87,22 @@ public abstract class InterfaceDetailsStoreTest
             Assert.Equal(new[] { typeof(int), typeof(long) }, Act().RequestKnownTypes);
 
         [Fact]
-        public void InitializesResponseKnownTypesWithDeduplicatedGenericTaskArgumentsAndIgnoresNonGenericTaskMethods() =>
-            Assert.Equal(new[] { typeof(string) }, Act().ResponseKnownTypes);
+        public void InitializesResponseKnownTypesWithDeduplicatedGenericTaskArguments()
+        {
+            InterfaceDescription desc = ServiceInterfaceDescription.Create(typeof(IDuplicateGenericTaskReturnTypes));
+            sut.UpdateKnownTypeDetail(desc, NewBuildResult());
+            sut.TryGetKnownTypes(desc.Id, out InterfaceDetails details);
+            Assert.Equal(new[] { typeof(string) }, details.ResponseKnownTypes);
+        }
+
+        [Fact]
+        public void InitializesResponseKnownTypesByIgnoringNonGenericTaskMethods()
+        {
+            InterfaceDescription desc = ServiceInterfaceDescription.Create(typeof(INonGenericTaskReturnType));
+            sut.UpdateKnownTypeDetail(desc, NewBuildResult());
+            sut.TryGetKnownTypes(desc.Id, out InterfaceDetails details);
+            Assert.Empty(details.ResponseKnownTypes);
+        }
 
         [Fact]
         public void InitializesRequestWrappedKnownTypesFromMethodBodyTypesBuildResult() =>
@@ -130,6 +144,18 @@ public abstract class InterfaceDetailsStoreTest
         class RequestBody { }
 
         class ResponseBody { }
+
+        interface IDuplicateGenericTaskReturnTypes : IService
+        {
+            Task<string> FirstAsync();
+
+            Task<string> SecondAsync();
+        }
+
+        interface INonGenericTaskReturnType : IService
+        {
+            Task FirstAsync();
+        }
     }
 
     static MethodBodyTypesBuildResult NewBuildResult(IDictionary<string, MethodBodyTypes> map = null) =>
