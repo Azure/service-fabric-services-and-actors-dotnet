@@ -17,7 +17,7 @@ public abstract class InterfaceDescriptionTest
     readonly InterfaceDescription sut;
 
     // Constructor parameters
-    readonly string remotedInterfaceKindName = fuzzy.String().LettersOrDigits();
+    readonly string remotedInterfaceKindName = fuzzy.String();
     readonly Type remotedInterfaceType = typeof(IRemotedInterface);
     readonly bool useCRCIdGeneration = fuzzy.Boolean();
     readonly MethodReturnCheck methodReturnCheck = MethodReturnCheck.EnsureReturnsTask;
