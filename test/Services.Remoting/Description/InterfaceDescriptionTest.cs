@@ -45,7 +45,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenInterfaceTypeIsOpenGeneric()
+        public void ThrowsArgumentExceptionWhenRemotedInterfaceTypeIsOpenGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGeneric<>), useCRCIdGeneration));
@@ -53,7 +53,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenInterfaceTypeIsClosedGeneric()
+        public void ThrowsArgumentExceptionWhenRemotedInterfaceTypeIsClosedGeneric()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGeneric<int>), useCRCIdGeneration));
@@ -61,7 +61,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenInterfaceHasOverloadedMethods()
+        public void ThrowsArgumentExceptionWhenRemotedInterfaceTypeHasOverloadedMethods()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IOverloaded), useCRCIdGeneration));
@@ -69,7 +69,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenInterfaceHasGenericMethod()
+        public void ThrowsArgumentExceptionWhenRemotedInterfaceTypeHasGenericMethod()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IGenericMethod), useCRCIdGeneration));
@@ -77,7 +77,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenInterfaceHasVariableArgsMethod()
+        public void ThrowsArgumentExceptionWhenRemotedInterfaceTypeHasVariableArgsMethod()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, BuildInterfaceWithVarArgsMethod(), useCRCIdGeneration));
@@ -85,7 +85,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenMethodDoesNotReturnTaskAndReturnCheckIsEnsureReturnsTask()
+        public void ThrowsArgumentExceptionWhenMethodDoesNotReturnTaskAndMethodReturnCheckIsEnsureReturnsTask()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(INonTask), useCRCIdGeneration));
@@ -93,7 +93,7 @@ public abstract class InterfaceDescriptionTest
         }
 
         [Fact]
-        public void ThrowsArgumentExceptionWhenMethodDoesNotReturnVoidAndReturnCheckIsEnsureReturnsVoid()
+        public void ThrowsArgumentExceptionWhenMethodDoesNotReturnVoidAndMethodReturnCheckIsEnsureReturnsVoid()
         {
             var exception = Assert.Throws<ArgumentException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, typeof(IRemotedInterface), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid));
