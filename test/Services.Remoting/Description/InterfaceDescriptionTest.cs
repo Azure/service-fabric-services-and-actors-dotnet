@@ -29,7 +29,9 @@ public abstract class InterfaceDescriptionTest
 
     public sealed class Constructor : InterfaceDescriptionTest
     {
-        string expectedParamName => remotedInterfaceKindName + "InterfaceType";
+        readonly string expectedParamName;
+
+        public Constructor() => expectedParamName = remotedInterfaceKindName + "InterfaceType";
 
         [Fact(Explicit = true)] // TODO: SUT bug. Missing argument validation.
         public void ThrowsArgumentNullExceptionWhenRemotedInterfaceTypeIsNull()
