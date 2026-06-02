@@ -85,8 +85,8 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
             Assert.Collection(
                 sut.ExceptionHandlers,
                 h => Assert.Same(exceptionHandlers.Single(), h),
-                h => Assert.Equal(typeof(ExceptionHandler), h.GetType()),
-                h => Assert.Equal(typeof(ServiceRemotingExceptionHandler), h.GetType()));
+                h => Assert.IsType<ExceptionHandler>(h),
+                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
 
         [Fact]
         public void AppendsFabricTransportAndRemotingExceptionHandlersWhenCallerSuppliedHandlersIsNull()
@@ -102,8 +102,8 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
             Assert.Collection(
                 factory.ExceptionHandlers,
-                h => Assert.Equal(typeof(ExceptionHandler), h.GetType()),
-                h => Assert.Equal(typeof(ServiceRemotingExceptionHandler), h.GetType()));
+                h => Assert.IsType<ExceptionHandler>(h),
+                h => Assert.IsType<ServiceRemotingExceptionHandler>(h));
         }
 
         [Fact]
@@ -198,22 +198,12 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         }
     }
 
-    public sealed class ValidateClient_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
+    public sealed class ValidateClient_FabricTransportServiceRemotingClient : ValidateClientTestBase
     {
-        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
-        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
-        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
-
-        // Method parameters
-        readonly FabricTransportServiceRemotingClient remotingClient;
-
         readonly Func<FabricTransportServiceRemotingClient, bool> validateClient;
 
-        public ValidateClient_FabricTransportServiceRemotingClient()
-        {
-            remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
+        public ValidateClient_FabricTransportServiceRemotingClient() =>
             validateClient = sut.Declared().Method<Func<FabricTransportServiceRemotingClient, bool>>();
-        }
 
         [Fact]
         public void ReturnsTrueWhenClientIsValid() =>
@@ -228,21 +218,15 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
         }
     }
 
-    public sealed class ValidateClient_String_FabricTransportServiceRemotingClient : FabricTransportServiceRemotingClientFactoryImplTest
+    public sealed class ValidateClient_String_FabricTransportServiceRemotingClient : ValidateClientTestBase
     {
-        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
-        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
-        readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
-
         // Method parameters
         readonly string endpoint = fuzzy.String();
-        readonly FabricTransportServiceRemotingClient remotingClient;
 
         readonly Func<string, FabricTransportServiceRemotingClient, bool> validateClient;
 
         public ValidateClient_String_FabricTransportServiceRemotingClient()
         {
-            remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
             fabricTransportClient.Property<string>().Set(new string(endpoint.ToCharArray())); // ConnectionAddress, distinct instance with equal value
             validateClient = sut.Declared().Method<Func<string, FabricTransportServiceRemotingClient, bool>>();
         }
@@ -275,5 +259,16 @@ public abstract class FabricTransportServiceRemotingClientFactoryImplTest
 
             Assert.False(validateClient(endpoint, remotingClient));
         }
+    }
+
+    public abstract class ValidateClientTestBase : FabricTransportServiceRemotingClientFactoryImplTest
+    {
+        // FabricTransportClient has a protected default constructor and its public constructor invokes native code.
+        // Bypass initialization so the remoting client can be constructed without the Service Fabric runtime.
+        private protected readonly FabricTransportClient fabricTransportClient = Type<FabricTransportClient>.Uninitialized();
+        private protected readonly FabricTransportServiceRemotingClient remotingClient;
+
+        private protected ValidateClientTestBase() =>
+            remotingClient = new(serializersManager, fabricTransportClient, new FabricTransportRemotingClientEventHandler(), new ExceptionDeserializer([]));
     }
 }
