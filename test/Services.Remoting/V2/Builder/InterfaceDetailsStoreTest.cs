@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Fuzzy;
 using Microsoft.ServiceFabric.Services.Remoting.Builder;
 using Microsoft.ServiceFabric.Services.Remoting.Description;
 using Xunit;
@@ -14,6 +15,8 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.Builder;
 public abstract class InterfaceDetailsStoreTest
 {
     readonly InterfaceDetailsStore sut = new();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     public sealed class TryGetKnownTypes_Int32 : InterfaceDetailsStoreTest
     {
@@ -30,7 +33,7 @@ public abstract class InterfaceDetailsStoreTest
         [Fact]
         public void ReturnsFalseAndNullDetailsWhenInterfaceIdIsUnknown()
         {
-            Assert.False(sut.TryGetKnownTypes(42, out InterfaceDetails details));
+            Assert.False(sut.TryGetKnownTypes(fuzzy.Int32(), out InterfaceDetails details));
             Assert.Null(details);
         }
     }
@@ -50,7 +53,7 @@ public abstract class InterfaceDetailsStoreTest
         [Fact]
         public void ReturnsFalseAndNullDetailsWhenInterfaceNameIsUnknown()
         {
-            Assert.False(sut.TryGetKnownTypes("Missing", out InterfaceDetails details));
+            Assert.False(sut.TryGetKnownTypes(fuzzy.String(), out InterfaceDetails details));
             Assert.Null(details);
         }
     }
@@ -130,7 +133,7 @@ public abstract class InterfaceDetailsStoreTest
     }
 
     static MethodBodyTypesBuildResult NewBuildResult(IDictionary<string, MethodBodyTypes> map = null) =>
-        new(new CodeBuilderContext("TestAssembly", "TestNamespace")) { MethodBodyTypesMap = map };
+        new(new CodeBuilderContext(fuzzy.String(), fuzzy.String())) { MethodBodyTypesMap = map };
 
     interface IDummy : IService
     {
