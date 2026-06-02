@@ -61,6 +61,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
             await sut.CloseAsync(cancellationToken);
 
             fabricTransportListener.Verify(_ => _.CloseAsync(cancellationToken), Times.Once);
+            fabricTransportListener.Verify(_ => _.CloseAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -98,6 +99,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
             _ = await sut.OpenAsync(cancellationToken);
 
             fabricTransportListener.Verify(_ => _.OpenAsync(cancellationToken), Times.Once);
+            fabricTransportListener.Verify(_ => _.OpenAsync(It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
