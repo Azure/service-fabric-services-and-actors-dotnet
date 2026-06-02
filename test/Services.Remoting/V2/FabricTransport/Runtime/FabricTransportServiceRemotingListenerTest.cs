@@ -20,7 +20,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
     readonly IFabricTransportListener fabricTransportListener = Mock.Of<IFabricTransportListener>();
     readonly IFabricTransportMessageHandler transportMessageHandler = Mock.Of<IFabricTransportMessageHandler>();
 
-    public FabricTransportServiceRemotingListenerTest()
+    FabricTransportServiceRemotingListenerTest()
     {
         sut.Field<IMeterProvider<TimeSpan>>().Set(meterProvider);
         sut.Field<IFabricTransportListener>().Set(fabricTransportListener);
