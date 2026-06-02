@@ -159,7 +159,11 @@ public abstract class InterfaceDetailsStoreTest
     }
 
     static MethodBodyTypesBuildResult NewBuildResult(IDictionary<string, MethodBodyTypes> map = null) =>
-        new(new CodeBuilderContext(fuzzy.String(), fuzzy.String())) { MethodBodyTypesMap = map };
+        new(new CodeBuilderContext(FuzzyAssemblyName(), FuzzyAssemblyName())) { MethodBodyTypesMap = map };
+
+    // AssemblyName on net472 rejects strings with characters like '/', '\', ':', ' ', etc., so constrain the random
+    // portion to letters and digits and prefix with a stable letter to avoid leading digits.
+    static string FuzzyAssemblyName() => "A" + fuzzy.String().LettersOrDigits();
 
     interface IDummy : IService
     {
