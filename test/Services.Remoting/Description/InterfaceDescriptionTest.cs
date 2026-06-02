@@ -83,19 +83,20 @@ public abstract class InterfaceDescriptionTest
             var description = new TestInterfaceDescription(knownKind, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
             Assert.Same(typeof(IVoid), description.InterfaceType);
         }
-    }
 
-    public sealed class Id : InterfaceDescriptionTest
-    {
         [Fact]
-        public void ReturnsNonCRCIdWhenUseCRCIdGenerationIsFalse() =>
+        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
+        {
             Assert.Equal(IdUtil.ComputeId(interfaceType), sut.Id);
+            Assert.Equal(0, sut.V1Id);
+        }
 
         [Fact]
-        public void ReturnsCRCIdWhenUseCRCIdGenerationIsTrue()
+        public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsTrue()
         {
             var crc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: true);
             Assert.Equal(IdUtil.ComputeIdWithCRC(interfaceType), crc.Id);
+            Assert.Equal(IdUtil.ComputeId(interfaceType), crc.V1Id);
         }
     }
 
@@ -114,20 +115,6 @@ public abstract class InterfaceDescriptionTest
             var expected = interfaceType.GetMethods().Select(m => m.Name).ToArray();
             var actual = sut.Methods.Select(m => m.Name).ToArray();
             Assert.Equal(expected, actual);
-        }
-    }
-
-    public sealed class V1Id : InterfaceDescriptionTest
-    {
-        [Fact]
-        public void IsZeroWhenUseCRCIdGenerationIsFalse() =>
-            Assert.Equal(0, sut.V1Id);
-
-        [Fact]
-        public void ReturnsNonCRCIdWhenUseCRCIdGenerationIsTrue()
-        {
-            var crc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: true);
-            Assert.Equal(IdUtil.ComputeId(interfaceType), crc.V1Id);
         }
     }
 
