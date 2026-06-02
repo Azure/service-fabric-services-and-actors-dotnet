@@ -75,6 +75,19 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
     }
 
+    public sealed class Constructor : FabricTransportServiceRemotingListenerTest
+    {
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenServiceContextIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() => new FabricTransportServiceRemotingListener(
+                serviceContext: null,
+                serviceRemotingMessageHandler: null,
+                serializersManager: null));
+            Assert.Equal("serviceContext", thrown.ParamName);
+        }
+    }
+
     public sealed class OpenAsync : FabricTransportServiceRemotingListenerTest
     {
         readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
