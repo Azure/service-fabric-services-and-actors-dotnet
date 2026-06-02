@@ -41,7 +41,7 @@ public abstract class InterfaceDetailsStoreTest
     public sealed class TryGetKnownTypes_String : InterfaceDetailsStoreTest
     {
         [Fact]
-        public void ReturnsTrueAndDetailsPreviouslyStoredForInterfaceTypeFullName()
+        public void ReturnsTrueAndDetailsPreviouslyStoredForInterfaceName()
         {
             InterfaceDescription desc = ServiceInterfaceDescription.Create(typeof(IDummy));
             sut.UpdateKnownTypeDetail(desc, NewBuildResult());
