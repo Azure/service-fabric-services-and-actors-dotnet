@@ -193,17 +193,17 @@ public abstract class InterfaceDescriptionTest
         // so the emitted method must be static to omit HasThis.
         var assembly = AssemblyBuilder.DefineDynamicAssembly(
             new AssemblyName(nameof(BuildInterfaceWithVarArgsMethod)), AssemblyBuilderAccess.Run);
-        var module = assembly.DefineDynamicModule("M");
-        var type = module.DefineType(
+        ModuleBuilder module = assembly.DefineDynamicModule("M");
+        TypeBuilder type = module.DefineType(
             "IVarArgs",
             TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract);
-        var method = type.DefineMethod(
+        MethodBuilder method = type.DefineMethod(
             "DoAsync",
             MethodAttributes.Public | MethodAttributes.Static,
             CallingConventions.VarArgs,
             typeof(Task),
             Type.EmptyTypes);
-        var il = method.GetILGenerator();
+        ILGenerator il = method.GetILGenerator();
         il.Emit(OpCodes.Ldnull);
         il.Emit(OpCodes.Ret);
         return type.CreateType();
