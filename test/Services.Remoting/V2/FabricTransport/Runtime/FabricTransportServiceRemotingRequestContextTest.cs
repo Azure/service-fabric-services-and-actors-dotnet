@@ -1,0 +1,49 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
+
+using System;
+using Fuzzy;
+using Inspector;
+using Microsoft.ServiceFabric.FabricTransport.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
+using Moq;
+using Xunit;
+
+namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
+
+public abstract class FabricTransportServiceRemotingRequestContextTest
+{
+    readonly IServiceRemotingRequestContext sut;
+
+    // Constructor parameters
+    readonly FabricTransportRequestContext requestContext;
+    readonly IServiceRemotingMessageSerializersManager serializersManager =
+        new Mock<IServiceRemotingMessageSerializersManager>() { DefaultValue = DefaultValue.Mock }.Object;
+
+    readonly FabricTransportCallbackClient nativeCallback = Type<FabricTransportCallbackClient>.Uninitialized();
+    readonly string clientId = fuzzy.String();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
+
+    FabricTransportServiceRemotingRequestContextTest()
+    {
+        requestContext = new FabricTransportRequestContext(clientId, _ => nativeCallback);
+        sut = new FabricTransportServiceRemotingRequestContext(requestContext, serializersManager);
+    }
+
+    public sealed class GetCallBackClient : FabricTransportServiceRemotingRequestContextTest
+    {
+        [Fact]
+        public void ReturnsCallbackClientWrappingNativeCallbackFromRequestContext()
+        {
+            var result = (FabricTransportServiceRemotingCallbackClient)sut.GetCallBackClient();
+
+            Assert.Same(nativeCallback, result.Field<FabricTransportCallbackClient>().Value);
+            Assert.Same(serializersManager, result.Field<IServiceRemotingMessageSerializersManager>().Value);
+        }
+
+        [Fact]
+        public void ReturnsSameInstanceOnSubsequentCalls() =>
+            Assert.Same(sut.GetCallBackClient(), sut.GetCallBackClient());
+    }
+}
