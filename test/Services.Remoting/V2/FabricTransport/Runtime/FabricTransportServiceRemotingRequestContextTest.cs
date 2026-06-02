@@ -31,6 +31,15 @@ public abstract class FabricTransportServiceRemotingRequestContextTest
         sut = new FabricTransportServiceRemotingRequestContext(requestContext, serializersManager);
     }
 
+    public sealed class Constructor : FabricTransportServiceRemotingRequestContextTest
+    {
+        [Fact]
+        public void ThrowsNullReferenceExceptionWhenRequestContextIsNull() =>
+            Assert.Throws<NullReferenceException>(() => new FabricTransportServiceRemotingRequestContext(
+                requestContext: null,
+                serializersManager: serializersManager));
+    }
+
     public sealed class GetCallBackClient : FabricTransportServiceRemotingRequestContextTest
     {
         [Fact]
