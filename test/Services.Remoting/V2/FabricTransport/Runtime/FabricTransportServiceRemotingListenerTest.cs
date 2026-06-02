@@ -45,9 +45,9 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             sut.Abort();
 
-            meterProvider.Verify(_ => _.Dispose(), Times.Once);
             fabricTransportListener.Verify(_ => _.Dispose(), Times.Once);
             transportMessageHandler.Verify(_ => _.Dispose(), Times.Once);
+            meterProvider.Verify(_ => _.Dispose(), Times.Once);
         }
     }
 
@@ -65,7 +65,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
 
         [Fact]
-        public async Task DisposesAllDisposables()
+        public async Task DisposesDependencies()
         {
             await sut.CloseAsync(cancellationToken);
 
