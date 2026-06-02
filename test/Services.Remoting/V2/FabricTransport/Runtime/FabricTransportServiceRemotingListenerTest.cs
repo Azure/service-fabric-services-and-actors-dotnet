@@ -121,7 +121,8 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             string result = await sut.OpenAsync(cancellationToken);
 
-            Assert.Equal(publishAddress + endpointSuffix, result);
+            var listenUri = listenAddress + endpointSuffix;
+            Assert.Equal(listenUri.Replace(listenAddress, publishAddress), result);
         }
 
         [Fact]
