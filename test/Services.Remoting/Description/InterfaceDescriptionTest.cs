@@ -31,15 +31,15 @@ public abstract class InterfaceDescriptionTest
     {
         string expectedParamName => remotedInterfaceKindName + "InterfaceType";
 
-        // TODO: InterfaceDescription constructor calls EnsureNotGeneric before any null check, dereferencing
-        // remotedInterfaceType via the GetTypeInfo extension method, producing ArgumentNullException with paramName
-        // "type" instead of an ArgumentNullException naming the remotedInterfaceType parameter.
-        [Fact(Explicit = true)]
+        [Fact(Explicit = true)] // TODO: SUT bug. Missing argument validation.
         public void ThrowsArgumentNullExceptionWhenRemotedInterfaceTypeIsNull()
         {
+            // InterfaceDescription's EnsureNotGeneric runs before any null check and calls
+            // remotedInterfaceType.GetTypeInfo(), so ArgumentNullException.ParamName is "type"
+            // instead of the kind-derived name.
             var exception = Assert.Throws<ArgumentNullException>(
                 () => new TestInterfaceDescription(remotedInterfaceKindName, null, useCRCIdGeneration));
-            Assert.Equal("remotedInterfaceType", exception.ParamName);
+            Assert.Equal(nameof(remotedInterfaceType), exception.ParamName);
         }
 
         [Fact]
