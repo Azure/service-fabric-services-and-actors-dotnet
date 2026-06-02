@@ -67,13 +67,6 @@ public abstract class InterfaceDetailsStoreTest
             ["SecondAsync"] = new() { RequestBodyType = null, ResponseBodyType = null },
         });
 
-        InterfaceDetails Act()
-        {
-            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
-            sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails details);
-            return details;
-        }
-
         [Fact]
         public void InitializesIdFromInterfaceDescription() =>
             Assert.Equal(interfaceDescription.Id, Act().Id);
@@ -125,6 +118,13 @@ public abstract class InterfaceDetailsStoreTest
 
             sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails actual);
             Assert.Same(first, actual);
+        }
+
+        InterfaceDetails Act()
+        {
+            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
+            sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails details);
+            return details;
         }
 
         class RequestBody { }
