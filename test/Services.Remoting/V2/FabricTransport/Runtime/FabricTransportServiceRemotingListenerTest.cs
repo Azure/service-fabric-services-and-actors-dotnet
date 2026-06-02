@@ -4,6 +4,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Fuzzy;
 using Inspector;
 using Microsoft.ServiceFabric.Diagnostics.Metrics;
 using Microsoft.ServiceFabric.FabricTransport.Runtime;
@@ -16,15 +17,17 @@ public abstract class FabricTransportServiceRemotingListenerTest
 {
     readonly FabricTransportServiceRemotingListener sut = Type<FabricTransportServiceRemotingListener>.Uninitialized();
 
-    readonly IMeterProvider<TimeSpan> meterProvider = Mock.Of<IMeterProvider<TimeSpan>>();
-    readonly IFabricTransportListener fabricTransportListener = Mock.Of<IFabricTransportListener>();
-    readonly IFabricTransportMessageHandler transportMessageHandler = Mock.Of<IFabricTransportMessageHandler>();
+    readonly Mock<IMeterProvider<TimeSpan>> meterProvider = new();
+    readonly Mock<IFabricTransportListener> fabricTransportListener = new();
+    readonly Mock<IFabricTransportMessageHandler> transportMessageHandler = new();
+
+    static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     FabricTransportServiceRemotingListenerTest()
     {
-        sut.Field<IMeterProvider<TimeSpan>>().Set(meterProvider);
-        sut.Field<IFabricTransportListener>().Set(fabricTransportListener);
-        sut.Field<IFabricTransportMessageHandler>().Set(transportMessageHandler);
+        sut.Field<IMeterProvider<TimeSpan>>().Set(meterProvider.Object);
+        sut.Field<IFabricTransportListener>().Set(fabricTransportListener.Object);
+        sut.Field<IFabricTransportMessageHandler>().Set(transportMessageHandler.Object);
     }
 
     public sealed class Abort : FabricTransportServiceRemotingListenerTest
@@ -34,7 +37,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             sut.Abort();
 
-            Mock.Get(fabricTransportListener).Verify(_ => _.Abort(), Times.Once);
+            fabricTransportListener.Verify(_ => _.Abort(), Times.Once);
         }
 
         [Fact]
@@ -42,9 +45,9 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             sut.Abort();
 
-            Mock.Get(meterProvider).Verify(_ => _.Dispose(), Times.Once);
-            Mock.Get(fabricTransportListener).Verify(_ => _.Dispose(), Times.Once);
-            Mock.Get(transportMessageHandler).Verify(_ => _.Dispose(), Times.Once);
+            meterProvider.Verify(_ => _.Dispose(), Times.Once);
+            fabricTransportListener.Verify(_ => _.Dispose(), Times.Once);
+            transportMessageHandler.Verify(_ => _.Dispose(), Times.Once);
         }
     }
 
@@ -57,7 +60,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             await sut.CloseAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(_ => _.CloseAsync(cancellationToken), Times.Once);
+            fabricTransportListener.Verify(_ => _.CloseAsync(cancellationToken), Times.Once);
         }
 
         [Fact]
@@ -65,20 +68,22 @@ public abstract class FabricTransportServiceRemotingListenerTest
         {
             await sut.CloseAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(_ => _.Dispose(), Times.Once);
-            Mock.Get(transportMessageHandler).Verify(_ => _.Dispose(), Times.Once);
-            Mock.Get(meterProvider).Verify(_ => _.Dispose(), Times.Once);
+            fabricTransportListener.Verify(_ => _.Dispose(), Times.Once);
+            transportMessageHandler.Verify(_ => _.Dispose(), Times.Once);
+            meterProvider.Verify(_ => _.Dispose(), Times.Once);
         }
     }
 
     public sealed class OpenAsync : FabricTransportServiceRemotingListenerTest
     {
         readonly CancellationToken cancellationToken = new CancellationTokenSource().Token;
-        readonly string listenAddress = "net.tcp://listen.example:1234";
-        readonly string publishAddress = "net.tcp://publish.example:1234";
+        readonly string listenAddress = fuzzy.String();
+        readonly string publishAddress;
+        readonly string endpointSuffix = fuzzy.String();
 
         public OpenAsync()
         {
+            publishAddress = listenAddress + fuzzy.String();
             sut.Field<string>("listenAddress").Set(listenAddress);
             sut.Field<string>("publishAddress").Set(publishAddress);
         }
@@ -86,25 +91,25 @@ public abstract class FabricTransportServiceRemotingListenerTest
         [Fact]
         public async Task ForwardsCancellationTokenToFabricTransportListener()
         {
-            Mock.Get(fabricTransportListener)
+            _ = fabricTransportListener
                 .Setup(_ => _.OpenAsync(cancellationToken))
-                .ReturnsAsync(listenAddress + "/svc");
+                .ReturnsAsync(listenAddress + endpointSuffix);
 
-            await sut.OpenAsync(cancellationToken);
+            _ = await sut.OpenAsync(cancellationToken);
 
-            Mock.Get(fabricTransportListener).Verify(_ => _.OpenAsync(cancellationToken), Times.Once);
+            fabricTransportListener.Verify(_ => _.OpenAsync(cancellationToken), Times.Once);
         }
 
         [Fact]
         public async Task ReturnsListenUriWithListenAddressReplacedByPublishAddress()
         {
-            Mock.Get(fabricTransportListener)
+            _ = fabricTransportListener
                 .Setup(_ => _.OpenAsync(cancellationToken))
-                .ReturnsAsync(listenAddress + "/svc");
+                .ReturnsAsync(listenAddress + endpointSuffix);
 
             string result = await sut.OpenAsync(cancellationToken);
 
-            Assert.Equal(publishAddress + "/svc", result);
+            Assert.Equal(publishAddress + endpointSuffix, result);
         }
     }
 }
