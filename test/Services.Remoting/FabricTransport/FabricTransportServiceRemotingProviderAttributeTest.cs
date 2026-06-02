@@ -32,7 +32,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
 
     public sealed class CreateServiceRemotingClientFactoryV2 : FabricTransportServiceRemotingProviderAttributeTest
     {
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Delegates to FabricTransportRemotingSettings.GetDefault, which reads a config package via the Service Fabric runtime.
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Requires Service Fabric runtime config package.
         public void IsTestabilityLimitedByFabricTransportRuntimeDependency() =>
             // CreateServiceRemotingClientFactoryV2 begins by calling FabricTransportRemotingSettings.GetDefault, which
             // loads a native config package through the Service Fabric runtime. The runtime is not available in the unit
@@ -85,7 +85,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
             Assert.Empty(listeners);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT testability limitation. Listener factories delegate to FabricTransportRemotingListenerSettings.GetDefault, which reads a config package via the Service Fabric runtime.
+        [Fact(Explicit = true)] // TODO: SUT testability limitation. Requires Service Fabric runtime config package.
         public void ListenerFactoriesAreTestabilityLimitedByFabricTransportRuntimeDependency() =>
             // The listener factory delegates invoke GetListenerSettings, which calls
             // FabricTransportRemotingListenerSettings.GetDefault and loads a native config package through the Service
