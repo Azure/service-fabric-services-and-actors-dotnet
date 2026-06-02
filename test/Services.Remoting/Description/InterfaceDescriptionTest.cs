@@ -135,6 +135,29 @@ public abstract class InterfaceDescriptionTest
             string[] actual = sut.Methods.Select(m => m.Name).ToArray();
             Assert.Equal(expected, actual);
         }
+
+        static Type BuildInterfaceWithVarArgsMethod()
+        {
+            // C# does not allow declaring varargs methods on interfaces, so emit one via Reflection.Emit.
+            // The varargs validation checks CallingConvention == CallingConventions.VarArgs (no HasThis flag),
+            // so the emitted method must be static to omit HasThis.
+            var assembly = AssemblyBuilder.DefineDynamicAssembly(
+                new AssemblyName(nameof(BuildInterfaceWithVarArgsMethod)), AssemblyBuilderAccess.Run);
+            ModuleBuilder module = assembly.DefineDynamicModule("M");
+            TypeBuilder type = module.DefineType(
+                "IVarArgs",
+                TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract);
+            MethodBuilder method = type.DefineMethod(
+                "DoAsync",
+                MethodAttributes.Public | MethodAttributes.Static,
+                CallingConventions.VarArgs,
+                typeof(Task),
+                Type.EmptyTypes);
+            ILGenerator il = method.GetILGenerator();
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Ret);
+            return type.CreateType();
+        }
     }
 
     interface IRemotedInterface
@@ -184,28 +207,5 @@ public abstract class InterfaceDescriptionTest
             : base(remotedInterfaceKindName, remotedInterfaceType, useCRCIdGeneration, methodReturnCheck)
         {
         }
-    }
-
-    static Type BuildInterfaceWithVarArgsMethod()
-    {
-        // C# does not allow declaring varargs methods on interfaces, so emit one via Reflection.Emit.
-        // The varargs validation checks CallingConvention == CallingConventions.VarArgs (no HasThis flag),
-        // so the emitted method must be static to omit HasThis.
-        var assembly = AssemblyBuilder.DefineDynamicAssembly(
-            new AssemblyName(nameof(BuildInterfaceWithVarArgsMethod)), AssemblyBuilderAccess.Run);
-        ModuleBuilder module = assembly.DefineDynamicModule("M");
-        TypeBuilder type = module.DefineType(
-            "IVarArgs",
-            TypeAttributes.Public | TypeAttributes.Interface | TypeAttributes.Abstract);
-        MethodBuilder method = type.DefineMethod(
-            "DoAsync",
-            MethodAttributes.Public | MethodAttributes.Static,
-            CallingConventions.VarArgs,
-            typeof(Task),
-            Type.EmptyTypes);
-        ILGenerator il = method.GetILGenerator();
-        il.Emit(OpCodes.Ldnull);
-        il.Emit(OpCodes.Ret);
-        return type.CreateType();
     }
 }
