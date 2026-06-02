@@ -12,7 +12,7 @@ public abstract class HelperTest
         [Theory]
         [InlineData(RemotingClientVersion.V2_1, true)]
         [InlineData(RemotingClientVersion.V2, false)]
-        public void ReturnsExpectedValue(RemotingClientVersion remotingClient, bool expected) =>
+        public void ReturnsWhetherRemotingClientIsV2_1(RemotingClientVersion remotingClient, bool expected) =>
             Assert.Equal(expected, Helper.IsRemotingV2_1(remotingClient));
     }
 
@@ -22,7 +22,7 @@ public abstract class HelperTest
         [InlineData(RemotingListenerVersion.V2_1, true)]
         [InlineData(RemotingListenerVersion.V2, false)]
         [InlineData(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1, true)]
-        public void ReturnsExpectedValue(RemotingListenerVersion remotingListener, bool expected) =>
+        public void ReturnsWhetherRemotingListenerIncludesV2_1(RemotingListenerVersion remotingListener, bool expected) =>
             Assert.Equal(expected, Helper.IsRemotingV2_1(remotingListener));
     }
 
@@ -31,7 +31,7 @@ public abstract class HelperTest
         [Theory]
         [InlineData(RemotingClientVersion.V2, true)]
         [InlineData(RemotingClientVersion.V2_1, false)]
-        public void ReturnsExpectedValue(RemotingClientVersion remotingClient, bool expected) =>
+        public void ReturnsWhetherRemotingClientIsV2(RemotingClientVersion remotingClient, bool expected) =>
             Assert.Equal(expected, Helper.IsRemotingV2(remotingClient));
     }
 
@@ -41,7 +41,7 @@ public abstract class HelperTest
         [InlineData(RemotingListenerVersion.V2, true)]
         [InlineData(RemotingListenerVersion.V2_1, false)]
         [InlineData(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1, true)]
-        public void ReturnsExpectedValue(RemotingListenerVersion remotingListener, bool expected) =>
+        public void ReturnsWhetherRemotingListenerIncludesV2(RemotingListenerVersion remotingListener, bool expected) =>
             Assert.Equal(expected, Helper.IsRemotingV2(remotingListener));
     }
 }
