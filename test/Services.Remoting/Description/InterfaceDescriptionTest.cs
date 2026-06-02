@@ -103,6 +103,10 @@ public abstract class InterfaceDescriptionTest
             new TestInterfaceDescription(kindName, typeof(IVoid), useCRCIdGeneration, MethodReturnCheck.EnsureReturnsVoid);
 
         [Fact]
+        public void AcceptsGenericTaskReturningMethodWhenReturnCheckIsEnsureReturnsTask() =>
+            new TestInterfaceDescription(kindName, typeof(IGenericTask), useCRCIdGeneration);
+
+        [Fact]
         public void InitializesIdAndV1IdWhenUseCRCIdGenerationIsFalse()
         {
             var noCrc = new TestInterfaceDescription(kindName, interfaceType, useCRCIdGeneration: false);
@@ -167,6 +171,11 @@ public abstract class InterfaceDescriptionTest
     interface IVoid
     {
         void Do();
+    }
+
+    interface IGenericTask
+    {
+        Task<string> DoAsync();
     }
 
     sealed class TestInterfaceDescription : InterfaceDescription
