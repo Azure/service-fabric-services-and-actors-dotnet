@@ -9,45 +9,39 @@ public abstract class HelperTest
 {
     public sealed class IsRemotingV2_RemotingClientVersion : HelperTest
     {
-        [Fact]
-        public void ReturnsTrueWhenRemotingClientHasV2Flag() =>
-            Assert.True(Helper.IsRemotingV2(RemotingClientVersion.V2));
-
-        [Fact]
-        public void ReturnsFalseWhenRemotingClientDoesNotHaveV2Flag() =>
-            Assert.False(Helper.IsRemotingV2(RemotingClientVersion.V2_1));
+        [Theory]
+        [InlineData(RemotingClientVersion.V2, true)]
+        [InlineData(RemotingClientVersion.V2_1, false)]
+        public void ReturnsExpectedValue(RemotingClientVersion version, bool expected) =>
+            Assert.Equal(expected, Helper.IsRemotingV2(version));
     }
 
     public sealed class IsRemotingV2_RemotingListenerVersion : HelperTest
     {
-        [Fact]
-        public void ReturnsTrueWhenRemotingListenerHasV2Flag() =>
-            Assert.True(Helper.IsRemotingV2(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1));
-
-        [Fact]
-        public void ReturnsFalseWhenRemotingListenerDoesNotHaveV2Flag() =>
-            Assert.False(Helper.IsRemotingV2(RemotingListenerVersion.V2_1));
+        [Theory]
+        [InlineData(RemotingListenerVersion.V2, true)]
+        [InlineData(RemotingListenerVersion.V2_1, false)]
+        [InlineData(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1, true)]
+        public void ReturnsExpectedValue(RemotingListenerVersion version, bool expected) =>
+            Assert.Equal(expected, Helper.IsRemotingV2(version));
     }
 
     public sealed class IsRemotingV2_1_RemotingClientVersion : HelperTest
     {
-        [Fact]
-        public void ReturnsTrueWhenRemotingClientHasV2_1Flag() =>
-            Assert.True(Helper.IsRemotingV2_1(RemotingClientVersion.V2_1));
-
-        [Fact]
-        public void ReturnsFalseWhenRemotingClientDoesNotHaveV2_1Flag() =>
-            Assert.False(Helper.IsRemotingV2_1(RemotingClientVersion.V2));
+        [Theory]
+        [InlineData(RemotingClientVersion.V2_1, true)]
+        [InlineData(RemotingClientVersion.V2, false)]
+        public void ReturnsExpectedValue(RemotingClientVersion version, bool expected) =>
+            Assert.Equal(expected, Helper.IsRemotingV2_1(version));
     }
 
     public sealed class IsRemotingV2_1_RemotingListenerVersion : HelperTest
     {
-        [Fact]
-        public void ReturnsTrueWhenRemotingListenerHasV2_1Flag() =>
-            Assert.True(Helper.IsRemotingV2_1(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1));
-
-        [Fact]
-        public void ReturnsFalseWhenRemotingListenerDoesNotHaveV2_1Flag() =>
-            Assert.False(Helper.IsRemotingV2_1(RemotingListenerVersion.V2));
+        [Theory]
+        [InlineData(RemotingListenerVersion.V2_1, true)]
+        [InlineData(RemotingListenerVersion.V2, false)]
+        [InlineData(RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1, true)]
+        public void ReturnsExpectedValue(RemotingListenerVersion version, bool expected) =>
+            Assert.Equal(expected, Helper.IsRemotingV2_1(version));
     }
 }
