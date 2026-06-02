@@ -68,8 +68,8 @@ public abstract class DefaultExceptionConvertorTest
             Assert.Equal(((long)fabricException.ErrorCode).ToString(), serviceException.ActualExceptionData["FabricErrorCode"]);
         }
 
-        [Fact(Explicit = true)] // TODO: SUT bug. TryConvertToServiceException does not validate exception; null dereference throws NullReferenceException.
-        public void ThrowsNullReferenceExceptionWhenExceptionIsNull() =>
+        [Fact(Explicit = true)] // TODO: SUT bug. TryConvertToServiceException does not validate originalException; null dereference throws NullReferenceException.
+        public void ThrowsNullReferenceExceptionWhenOriginalExceptionIsNull() =>
             // DefaultExceptionConvertor.TryConvertToServiceException dereferences originalException.GetType() before
             // validating the argument, so a null argument surfaces as NullReferenceException rather than
             // ArgumentNullException. Fixing the SUT to throw ArgumentNullException is out of scope.
