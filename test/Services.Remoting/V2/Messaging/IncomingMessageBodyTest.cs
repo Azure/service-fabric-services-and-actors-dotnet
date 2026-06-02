@@ -22,10 +22,6 @@ public abstract class IncomingMessageBodyTest
         [Fact(Explicit = true)] // TODO: SUT bug. Constructor does not validate receivedBufferStream; Dispose dereferences it and throws NullReferenceException.
         public void ThrowsArgumentNullExceptionWhenReceivedBufferStreamIsNull()
         {
-            // The constructor stores the null reference without validation. Dispose later dereferences
-            // receivedBufferStream to call Dispose on it, surfacing the bug as a low-level NullReferenceException.
-            // This test pins down the desired post-fix behavior: the constructor should throw ArgumentNullException
-            // naming the offending parameter.
             var thrown = Assert.Throws<ArgumentNullException>(() => new IncomingMessageBody(null));
             Assert.Equal(sut.Constructor().Parameter<Stream>().Name, thrown.ParamName);
         }
