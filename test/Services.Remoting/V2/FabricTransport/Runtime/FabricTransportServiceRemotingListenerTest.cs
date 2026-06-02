@@ -38,7 +38,7 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
 
         [Fact]
-        public void AbortDisposesAllDisposables()
+        public void DisposesDependencies()
         {
             sut.Abort();
 
