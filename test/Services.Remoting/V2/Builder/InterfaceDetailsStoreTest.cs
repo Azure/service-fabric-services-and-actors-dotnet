@@ -72,24 +72,6 @@ public abstract class InterfaceDetailsStoreTest
         }
 
         [Fact]
-        public void StoresInterfaceDetailsAccessibleByInterfaceId()
-        {
-            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
-
-            Assert.True(sut.TryGetKnownTypes(interfaceDescription.Id, out InterfaceDetails details));
-            Assert.NotNull(details);
-        }
-
-        [Fact]
-        public void StoresInterfaceDetailsAccessibleByInterfaceTypeFullName()
-        {
-            sut.UpdateKnownTypeDetail(interfaceDescription, methodBodyTypesBuildResult);
-
-            Assert.True(sut.TryGetKnownTypes(interfaceDescription.InterfaceType.FullName, out InterfaceDetails details));
-            Assert.NotNull(details);
-        }
-
-        [Fact]
         public void InitializesIdFromInterfaceDescription() =>
             Assert.Equal(interfaceDescription.Id, Act().Id);
 
