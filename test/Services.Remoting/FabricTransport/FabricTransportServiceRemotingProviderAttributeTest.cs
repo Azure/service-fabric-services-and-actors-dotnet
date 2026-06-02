@@ -2,7 +2,10 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
+using System.Collections.Generic;
+using System.Fabric;
 using Fuzzy;
+using Microsoft.ServiceFabric.Services.Remoting.Runtime;
 using Xunit;
 
 namespace Microsoft.ServiceFabric.Services.Remoting.FabricTransport;
@@ -43,7 +46,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
         [Fact]
         public void ReturnsWrappedMessageListenerByDefault()
         {
-            var listeners = sut.CreateServiceRemotingListeners();
+            Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Single(listeners);
             Assert.True(listeners.ContainsKey("V2_1Listener"));
@@ -54,7 +57,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
         {
             sut.RemotingListenerVersion = RemotingListenerVersion.V2;
 
-            var listeners = sut.CreateServiceRemotingListeners();
+            Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Single(listeners);
             Assert.True(listeners.ContainsKey("V2Listener"));
@@ -65,7 +68,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
         {
             sut.RemotingListenerVersion = RemotingListenerVersion.V2 | RemotingListenerVersion.V2_1;
 
-            var listeners = sut.CreateServiceRemotingListeners();
+            Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Equal(2, listeners.Count);
             Assert.True(listeners.ContainsKey("V2Listener"));
@@ -77,7 +80,7 @@ public abstract class FabricTransportServiceRemotingProviderAttributeTest
         {
             sut.RemotingListenerVersion = 0;
 
-            var listeners = sut.CreateServiceRemotingListeners();
+            Dictionary<string, Func<ServiceContext, IService, IServiceRemotingListener>> listeners = sut.CreateServiceRemotingListeners();
 
             Assert.Empty(listeners);
         }
