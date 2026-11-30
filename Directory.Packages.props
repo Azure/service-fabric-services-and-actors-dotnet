@@ -17,6 +17,7 @@
     <PackageVersion Include="Microsoft.AspNetCore.Http" Version="2.3.9" /> <!-- M.ANC.H->2.3.0 -->
     <PackageVersion Include="Microsoft.AspNetCore.Server.HttpSys" Version="2.3.9" />
     <PackageVersion Include="Microsoft.AspNetCore.Server.Kestrel" Version="2.3.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.WebUtilities" Version="2.3.14" /> <!-- (M.ANC.Http, M.ANC.S.K.C)->2.3.0 vulnerable: CVE-2026-118750 -->
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" /> <!-- M.ANC.*->8.0.0; M.E.*->10.0.0; higher needs a binding redirect in .NET Framework apps with their own O.* -->
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" /> <!-- M.ANC.S.K.C->8.0.2; M.E.*->10.0.0 -->
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="10.0.0" /> <!-- M.E.H.A->8.0.1; O->10.0.0 -->
