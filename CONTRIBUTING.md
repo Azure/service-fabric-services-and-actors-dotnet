@@ -79,11 +79,6 @@ dotnet pack
 ```
 NuGet packages and PowerShell modules are produced in `out/packages`.
 
-## Integrate
-
-Instructions for building SDK and Runtime packages with each other locally are maintained as a skill in the
-[WindowsFabric](https://dev.azure.com/msazure/One/_git/WindowsFabric) repo.
-
 # Pull Requests
 
 ## Service Fabric Engineers
