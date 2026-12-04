@@ -22,15 +22,17 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
     // Constructor parameters
     readonly bool fireConnectEvents = fuzzy.Boolean();
     readonly IServicePartitionResolver servicePartitionResolver = Mock.Of<IServicePartitionResolver>();
-    readonly IEnumerable<IExceptionHandler> exceptionHandlers = []; // Failures without handlers are thrown without retries
+    readonly IEnumerable<IExceptionHandler> exceptionHandlers;
     readonly string traceId = fuzzy.String();
 
+    readonly Mock<IExceptionHandler> exceptionHandler = new();
     readonly IProtectedAsMock<CommunicationClientFactoryBase<ICommunicationClient>, IProtectedMembers> protectedMembers;
 
     static readonly IFuzz fuzzy = new RandomFuzz(Environment.TickCount);
 
     CommunicationClientFactoryBaseTest()
     {
+        exceptionHandlers = [exceptionHandler.Object];
         Mock<CommunicationClientFactoryBase<ICommunicationClient>> factory =
             new(fireConnectEvents, servicePartitionResolver, exceptionHandlers, traceId) { CallBase = true };
         sut = factory.Object;
@@ -47,18 +49,19 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
         // Method parameters
         readonly Uri serviceUri = fuzzy.Uri();
         readonly ServicePartitionKey partitionKey = new(fuzzy.Int64());
-        readonly TargetReplicaSelector targetReplicaSelector = TargetReplicaSelector.RandomInstance; // Selects stateless endpoints
+        readonly TargetReplicaSelector targetReplicaSelector = TargetReplicaSelector.RandomReplica; // Nonzero, so it can't be mistaken for the Default
         readonly string listenerName = fuzzy.String();
         readonly OperationRetrySettings retrySettings = new();
         readonly CancellationToken cancellationToken = TestContext.Current.CancellationToken;
 
         readonly string endpoint = fuzzy.String();
         readonly ICommunicationClient client = Mock.Of<ICommunicationClient>();
+        readonly TestException failure = new(fuzzy.String());
 
         public GetClientAsync_Uri_ServicePartitionKey_TargetReplicaSelector_String_OperationRetrySettings_CancellationToken()
         {
             sut = base.sut;
-            ResolvedServicePartition partition = StatelessPartition(new ServiceEndpointCollection(listenerName, endpoint).ToString());
+            ResolvedServicePartition partition = StatefulPartition(new ServiceEndpointCollection(listenerName, endpoint).ToString());
             _ = Mock.Get(servicePartitionResolver)
                 .Setup(_ => _.ResolveAsync(serviceUri, partitionKey, It.IsAny<TimeSpan>(), It.IsAny<TimeSpan>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(partition);
@@ -66,31 +69,32 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
         }
 
         [Fact]
-        public async Task RethrowsClientCreationFailureThatOccurredWhileWaiting()
+        public async Task PropagatesNonTransientCreationFailureThatOccurredWhileWaiting()
         {
             // Arrange
+            HandleFailure(isTransient: false);
             TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
             _ = protectedMembers.Setup(_ => _.OpenClient(client, It.IsAny<CancellationToken>())).Returns(opening.Task);
             _ = GetClient();
             Task<ICommunicationClient>[] waiting = fuzzy.Array(GetClient);
-            Exception expected = new(fuzzy.String());
 
             // Act
-            opening.SetException(expected);
+            opening.SetException(failure);
 
             // Assert
             foreach (Task<ICommunicationClient> request in waiting)
-                Assert.Same(expected, await Assert.ThrowsAsync<Exception>(() => request));
+                Assert.Same(failure, (await Assert.ThrowsAsync<AggregateException>(() => request)).InnerException);
             protectedMembers.Verify(_ => _.CreateClientAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Fact]
         public async Task CreatesClientWhenCreationFailedBeforeWaiting()
         {
+            HandleFailure(isTransient: false);
             _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
-                .ThrowsAsync(new Exception(fuzzy.String()))
+                .ThrowsAsync(failure)
                 .Returns(Task.CompletedTask);
-            _ = await Assert.ThrowsAsync<Exception>(GetClient);
+            _ = await Assert.ThrowsAsync<AggregateException>(GetClient);
 
             ICommunicationClient actual = await GetClient();
 
@@ -101,6 +105,7 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
         public async Task CreatesClientWhenCreationFailedBecauseItsRequestWasCanceled()
         {
             // Arrange
+            HandleFailure(isTransient: false);
             using CancellationTokenSource cancellation = new();
             TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
             _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
@@ -111,7 +116,44 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
 
             // Act
             cancellation.Cancel();
-            opening.SetException(new Exception(fuzzy.String())); // Like FabricTransport, failing open after cancellation
+            opening.SetException(failure); // Like FabricTransport, failing open after cancellation
+
+            // Assert
+            Assert.Same(client, await waiting);
+        }
+
+        [Fact]
+        public async Task CreatesClientWhenUnhandledCreationFailureOccurredWhileWaiting()
+        {
+            // Arrange
+            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
+                .Returns(opening.Task)
+                .Returns(Task.CompletedTask);
+            _ = GetClient();
+            Task<ICommunicationClient> waiting = GetClient();
+
+            // Act
+            opening.SetException(failure); // Not handled by the exception handler
+
+            // Assert
+            Assert.Same(client, await waiting);
+        }
+
+        [Fact]
+        public async Task CreatesClientWhenTransientCreationFailureOccurredWhileWaiting()
+        {
+            // Arrange
+            HandleFailure(isTransient: true);
+            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
+                .Returns(opening.Task)
+                .Returns(Task.CompletedTask);
+            _ = GetClient();
+            Task<ICommunicationClient> waiting = GetClient();
+
+            // Act
+            opening.SetException(failure);
 
             // Assert
             Assert.Same(client, await waiting);
@@ -120,11 +162,20 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
         Task<ICommunicationClient> GetClient() =>
             sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellationToken);
 
-        // Stateless endpoint avoids the native implementation of ResolvedServicePartition.GetEndpoint() used for primaries
-        static ResolvedServicePartition StatelessPartition(string address)
+        // Without retries, requests throw AggregateException instead of retrying with mocks this test doesn't set up
+        void HandleFailure(bool isTransient)
+        {
+            ExceptionHandlingResult result = new ExceptionHandlingRetryResult(failure, isTransient, TimeSpan.Zero, maxRetryCount: 0);
+            _ = exceptionHandler
+                .Setup(_ => _.TryHandleException(It.Is<ExceptionInformation>(i => i.Exception == failure && i.TargetReplica == targetReplicaSelector), retrySettings, out result))
+                .Returns(true);
+        }
+
+        // With RandomReplica, avoids the native implementation of ResolvedServicePartition.GetEndpoint() used for primaries
+        static ResolvedServicePartition StatefulPartition(string address)
         {
             ResolvedServiceEndpoint endpoint = Type<ResolvedServiceEndpoint>.New();
-            endpoint.Property<ServiceEndpointRole>().Set(ServiceEndpointRole.Stateless);
+            endpoint.Property<ServiceEndpointRole>().Set(ServiceEndpointRole.StatefulPrimary);
             endpoint.Property<string>().Set(address);
 
             SingletonPartitionInformation info = new();
@@ -135,6 +186,8 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
             partition.Property<ServicePartitionInformation>().Set(info);
             return partition;
         }
+
+        sealed class TestException(string message) : Exception(message);
     }
 
     // Analog of the protected members of CommunicationClientFactoryBase<T> for Moq.Protected().As<T>()
