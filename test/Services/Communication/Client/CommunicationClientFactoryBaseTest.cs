@@ -88,6 +88,25 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
         }
 
         [Fact]
+        public async Task InvokesExceptionHandlerOncePerRequestForPropagatedCreationFailure()
+        {
+            // Arrange
+            HandleFailure(isTransient: false);
+            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = protectedMembers.Setup(_ => _.OpenClient(client, It.IsAny<CancellationToken>())).Returns(opening.Task);
+            Task<ICommunicationClient>[] requests = [GetClient(), .. fuzzy.Array(GetClient)];
+
+            // Act
+            opening.SetException(failure);
+
+            // Assert
+            foreach (Task<ICommunicationClient> request in requests)
+                _ = await Assert.ThrowsAsync<AggregateException>(() => request);
+            ExceptionHandlingResult result = null;
+            exceptionHandler.Verify(_ => _.TryHandleException(It.IsAny<ExceptionInformation>(), It.IsAny<OperationRetrySettings>(), out result), Times.Exactly(requests.Length));
+        }
+
+        [Fact]
         public async Task CreatesClientWhenCreationFailedBeforeWaiting()
         {
             HandleFailure(isTransient: false);
@@ -99,27 +118,6 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
             ICommunicationClient actual = await GetClient();
 
             Assert.Same(client, actual);
-        }
-
-        [Fact]
-        public async Task CreatesClientWhenCreationFailedBecauseItsRequestWasCanceled()
-        {
-            // Arrange
-            HandleFailure(isTransient: false);
-            using CancellationTokenSource cancellation = new();
-            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
-                .Returns(opening.Task)
-                .Returns(Task.CompletedTask);
-            _ = sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellation.Token);
-            Task<ICommunicationClient> waiting = GetClient();
-
-            // Act
-            cancellation.Cancel();
-            opening.SetException(failure); // Like FabricTransport, failing open after cancellation
-
-            // Assert
-            Assert.Same(client, await waiting);
         }
 
         [Fact]
@@ -154,6 +152,47 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
 
             // Act
             opening.SetException(failure);
+
+            // Assert
+            Assert.Same(client, await waiting);
+        }
+
+        [Fact]
+        public async Task CreatesClientWhenCreationFailureIsNonTransientOnlyWithOtherRetrySettings()
+        {
+            // Arrange
+            HandleFailure(isTransient: false);
+            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
+                .Returns(opening.Task)
+                .Returns(Task.CompletedTask);
+            _ = GetClient();
+            Task<ICommunicationClient> waiting =
+                sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, new OperationRetrySettings(), cancellationToken);
+
+            // Act
+            opening.SetException(failure); // Not handled by the exception handler with the waiting request's retry settings
+
+            // Assert
+            Assert.Same(client, await waiting);
+        }
+
+        [Fact]
+        public async Task CreatesClientWhenCreationFailedBecauseItsRequestWasCanceled()
+        {
+            // Arrange
+            HandleFailure(isTransient: false);
+            using CancellationTokenSource cancellation = new();
+            TaskCompletionSource<bool> opening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
+                .Returns(opening.Task)
+                .Returns(Task.CompletedTask);
+            _ = sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellation.Token);
+            Task<ICommunicationClient> waiting = GetClient();
+
+            // Act
+            cancellation.Cancel();
+            opening.SetException(failure); // Like FabricTransport, failing open after cancellation
 
             // Assert
             Assert.Same(client, await waiting);

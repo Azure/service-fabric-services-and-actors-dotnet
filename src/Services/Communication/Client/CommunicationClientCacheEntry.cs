@@ -35,8 +35,8 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
         // this to false before purging the entry from cache.
         private bool isInCache;
 
-        // The last non-transient failure to create and open the communication client, re-thrown to the requests that were
-        // waiting for the Semaphore when it occurred instead of repeating the attempt, and its Stopwatch timestamp.
+        // The last failure to create and open the communication client and its Stopwatch timestamp. Requests that were
+        // waiting for the Semaphore when it occurred re-throw it instead of repeating the attempt if it's non-transient.
         internal ExceptionDispatchInfo CreationFailure;
         internal long CreationFailureTimestamp;
 
