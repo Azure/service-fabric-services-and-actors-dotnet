@@ -45,3 +45,11 @@ than calling the parameterless overload.
 
 A human reviewer should decide whether to (a) accept the gap and rely on the `GetProvider` tests, or (b) introduce
 an internal seam in `ActorServiceRemotingListener` so the type list can be observed.
+
+### ❓ C# visibility — Redundant `public` on nested `LocalActor` constructor
+
+Reported by **opus** (⚠️); cross-checked **Agree** by **gemini** (compiled and ran the test successfully with `public` removed; verified `ActorTypeInformation.Get` does not reflect over constructor visibility); cross-checked **Disagree** by **gpt** (actor activation via `DefaultActorFactory` calls `Activator.CreateInstance(Type, object[])` whose binder searches public constructors; pattern is followed by [test/Actors/Runtime/TestActor.cs#L16](test/Actors/Runtime/TestActor.cs#L16) and [test/Actors/DependencyInjectionTests.cs#L63](test/Actors/DependencyInjectionTests.cs#L63)).
+
+**opus — Insist**: The test never instantiates `LocalActor`. `typeof(LocalActor)` is only passed to `ActorTypeInformation.Get(...)` to construct an `ActorService`; `DefaultActorFactory.CreateActor` is never invoked. `gpt`'s concern is valid in the general case for actors actually instantiated by `DefaultActorFactory`, but that condition does not hold here, so per [csharp.instructions.md](.github/instructions/csharp.instructions.md) (*"Make member visibility specifiers represent the actual member visibility"*), drop `public` from the constructor at [test/Actors/Remoting/Runtime/ActorServiceRemotingListenerTest.cs#L70](test/Actors/Remoting/Runtime/ActorServiceRemotingListenerTest.cs#L70).
+
+A human reviewer should decide whether to (a) drop `public` to satisfy the visibility rule (test still compiles and passes), or (b) keep `public` for consistency with the other test actor patterns ([TestActor.cs](test/Actors/Runtime/TestActor.cs), [DependencyInjectionTests.cs](test/Actors/DependencyInjectionTests.cs)) and to leave a safety margin if a future change starts activating `LocalActor` through the actor runtime.

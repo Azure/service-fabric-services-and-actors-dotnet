@@ -39,6 +39,7 @@
     <Compile Include="Remoting\V2\ActorRemotingDataContractSerializationProviderTest.cs" />
     <Compile Include="Remoting\V2\Builder\ActorCodeBuilderTest.cs" />
     <Compile Include="Remoting\V2\Builder\ActorEventProxyGeneratorBuilderTest.cs" />
+    <Compile Include="Remoting\V2\Builder\ActorProxyGeneratorBuilderTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingDispatchHeadersTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingMessageHeaderSerializerTest.cs" />
     <Compile Include="Remoting\V2\ActorRemotingSerializationManagerTest.cs" />

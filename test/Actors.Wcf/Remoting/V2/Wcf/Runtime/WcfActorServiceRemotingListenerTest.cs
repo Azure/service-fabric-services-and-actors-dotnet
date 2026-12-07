@@ -124,6 +124,18 @@ public abstract class WcfActorServiceRemotingListenerTest
             _ = (WrappedRequestMessageFactory)factory;
             _ = (ActorRemotingWrappingDataContractSerializationProvider)manager.Field<IServiceRemotingMessageSerializationProvider>().Value;
         }
+
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenActorServiceIsNull()
+        {
+            // GetContext is the first argument evaluated when chaining to base and explicitly throws
+            // ArgumentNullException("actorService") before actorService is dereferenced elsewhere.
+            var exception = Assert.Throws<ArgumentNullException>(() => new WcfActorServiceRemotingListener(
+                actorService: null,
+                listenerBinding,
+                useWrappedMessage));
+            Assert.Equal(nameof(actorService), exception.ParamName);
+        }
     }
 
     public sealed class Constructor_ActorService_Binding_Boolean_IEnumerableOfIExceptionConvertor_WcfRemotingListenerSettings : WcfActorServiceRemotingListenerTest
