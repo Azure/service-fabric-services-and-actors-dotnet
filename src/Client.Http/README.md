@@ -31,19 +31,6 @@ IServiceFabricClient client = await new ServiceFabricClientBuilder()
     .BuildAsync();
 ```
 
-## Managed Key Vault reference response compatibility
-
-Application type responses use different Managed Key Vault reference property names across runtime versions.
-The HTTP client accepts both `ManagedKeyVaultReferenceParameters` and `ManagedKeyVaultReferenceParameterList`,
-mapping either to `ApplicationTypeInfo.ManagedKeyVaultReferenceParameters`. Within each entry, it accepts both
-`ApplicationIdentityReference` and `ApplicationIdentityRef`, mapping either to
-`ManagedKeyVaultReferenceParameter.ApplicationIdentityReference`.
-
-Property matching is case-insensitive. If both spellings occur, their JSON values must be identical;
-conflicting values are rejected with `JsonReaderException` rather than selecting one by property order.
-Serialization continues to emit only the names declared in the client model.
-Missing and null collections retain their existing behavior.
-
 ## Documentation
 
 - [Service Fabric REST API reference](https://learn.microsoft.com/rest/api/servicefabric)
