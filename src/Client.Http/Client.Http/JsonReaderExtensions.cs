@@ -7,7 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml;
+using Microsoft.ServiceFabric.Common;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Microsoft.ServiceFabric.Client.Http
 {
@@ -391,6 +393,27 @@ namespace Microsoft.ServiceFabric.Client.Http
             if (reader.TokenType.Equals(JsonToken.None))
                 return obj;
 
+            // Keep runtime wire-name aliases outside the generated converters.
+            if (typeof(T) == typeof(ApplicationTypeInfo) || typeof(T) == typeof(ManagedKeyVaultReferenceParameter))
+            {
+                JObject json = JObject.Load(reader);
+                if (typeof(T) == typeof(ApplicationTypeInfo))
+                    NormalizePropertyAlias(json, "ManagedKeyVaultReferenceParameterList",
+                        nameof(ApplicationTypeInfo.ManagedKeyVaultReferenceParameters));
+                else
+                    NormalizePropertyAlias(json, "ApplicationIdentityRef",
+                        nameof(ManagedKeyVaultReferenceParameter.ApplicationIdentityReference));
+
+                using JsonReader normalized = json.CreateReader();
+                normalized.ReadStartObject();
+                if (normalized.TokenType != JsonToken.EndObject)
+                    obj = getFromJsonPropertiesFunc(normalized);
+
+                normalized.ReadEndObject();
+                reader.Read();
+                return obj;
+            }
+
             // handle Empty Json.
             reader.ReadStartObject();
             if (reader.TokenType.Equals(JsonToken.EndObject))
@@ -403,6 +426,31 @@ namespace Microsoft.ServiceFabric.Client.Http
             obj = getFromJsonPropertiesFunc.Invoke(reader);
             reader.ReadEndObject();
             return obj;
+        }
+
+        static void NormalizePropertyAlias(JObject json, string aliasName, string propertyName)
+        {
+            JProperty property = null;
+            foreach (JProperty candidate in new List<JProperty>(json.Properties()))
+            {
+                if (!string.Equals(candidate.Name, propertyName, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(candidate.Name, aliasName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (property == null)
+                    property = candidate;
+                else
+                {
+                    if (!JToken.DeepEquals(property.Value, candidate.Value))
+                        throw new JsonReaderException(
+                            $"Conflicting values for JSON properties '{propertyName}' and '{aliasName}'.");
+
+                    candidate.Remove();
+                }
+            }
+
+            if (property != null && property.Name != propertyName)
+                property.Replace(new JProperty(propertyName, property.Value));
         }
 
         static T ParseAsType<T>(string value, Func<string, T> parseFunc)
