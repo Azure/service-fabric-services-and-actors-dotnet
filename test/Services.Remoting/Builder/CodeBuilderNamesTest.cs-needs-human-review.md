@@ -1,0 +1,12 @@
+#### ❓ Needs Human Review — Missing explicit SUT-bug tests for null `interfaceType` validation gaps
+
+*Reported by gpt; opus agreed on cross-check, gemini disagreed; gpt insisted after disagreement.*
+
+**Original (gpt):** The tests for the `Type interfaceType` members in [test/Services.Remoting/Builder/CodeBuilderNamesTest.cs](test/Services.Remoting/Builder/CodeBuilderNamesTest.cs#L46-L106) cover only the normal formatting path. The SUT dereferences `interfaceType.FullName` or `interfaceType.Name` without guarding against `null` in [src/Services.Remoting/Builder/CodeBuilderNames.cs](src/Services.Remoting/Builder/CodeBuilderNames.cs#L45-L97); null input produces a low-level `NullReferenceException`. Add explicit `[Fact(Explicit = true)] // TODO: SUT bug. ...` tests for the affected `interfaceType` methods documenting the expected `ArgumentNullException` behavior without changing product code.
+
+**opus Agree:** `test.instructions.md` explicitly mandates *"Test argument validation logic — it''s part of SUT''s API. Create explicit tests for missing argument validation that can cause `NullReferenceException`, etc."* Adding explicit tests does not modify product code or alter testability — it documents the missing validation, distinct from the user''s out-of-scope items.
+
+**gemini Disagree:** Claims `test.instructions.md` contains no guidance on `[Fact(Explicit = true)]` for SUT bugs, and the user scope note excludes bug fixes/testability for `CodeBuilderNames`.
+
+**gpt Insist:** `test.instructions.md` "Special Cases" section explicitly says to use `[Fact(Explicit = true)] // TODO: {Reason}` for failing tests and to *"create explicit tests to demonstrate SUT bugs"* with `// TODO: SUT bug. ...`. The recommendation is not to fix product code; it''s to add explicit failing tests documenting the known SUT bug. Local precedent exists in [test/Services.Remoting/Builder/CodeBuilderTest.cs](test/Services.Remoting/Builder/CodeBuilderTest.cs) which already uses `[Fact(Explicit = true)] // TODO: SUT bug. CodeBuilder does not validate interfaceType...` for the same pattern, and [test/Services.Remoting/V2/BasicDataContractHeaderSerializerTest.cs](test/Services.Remoting/V2/BasicDataContractHeaderSerializerTest.cs) uses it for a constructor null-validation bug. Refinement: phrase as "missing explicit SUT-bug tests for null `interfaceType` validation gaps," not as a request to fix `CodeBuilderNames`.
+

@@ -2,6 +2,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 
 using System;
+using System.Fabric;
 using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
@@ -9,6 +10,7 @@ using Inspector;
 using Microsoft.ServiceFabric.Diagnostics.Metrics;
 using Microsoft.ServiceFabric.FabricTransport.Runtime;
 using Microsoft.ServiceFabric.Services.Remoting.Runtime;
+using Microsoft.ServiceFabric.Services.Remoting.V2.Runtime;
 using Moq;
 using Xunit;
 
@@ -17,6 +19,11 @@ namespace Microsoft.ServiceFabric.Services.Remoting.V2.FabricTransport.Runtime;
 public abstract class FabricTransportServiceRemotingListenerTest
 {
     readonly IServiceRemotingListener sut = Type<FabricTransportServiceRemotingListener>.Uninitialized();
+
+    // Constructor parameters
+    readonly ServiceContext serviceContext = fuzzy.ServiceContext();
+    readonly IService serviceImplementation = Mock.Of<IService>();
+    readonly IServiceRemotingMessageHandler serviceRemotingMessageHandler = Mock.Of<IServiceRemotingMessageHandler>();
 
     readonly Mock<IMeterProvider<TimeSpan>> meterProvider = new();
     readonly Mock<IFabricTransportListener> fabricTransportListener = new();
@@ -76,7 +83,37 @@ public abstract class FabricTransportServiceRemotingListenerTest
         }
     }
 
-    public sealed class Constructor : FabricTransportServiceRemotingListenerTest
+    public sealed class Constructor_ServiceContext_IService : FabricTransportServiceRemotingListenerTest
+    {
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenServiceContextIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() => new FabricTransportServiceRemotingListener(
+                serviceContext: null,
+                serviceImplementation: serviceImplementation));
+            Assert.Equal("serviceContext", thrown.ParamName);
+        }
+
+        [Fact]
+        public void ThrowsNullReferenceExceptionWhenServiceImplementationIsNull() =>
+            Assert.Throws<NullReferenceException>(() => new FabricTransportServiceRemotingListener(
+                serviceContext: serviceContext,
+                serviceImplementation: null));
+    }
+
+    public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler : FabricTransportServiceRemotingListenerTest
+    {
+        [Fact]
+        public void ThrowsArgumentNullExceptionWhenServiceContextIsNull()
+        {
+            var thrown = Assert.Throws<ArgumentNullException>(() => new FabricTransportServiceRemotingListener(
+                serviceContext: null,
+                serviceRemotingMessageHandler: serviceRemotingMessageHandler));
+            Assert.Equal("serviceContext", thrown.ParamName);
+        }
+    }
+
+    public sealed class Constructor_ServiceContext_IServiceRemotingMessageHandler_ServiceRemotingMessageSerializersManager : FabricTransportServiceRemotingListenerTest
     {
         [Fact]
         public void ThrowsArgumentNullExceptionWhenServiceContextIsNull()

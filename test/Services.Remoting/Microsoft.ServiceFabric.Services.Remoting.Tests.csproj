@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup>
     <RootNamespace>Microsoft.ServiceFabric.Services.Remoting</RootNamespace>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
@@ -20,8 +20,10 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Compile Remove="**\*.cs" />
     <Compile Include="ServiceRemotingProviderAttributeTest.cs" />
+    <Compile Include="Description\InterfaceDescriptionTest.cs" />
     <Compile Include="AssemblyInfo.cs" />
     <Compile Include="Builder\CodeBuilderUtilsTest.cs" />
+    <Compile Include="V2\Builder\InterfaceDetailsStoreTest.cs" />
     <Compile Include="DeprecationMessageTest.cs" />
     <Compile Include="V2\Messaging\DisposableStreamTest.cs" />
     <Compile Include="V2\Messaging\IncomingMessageBodyTest.cs" />
