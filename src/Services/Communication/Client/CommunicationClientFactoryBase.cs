@@ -5,9 +5,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Fabric;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Diagnostics.Tracing;
@@ -384,7 +386,7 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
             string currentExceptionId = null;
             while (true)
             {
-                ExceptionHandlingResult result;
+                ExceptionHandlingResult result = null;
                 Exception actualException;
                 var newClient = false;
                 bool isValid = true;
@@ -401,6 +403,7 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                     }
 
                     var endpoint = this.GetEndpoint(previousRsp, targetReplicaSelector);
+                    long waitStart = Stopwatch.GetTimestamp();
                     var cacheEntry =
                         await
                             this.GetAndLockClientCacheEntryAsync(
@@ -420,6 +423,24 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                         // code path and the communication client was invalidated.
                         if (this.ShouldCreateNewClient(cacheEntry))
                         {
+                            // Rethrow a failure to create the client that occurred while this request was waiting, if it's non-transient
+                            // for this request, instead of repeating the attempt. It is unlikely to succeed, but likely to take as long
+                            // for each request waiting in line, e.g. when connecting to an address abandoned by a replica that moved.
+                            if (cacheEntry.CreationFailureTimestamp > waitStart &&
+                                IsNonTransient(cacheEntry.CreationFailure.SourceException, targetReplicaSelector, retrySettings, out ExceptionHandlingResult failureResult))
+                            {
+                                ServiceTrace.Source.WriteInfoWithId(
+                                    TraceType,
+                                    requestId,
+                                    "{0} Skipping client creation and rethrowing the failure of a previous attempt that failed while this request was waiting. ListenerName : {1} Address : {2} Role : {3}",
+                                    traceId,
+                                    listenerName,
+                                    cacheEntry.GetEndpoint(),
+                                    cacheEntry.Endpoint.Role);
+                                result = failureResult;
+                                cacheEntry.CreationFailure.Throw();
+                            }
+
                             client = await this.CreateNewClientAsync(listenerName, requestId, previousRsp, cacheEntry, cancellationToken);
                             newClient = true;
                         }
@@ -458,7 +479,8 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                         this.traceId,
                         e);
 
-                    if (!this.HandleReportedException(
+                    // A failure of another request rethrown above has already been classified
+                    if (result == null && !this.HandleReportedException(
                         new ExceptionInformation(e, targetReplicaSelector),
                         retrySettings,
                         out result))
@@ -518,10 +540,21 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
 
             cacheEntry.Rsp = previousRsp;
 
-            var client = await this.CreateClientAsync(cacheEntry.GetEndpoint(), cancellationToken);
+            TCommunicationClient client;
+            try
+            {
+                client = await this.CreateClientAsync(cacheEntry.GetEndpoint(), cancellationToken);
 
-            // Open the Client .
-            await this.OpenClient(client, cancellationToken);
+                // Open the Client .
+                await this.OpenClient(client, cancellationToken);
+            }
+            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Failures caused by cancellation of this request say nothing about the endpoint to other requests.
+                cacheEntry.CreationFailure = ExceptionDispatchInfo.Capture(e);
+                cacheEntry.CreationFailureTimestamp = Stopwatch.GetTimestamp();
+                throw;
+            }
 
             cacheEntry.Client = client;
             client.ResolvedServicePartition = cacheEntry.Rsp;
@@ -529,6 +562,10 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
             client.Endpoint = cacheEntry.Endpoint;
             return client;
         }
+
+        bool IsNonTransient(Exception exception, TargetReplicaSelector targetReplicaSelector, OperationRetrySettings retrySettings, out ExceptionHandlingResult result) =>
+            HandleReportedException(new ExceptionInformation(exception, targetReplicaSelector), retrySettings, out result) &&
+            result is ExceptionHandlingRetryResult { IsTransient: false };
 
         private bool ShouldCreateNewClient(CommunicationClientCacheEntry<TCommunicationClient> cacheEntry)
         {

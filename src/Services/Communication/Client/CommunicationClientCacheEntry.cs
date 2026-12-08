@@ -8,6 +8,7 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
     using System;
     using System.Fabric;
     using System.Globalization;
+    using System.Runtime.ExceptionServices;
     using System.Threading;
 
     /// <summary>
@@ -33,6 +34,11 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
         // If this property is true, it means the cache entry is still in the cache. The cache clean up code sets
         // this to false before purging the entry from cache.
         private bool isInCache;
+
+        // The last failure to create and open the communication client and its Stopwatch timestamp. Requests that were
+        // waiting for the Semaphore when it occurred re-throw it instead of repeating the attempt if it's non-transient.
+        internal ExceptionDispatchInfo CreationFailure;
+        internal long CreationFailureTimestamp;
 
         public CommunicationClientCacheEntry()
         {
