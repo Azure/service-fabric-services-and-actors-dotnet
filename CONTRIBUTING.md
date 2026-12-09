@@ -79,48 +79,6 @@ dotnet pack
 ```
 NuGet packages and PowerShell modules are produced in `out/packages`.
 
-## Integrate
-
-You can build and test both Runtime and SDK packages locally.
-
-### Build the Runtime First
-
-```powershell
-cd C:\Src
-git clone https://msazure@dev.azure.com/msazure/One/_git/WindowsFabric
-cd C:\Src\WindowsFabric
-.\init.ps1 # Restore
-sfbuild -DevBuild $false # Pack
-```
-
-### Build SDK packages with local Runtime packages
-
-Open a separate, non-CoreXT shell.
-```powershell
-cd C:\Src\service-fabric-dotnet
-.\eng\ReferenceLocalRuntimePackages.ps1
-dotnet restore
-dotnet pack -c Debug
-```
-
-### Build Runtime packages with local SDK packages
-
-Use the same CoreXT shell you built the Runtime initially.
-```powershell
-cd C:\Src\WindowsFabric
-..\service-fabric-dotnet\eng\ReferenceLocalSdkPackages.ps1
-.\init.ps1 # Restore
-sfbuild -DevBuild $false # Pack
-```
-
-### Note
-
-Repeat the `Reference` and `Restore` steps when switching between SDK and Runtime builds:
-- Packages must be removed from the cache because version numbers may not change for every local build.
-- Package references must be updated because local versions may change based on branch names and commit history.
-- The CoreXT shell changes the NuGet package cache location for any projects built from it.
-- Building SDK projects within the CoreXT shell is not supported and may not work.
-
 # Pull Requests
 
 ## Service Fabric Engineers
