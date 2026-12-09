@@ -1,6 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net8.0;net462</TargetFrameworks>
+    <!-- MSB3277 on net8.0: this build finds the System.Diagnostics.DiagnosticSource 10 that Diagnostics keeps private next to
+         Microsoft.ServiceFabric.Diagnostics.dll, newer than .NET 8's. Builds of apps that use the packages don't, so they don't warn. -->
+    <NoWarn Condition="'$(TargetFramework)' == 'net8.0'">$(NoWarn);MSB3277</NoWarn>
     <Description>APIs for building Reliable Services — stateless and stateful — on Service Fabric.</Description>
   </PropertyGroup>
   <Import Project="..\..\properties\service_fabric_managed_common.props" />
